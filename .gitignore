@@ -1,0 +1,36 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+build/
+dist/
+*.egg-info/
+
+# --- Docker ---
+# Ignore the actual data stored in Docker volumes if you use them locally
+.docker-data/
+
+# --- Environment / Secrets ---
+# NEVER commit your actual secrets
+.env
+.env.local
+.env.*.local
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- uv (Dependency Manager) ---
+.uv/
+# If you want to lock versions exactly, DO NOT ignore uv.lock
+# uv.lock 
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
