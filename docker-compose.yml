@@ -1,11 +1,20 @@
 services:
-  web:
-    build: .
+  backend:
+    build: ./backend
     ports:
       - "8000:8000"
     volumes:
-      - ./app:/app/app
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile.dev 
+    ports:
+      - "8080:8080" 
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules 
     environment:
-      - ENV=development
-    # This overrides the CMD in the Dockerfile for local dev
-    command: fastapi dev app/main.py --port 8000 --host 0.0.0.0
+      - CHOKIDAR_USEPOLLING=true 
