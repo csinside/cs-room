@@ -1,25 +1,29 @@
 <template>
-  <HelloWorld msg="Welcome Na"/>
+  <section>
+    <h1>This is users list</h1>
+
+    <ul>
+      <li v-for="user in users" :key="user.username">
+        {{ user.username }}
+      </li>
+    </ul>
+</section>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import axios from 'axios'
 
 export default {
-  name: 'App',
-  components: {
-    HelloWorld
+  data() {
+    return {
+      users: []
+    }
+  },
+
+  async mounted() {
+    const res = await axios.get("http://localhost:8000/users/")
+    this.users = res.data
   }
 }
 </script>
 
-<style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
-</style>
