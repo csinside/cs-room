@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import axios from 'axios';
+import api from '@/services/api';
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -29,9 +29,12 @@ const formData = reactive({
 
 const UserRegister = async () => {
     try {
-        await axios.post('http://localhost:8000/register', formData);
-        successMessage.value = "Registration Success";
-        router.push('/login');
+        await api.post('/register', formData);
+        successMessage.value = "Registration Success | Redirecting . . .";
+        errorMessage.value = '';
+        setTimeout(() => {
+            router.push('/login');
+        }, 1500)
 
     } catch (error) {
         errorMessage.value = error.response?.data?.detail || "Registration Failed";
@@ -39,3 +42,98 @@ const UserRegister = async () => {
 }
 
 </script>
+
+<style scoped>
+.register-container {
+    max-width: 400px;
+    margin: 10vh auto;
+    padding: 2.5rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-align: center;
+    animation: fadeIn 0.5s ease-out;
+}
+
+h2 {
+    margin-bottom: 2rem;
+    color: #2c3e50;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+input {
+    padding: 12px 16px;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+input:focus {
+    border-color: #67c23a;
+    /* Green focus for registration */
+    box-shadow: 0 0 0 2px rgba(103, 194, 58, 0.2);
+}
+
+button {
+    padding: 12px;
+    background-color: #67c23a;
+    /* Success Green */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+button:hover {
+    background-color: #85ce61;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.success {
+    margin-top: 1.5rem;
+    color: #67c23a;
+    background-color: #f0f9eb;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    border: 1px solid #e1f3d8;
+}
+
+.error {
+    margin-top: 1.5rem;
+    color: #f56c6c;
+    background-color: #fef0f0;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    border: 1px solid #fde2e2;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>

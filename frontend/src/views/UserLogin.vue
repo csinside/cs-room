@@ -17,7 +17,7 @@
 <script setup>
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import axios from 'axios';
+import api from '@/services/api';
 
 const router = useRouter();
 const loading = ref(false);
@@ -37,7 +37,7 @@ const handleLogin = async () => {
         params.append('username', formData.username);
         params.append('password', formData.password);
 
-        const response = await axios.post('http://localhost:8000/token', params, {
+        const response = await api.post('/login', params, {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
             }
@@ -45,7 +45,7 @@ const handleLogin = async () => {
 
         const token = response.data.access_token;
         localStorage.setItem('user_token', token);
-        router.push('/');
+        router.push('/home');
 
     } catch (error) {
         console.error("Login Error:", error.response?.data);
@@ -55,3 +55,97 @@ const handleLogin = async () => {
     }
 };
 </script>
+
+<style scoped>
+/* Center the entire container on the screen */
+.login-container {
+    max-width: 400px;
+    margin: 10vh auto;
+    padding: 2.5rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 2rem;
+    color: #2c3e50;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+/* Stack inputs and button vertically */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+input {
+    padding: 12px 16px;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+input:focus {
+    border-color: #409eff;
+    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+}
+
+button {
+    padding: 12px;
+    background-color: #409eff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+button:hover:not(:disabled) {
+    background-color: #66b1ff;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    background-color: #a0cfff;
+    cursor: not-allowed;
+}
+
+.error {
+    margin-top: 1.5rem;
+    color: #f56c6c;
+    background-color: #fef0f0;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    border: 1px solid #fde2e2;
+}
+
+/* Simple fade-in animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-container {
+    animation: fadeIn 0.5s ease-out;
+}
+</style>

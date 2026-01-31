@@ -1,14 +1,13 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.models import User
+from app.users_handler import get_current_user
 
 router = APIRouter(
     prefix="/users",
     tags=["users"]
 )
 
-@router.get("/")
-async def read_users():
-    return [{"username": "Rick"}, {"username": "Morty"}]
 
 @router.get("/me")
-async def read_user_me():
-    return {"username": "current_user"}
+async def read_user_me(current_user: User = Depends(get_current_user)):
+    return current_user
