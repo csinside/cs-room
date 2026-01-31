@@ -103,20 +103,20 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
-@app.get("/verify-token/{token}") # Added leading slash
-async def verify_user_token(token: str):
-    try:
-        await get_current_user(token)
-        return {"message" : "Token is valid"}
-    except HTTPException:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-
 @app.post("/register")
 def register_user(user: CreateUser, db: Session = Depends(get_db)):
     db_user = get_user_by_username(db, user.username)
     if db_user:
         raise HTTPException(status_code=400, detail="User already exist")
     return create_user(db, user)
+
+@app.get("/verify-token/{token}") 
+async def verify_user_token(token: str):
+    try:
+        await get_current_user(token)
+        return {"message" : "Token is valid"}
+    except HTTPException:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
 
 @app.get("/test-auth")
 async def test_auth(current_user: str = Depends(oauth2_scheme)):

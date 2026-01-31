@@ -1,29 +1,28 @@
 <template>
-  <section>
-    <h1>This is users list</h1>
+  <div id="app">
+    <nav class="main-nav">
+      <router-link to="/login">Login</router-link> |
+      <router-link to="/register">Register</router-link>
+    </nav>
 
-    <ul>
-      <li v-for="user in users" :key="user.username">
-        {{ user.username }}
-      </li>
-    </ul>
-</section>
+    <router-view />
+  </div>
 </template>
 
-<script>
-import axios from 'axios'
-
-export default {
-  data() {
-    return {
-      users: []
-    }
-  },
-
-  async mounted() {
-    const res = await axios.get("http://localhost:8000/users/")
-    this.users = res.data
-  }
+<style>
+.main-nav {
+  padding: 20px;
+  text-align: center;
+  background: #f4f4f4;
 }
-</script>
-
+.main-nav a {
+  margin: 0 10px;
+  color: #42b983;
+  text-decoration: none;
+  font-weight: bold;
+}
+.main-nav a.router-link-active {
+  text-underline-offset: 5px;
+  text-decoration: underline;
+}
+</style>

@@ -34,4 +34,4 @@ dist/
 # --- OS Specific ---
 .DS_Store
 *.db
-
+node_modules/
