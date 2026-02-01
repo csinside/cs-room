@@ -1,6 +1,6 @@
-from sqlalchemy import Column, ForeignKey, String, Integer, Time, Date, Boolean, JSON
+from sqlalchemy import Column, ForeignKey, String, Integer, Time, Date, JSON
 from sqlalchemy.orm import relationship
-from .database import Base, engine
+from .database import Base
 
 
 class User(Base):
@@ -45,4 +45,3 @@ class RoomImages(Base):
     room = relationship("Rooms", back_populates="images")
 
 
-Base.metadata.create_all(bind=engine)

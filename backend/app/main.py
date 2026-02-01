@@ -3,10 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from .database import engine
 from . import models
 from routers import (users, auth, reserve_request)
+from contextlib import asynccontextmanager
+from .init_db import create_table
 
-models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_table()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

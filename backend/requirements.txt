@@ -25,6 +25,7 @@ typing-inspection==0.4.2    # Inspecting type hints at runtime
 # ==========================================
 SQLAlchemy==2.0.38          # SQL Toolkit and Object Relational Mapper
 dnspython==2.8.0            # DNS support for database connection strings
+psycopg2-binary==2.9.11
 
 # ==========================================
 # AUTHENTICATION & SECURITY (OAuth2)
