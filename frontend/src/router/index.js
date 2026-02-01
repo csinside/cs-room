@@ -10,7 +10,7 @@ const routes = [
   { path: '/home', component: HomeViews }
 ];
 
-const router = createRouter({
+const router = createRouter({ 
   history: createWebHistory(),
   routes,
 });

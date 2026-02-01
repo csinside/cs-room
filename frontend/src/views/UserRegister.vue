@@ -30,11 +30,11 @@ const formData = reactive({
 const UserRegister = async () => {
     try {
         await api.post('/register', formData);
-        successMessage.value = "Registration Success | Redirecting . . .";
+        successMessage.value = "Registration Success";
         errorMessage.value = '';
         setTimeout(() => {
             router.push('/login');
-        }, 1500)
+        }, 500)
 
     } catch (error) {
         errorMessage.value = error.response?.data?.detail || "Registration Failed";

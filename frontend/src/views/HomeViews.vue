@@ -18,6 +18,35 @@
             </div>
         </main>
     </div>
+    <div class="reservation-box">
+        <h3>Reserve a Room</h3>
+        <form @submit.prevent="handleReservation">
+            <div class="input-group">
+                <label>Room Number</label>
+                <input type="number" placeholder="e.g. 101" required />
+            </div>
+
+            <div class="input-group">
+                <label>Date</label>
+                <input type="datetime-local" required />
+            </div>
+
+            <div class="input-group">
+                <label>Start</label>
+                <input type="time" required />
+            </div>
+
+            <div class="input-group">
+                <label>Start</label>
+                <input type="time" required />
+            </div>
+
+            <button type="submit">
+                Reserve
+            </button>
+        </form>
+        <p v-if="resMessage" :class="resStatus">{{ resMessage }}</p>
+    </div>
 </template>
 
 <script setup>
@@ -45,6 +74,10 @@ const handleLogout = () => {
     localStorage.removeItem('user_token');
     router.push('/login');
 };
+
+const handleReservation = () => {
+
+}
 
 </script>
 
