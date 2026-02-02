@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 import datetime
 from fastapi import APIRouter, Depends, HTTPException
-from app.models import ReservationRequest, User, Rooms
+from app.models import ReservationRequest, User, ReservedData
 from app.users_handler import get_current_user
 from app.database import get_db
 from sqlalchemy.orm import Session
@@ -12,26 +12,27 @@ router = APIRouter(
 
 
 class ReservationForm(BaseModel):
-    room_id: str
+    room_name: str
     date: datetime.date
     start_time: datetime.time
     end_time: datetime.time
 
 
 def is_room_available(formData: ReservationForm, db: Session = Depends(get_db)):
-    room_record = db.query(Rooms).filter(
-        Rooms.room_id == formData.room_id,
-        Rooms.date == formData.date
+    reserved_data = db.query(ReservedData).filter(
+        ReservedData.date == formData.date
     ).first()
-    if not room_record:
+    if not reserved_data:
+        return True
+    times_list = reserved_data.room_data.get(formData.room_name)
+    if not times_list:
         return True
     st_idx = formData.start_time.hour - 6
     ed_idx = formData.end_time.hour - 6
-    times_list = room_record.times
     for i in range(st_idx, ed_idx):
-        if times_list[i] == True:
-            return False
-
+        if 0 <= i < len(times_list):
+            if times_list[i] is True:
+                return False
     return True
 
 
@@ -41,7 +42,7 @@ def reserve_room(
         current_user: any = Depends(get_current_user),
         db: Session = Depends(get_db)):
 
-    if not (is_room_available(formData, db)):
+    if not is_room_available(formData, db):
         return {"status": "Failed", "message": "Room not available"}
 
     user = db.query(User).filter(User.username == current_user["username"]).first()
@@ -49,35 +50,28 @@ def reserve_room(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    room_record = db.query(Rooms).filter(
-        Rooms.room_id == formData.room_id,
-        Rooms.date == formData.date
+    reserved_data = db.query(ReservedData).filter(
+        ReservedData.date == formData.date
     ).first()
 
-    if not room_record:
-        room_record = Rooms(
-            room_id=formData.room_id,
+    # If in that day has no data
+    if not reserved_data:
+        new_data = ReservedData(
             date=formData.date,
-            times=[False]*15
+            room_data={formData.room_name: [False] * 15}
         )
-        db.add(room_record)
+        db.add(new_data)
         db.flush()
-
-
-    st_idx = formData.start_time.hour - 6
-    ed_idx = formData.end_time.hour - 6
-    updated_times = list(room_record.times)
-    for i in range(st_idx, ed_idx):
-        updated_times[i] = True
-
-    room_record.times = updated_times 
+    elif formData.room_name not in reserved_data.room_data:
+        print("ADD NEW")
+        reserved_data.room_data[formData.room_name] = [False] * 15
 
     result = ReservationRequest(
-        room_id=formData.room_id,
+        request_by=user.username,
+        room_name=formData.room_name,
         date=formData.date,
         start_time=formData.start_time,
         end_time=formData.end_time,
-        user_id=user.id,
         status="Wait For Acceptance"
     )
 

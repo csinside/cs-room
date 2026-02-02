@@ -1,7 +1,5 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine
-from . import models
 from routers import (users, auth, reserve_request)
 from contextlib import asynccontextmanager
 from .init_db import create_table
