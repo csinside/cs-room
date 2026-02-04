@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.db.models import User
-from app.users_handler import get_current_user
+from app.authentication.users_handler import get_current_user
 
 router = APIRouter(
     prefix="/users",

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.db.models import User
-from app.users_handler import (
+from app.authentication.users_handler import (
     get_password_hash, 
     verify_password, 
     create_access_token, 

@@ -13,6 +13,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+
+#port 5173 for Vue(Vite)
+#port 8080 for Vue(Vue Cli)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:8080"],
@@ -21,10 +24,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
-app.include_router(users.router)
-app.include_router(reserve_request.router)
-app.include_router(admin.router)
+app.include_router(auth.router) # Route to authentication
+app.include_router(users.router) # Route for users views
+app.include_router(reserve_request.router) # Route for request
+app.include_router(admin.router)# Route for admin
 
 
 @app.get("/")

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from app.db.database import get_db
-from app.db.models import ReservationRequest, ReservedData, RoomsData
+from app.db.models import ReservationRequest, ReservedData, RoomData
 from datetime import date, time
 router = APIRouter(tags=["Admins"], prefix='/admin')
 
@@ -47,9 +47,9 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
 
 @router.post('/add_room')
 def add_room(formData: AddRoom, db: Session = Depends(get_db)):
-    if db.query(RoomsData).filter(RoomsData.room_name == formData.room_name).first():
+    if db.query(RoomData).filter(RoomData.room_name == formData.room_name).first():
         raise HTTPException(status_code=409, detail="This room already exist")
-    new_room = RoomsData(**formData.model_dump())
+    new_room = RoomData(**formData.model_dump())
     db.add(new_room)
     db.commit()
     return {"status": "Success"}
