@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from app.models import User
+from app.db.models import User
 from app.users_handler import get_current_user
 
 router = APIRouter(

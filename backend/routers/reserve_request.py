@@ -1,9 +1,9 @@
 from pydantic import BaseModel
 import datetime
 from fastapi import APIRouter, Depends, HTTPException
-from app.models import ReservationRequest, User, ReservedData
+from app.db.models import ReservationRequest, User, ReservedData
 from app.users_handler import get_current_user
-from app.database import get_db
+from app.db.database import get_db
 from sqlalchemy.orm import Session
 
 router = APIRouter(
