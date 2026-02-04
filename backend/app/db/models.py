@@ -3,7 +3,6 @@ from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import relationship
 from .database import Base
-
 class User(Base):
     __tablename__ = "users"
 
@@ -30,7 +29,7 @@ class ReservationRequest(Base):
     reason = Column(String)
 
     requester = relationship("User", back_populates="user_requests")
-    room = relationship("RoomsData", back_populates="requests")
+    room = relationship("RoomData", back_populates="requests")
 
 # Table 2
 # For storing reservation on specific date
@@ -78,4 +77,4 @@ class RoomImage(Base):
     room_name = Column(String, ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
     image_url = Column(String, nullable=False)
 
-    room = relationship("RoomsData", back_populates="images")
+    room = relationship("RoomData", back_populates="images")
