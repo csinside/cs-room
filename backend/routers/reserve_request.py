@@ -12,10 +12,15 @@ router = APIRouter(
 
 
 class ReservationForm(BaseModel):
-    room_name: str
-    date: datetime.date
-    start_time: datetime.time
-    end_time: datetime.time
+    request_id : int
+    request_by : str
+    title : str
+    activities : list[str] | None
+    propose : str
+    room_name : str
+    date : datetime.date
+    start_time : datetime.time
+    end_time : datetime.time
 
 
 def is_room_available(formData: ReservationForm, db: Session = Depends(get_db)):
@@ -68,14 +73,18 @@ def reserve_room(
 
     result = ReservationRequest(
         request_by=user.username,
+        title=formData.title,
+        activities=formData.activities,
+        propose=formData.propose,
         room_name=formData.room_name,
         date=formData.date,
         start_time=formData.start_time,
         end_time=formData.end_time,
-        status="Wait For Acceptance"
+        status="Pending",
+        reason=""
     )
 
     db.add(result)
     db.commit()
     db.refresh(result)
-    return {"status": "Success", "id": result.id}
+    return {"status": "Success", "id": result.request_id}
