@@ -25,7 +25,6 @@
                 <label>Room Number</label>
                 <input type="number" placeholder="e.g. 101" required />
             </div>
-
             <div class="input-group">
                 <label>Date</label>
                 <input type="datetime-local" required />

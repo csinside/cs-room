@@ -31,9 +31,9 @@ services:
   frontend:
     build: 
       context: ./frontend
-      dockerfile: Dockerfile.dev 
+      dockerfile: Dockerfile
     ports:
-      - "8080:8080" 
+      - "5173:5173" 
     volumes:
       - ./frontend:/app
       - /app/node_modules 
