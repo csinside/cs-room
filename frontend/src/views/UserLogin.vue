@@ -10,22 +10,49 @@
             </button>
         </form>
 
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <button type="button" class="google-btn" @click="handleGoogleLogin">
+          <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google Logo" style="height: 20px;">
+            <span>Login with Google</span>
+        </button>
+
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import api from '@/services/api';
 
 const router = useRouter();
+const route = useRoute();
 const loading = ref(false);
 const errorMessage = ref('');
 
 const formData = reactive({
     username: '',
     password: ''
+});
+
+
+// Google SSO Token from url
+onMounted(() => {
+    // If the URL looks like: /login?token=eyJhbG...
+    const urlToken = route.query.token;
+
+    if (urlToken) {
+        // Perform the exact same steps as handleLogin success
+        localStorage.setItem('user_token', urlToken);
+        
+        // Optional: Clean the URL so the token doesn't linger
+        window.history.replaceState({}, document.title, window.location.pathname);
+        
+        router.push('/home');
+    }
 });
 
 const handleLogin = async () => {
@@ -53,6 +80,11 @@ const handleLogin = async () => {
     } finally {
         loading.value = false;
     }
+};
+
+const handleGoogleLogin = async () => {
+    // can't use axios
+    window.location.href = `${api.defaults.baseURL}/google/login`;
 };
 </script>
 

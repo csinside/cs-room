@@ -7,6 +7,16 @@
             <button type="submit">Sign Up</button>
         </form>
 
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <button type="button" class="google-btn" @click="handleGoogleLogin">
+          <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google Logo" style="height: 20px;">
+            <span>Sign Up with Google</span>
+        </button>
+
+
         <p v-if="successMessage" class="success">{{ successMessage }}</p>
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     </div>
@@ -14,10 +24,11 @@
 
 <script setup>
 import api from '@/services/api';
-import { ref, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 
 const router = useRouter();
+const route = useRoute();
 
 const errorMessage = ref('');
 const successMessage = ref('');
@@ -26,6 +37,16 @@ const formData = reactive({
     username: '',
     password: ''
 })
+
+// Google SSO Token from url
+onMounted(() => {
+    const urlToken = route.query.token;
+    if (urlToken) {
+        localStorage.setItem('user_token', urlToken);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        router.push('/home');
+    }
+});
 
 const UserRegister = async () => {
     try {
@@ -40,6 +61,11 @@ const UserRegister = async () => {
         errorMessage.value = error.response?.data?.detail || "Registration Failed";
     }
 }
+
+
+const handleGoogleLogin = async () => {
+    window.location.href = `${api.defaults.baseURL}/google/login`;
+};
 
 </script>
 

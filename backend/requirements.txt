@@ -77,3 +77,5 @@ sentry-sdk==2.49.0          # Error tracking and performance monitoring
 fastapi-cloud-cli==0.11.0   # Cloud deployment helpers
 fastar==0.8.0               # High performance async utilities
 annotated-doc==0.0.4        # Documentation helpers
+
+fastapi-sso==0.20.0
