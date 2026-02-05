@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import RedirectResponse
 from fastapi_sso.sso.google import GoogleSSO
+from fastapi_sso.sso.github import GithubSSO
 
 from sqlalchemy.orm import Session
 
@@ -25,13 +26,21 @@ router = APIRouter(tags=['Authentication'])
 # logging.info(f"{settings.BASE_BACKEND_URL}/google/callback")
 
 # --- 1. Initialize Google SSO ---
-# Ensure these are in your settings/env variables
 google_sso = GoogleSSO(
     client_id=settings.GOOGLE_CLIENT_ID,
     client_secret=settings.GOOGLE_CLIENT_SECRET,
     # This must match exactly what you put in Google Cloud Console
     redirect_uri=f"{settings.BASE_BACKEND_URL}/google/callback", 
-    allow_insecure_http=True  # Set to False in production
+
+    # Set to False in production in .env
+    allow_insecure_http=settings.TESTING 
+)
+
+github_sso = GithubSSO(
+    client_id=settings.GITHUB_CLIENT_ID,
+    client_secret=settings.GITHUB_CLIENT_SECRET,
+    redirect_uri=f"{settings.BASE_BACKEND_URL}/github/callback", 
+    allow_insecure_http=settings.TESTING 
 )
 
 class CreateUser(BaseModel):
@@ -59,24 +68,26 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 @router.get("/google/login")
 async def google_login():
-    return await google_sso.get_login_redirect()
+    async with google_sso:
+        return await google_sso.get_login_redirect()
 
 @router.get("/google/callback")
 async def google_callback(request: Request, db: Session = Depends(get_db)):
 
     # Verify the login and get user info
     try:
-        google_user = await google_sso.verify_and_process(request)
+        async with google_sso:
+            google_user = await google_sso.verify_and_process(request)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
     # Check if this user already exists in your DB (using email as username)
-    user = db.query(User).filter(User.username == google_user.email).first()
+    user = db.query(User).filter(User.username == google_user.display_name).first()
 
     if not user:
         # Auto-register the user if they don't exist
         # set a dummy password since they use SSO
-        random_password = get_password_hash(''.join(secrets.choice(string.ascii_uppercase + string.digits) for i in range(8)))
+        random_password = get_password_hash(''.join(secrets.choice(string.ascii_uppercase + string.digits) for i in range(16)))
         new_user = User(
             username=google_user.display_name, 
             hashed_password=random_password
@@ -92,3 +103,36 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
     access_token = create_access_token(data={"sub": user.username})
 
     return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}?token={access_token}")
+
+@router.get("/github/login")
+async def github_login():
+    async with github_sso:
+        return await github_sso.get_login_redirect()
+
+@router.get("/github/callback")
+async def github_callback(request: Request, db: Session = Depends(get_db)):
+    try:
+        async with github_sso:
+            github_user = await github_sso.verify_and_process(request)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+    username_identifier = github_user.display_name
+    user = db.query(User).filter(User.username == username_identifier).first()
+
+    if not user:
+        random_password = get_password_hash(''.join(secrets.choice(string.ascii_letters + string.digits) for i in range(16)))
+        new_user = User(
+                username=github_user.display_name, 
+                hashed_password=random_password
+                )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+        user = new_user
+
+    access_token = create_access_token(data={"sub": user.username})
+    
+    # Redirect back to Vue frontend
+    return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/login?token={access_token}")

@@ -13,11 +13,17 @@
         <div class="divider">
             <span>OR</span>
         </div>
+        <div class="sso-buttons">
+          <button type="button" class="google-btn" @click="handleGoogleLogin">
+            <img src="https://icon.icepanel.io/Technology/svg/Google.svg" alt="Google Logo" style="height: 20px;">
+              <span>Login with Google</span>
+          </button>
 
-        <button type="button" class="google-btn" @click="handleGoogleLogin">
-          <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google Logo" style="height: 20px;">
-            <span>Login with Google</span>
-        </button>
+          <button type="button" class="github-btn" @click="handleGithubLogin">
+            <img src="https://icon.icepanel.io/Technology/png-shadow-512/GitHub.png" alt="GitHub Logo" style="height: 20px;">
+            <span>Login with GitHub</span>
+          </button>
+        </div>
 
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     </div>
@@ -38,9 +44,14 @@ const formData = reactive({
     password: ''
 });
 
-
-// Google SSO Token from url
+// SSO Token from url & backward prevent
 onMounted(() => {
+    // prevent already login 
+    if(localStorage.getItem('user_token')) {
+        router.push('/home');
+        return;
+    }
+
     // If the URL looks like: /login?token=eyJhbG...
     const urlToken = route.query.token;
 
@@ -86,6 +97,11 @@ const handleGoogleLogin = async () => {
     // can't use axios
     window.location.href = `${api.defaults.baseURL}/google/login`;
 };
+
+const handleGithubLogin = async () => {
+    window.location.href = `${api.defaults.baseURL}/github/login`;
+};
+
 </script>
 
 <style scoped>

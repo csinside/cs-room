@@ -11,11 +11,17 @@
             <span>OR</span>
         </div>
 
-        <button type="button" class="google-btn" @click="handleGoogleLogin">
-          <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google Logo" style="height: 20px;">
-            <span>Sign Up with Google</span>
-        </button>
+        <div class="sso-buttons">
+          <button type="button" class="google-btn" @click="handleGoogleLogin">
+            <img src="https://icon.icepanel.io/Technology/svg/Google.svg" alt="Google Logo" style="height: 20px;">
+              <span>Sign up with Google</span>
+          </button>
 
+          <button type="button" class="github-btn" @click="handleGithubLogin">
+            <img src="https://icon.icepanel.io/Technology/png-shadow-512/GitHub.png" alt="GitHub Logo" style="height: 20px;">
+            <span>Sign up with GitHub</span>
+          </button>
+        </div>
 
         <p v-if="successMessage" class="success">{{ successMessage }}</p>
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
@@ -40,6 +46,12 @@ const formData = reactive({
 
 // Google SSO Token from url
 onMounted(() => {
+
+    if(localStorage.getItem('user_token')) {
+        router.push('/home');
+        return;
+    }
+
     const urlToken = route.query.token;
     if (urlToken) {
         localStorage.setItem('user_token', urlToken);
@@ -65,6 +77,10 @@ const UserRegister = async () => {
 
 const handleGoogleLogin = async () => {
     window.location.href = `${api.defaults.baseURL}/google/login`;
+};
+
+const handleGithubLogin = async () => {
+    window.location.href = `${api.defaults.baseURL}/github/login`;
 };
 
 </script>

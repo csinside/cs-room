@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
+    TESTING : str = ''
     SECRET_KEY: str = ''
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
@@ -8,7 +9,9 @@ class Settings(BaseSettings):
 
     GOOGLE_CLIENT_ID : str = ''
     GOOGLE_CLIENT_SECRET : str = ''
-    GOOGLE_DISCOVERY_URL : str = ''
+
+    GITHUB_CLIENT_ID : str = ''
+    GITHUB_CLIENT_SECRET : str = ''
 
     BASE_BACKEND_URL : str = ''
     BASE_FRONTEND_URL : str = ''
