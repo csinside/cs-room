@@ -40,7 +40,8 @@ def request_permit(request_id: int, action: str, comment: ProfessorComment ,db: 
     if not request:
         raise HTTPException(status_code=404, detail="Request Not Found")
     request.professor_approved = action
-    request.reason = comment
+    if comment.reason:
+        request.reason = comment.reason
     flag_modified(request, 'professor_approved')
     db.commit()
     
