@@ -2,9 +2,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
-from sqlalchemy.orm.attributes import flag_modified
 from app.db.database import get_db
-from app.db.models import ReservationRequest, ReservedData, RoomData
+from app.db.models import UserRequest, ReservedData, RoomData
 from datetime import date, time
 router = APIRouter(tags=["Admins"], prefix='/admin')
 
@@ -13,12 +12,13 @@ class RequestList(BaseModel):
     request_id: int
     request_by: str
     title: str
-    activities: list[str] | None
+    activities: list[str]
     propose: str
     date: date
     start_time: time
     end_time: time
-    status: str
+    professor_approved: str
+    admin_approved: str
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -29,18 +29,22 @@ class AddRoom(BaseModel):
     type: str
 
 
+class AdminAction(BaseModel):
+    reason: Optional[str] = None
+
+
 def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int, db: Session = Depends(get_db)):
-    overlapping = db.query(ReservationRequest).filter(
-        ReservationRequest.date == date,
-        ReservationRequest.room_name == room,
-        ReservationRequest.request_id != id,
-        ReservationRequest.start_time < ed, 
-        ReservationRequest.end_time > st,
-        ReservationRequest.status == "Pending"  
+    overlapping = db.query(UserRequest).filter(
+        UserRequest.date == date,
+        UserRequest.room_name == room,
+        UserRequest.request_id != id,
+        UserRequest.start_time < ed,
+        UserRequest.end_time > st,
+        UserRequest.admin_approved == "Pending"
     )
 
     count = overlapping.update(
-        {"status": "Rejected", "reason" : "Auto rejected due to time overlapping with previous approved request"}, synchronize_session=False)
+        {"admin_approved": "Rejected", "reason": "Auto rejected due to time overlapping with previous approved request"}, synchronize_session=False)
     db.commit()
     return count
 
@@ -57,40 +61,46 @@ def add_room(formData: AddRoom, db: Session = Depends(get_db)):
 
 @router.get('/request_list')
 def get_request_list(db: Session = Depends(get_db), response_model=list[RequestList]):
-    requests = db.query(ReservationRequest).all()
+    requests = db.query(UserRequest).filter(
+        UserRequest.professor_approved == "Approved").all()
     if not requests:
         return {"message": "No Request"}
     return requests
 
 
-class AdminAction(BaseModel):
-    reason: Optional[str] = None
-
-
 @router.post('/request_list/{request_id}/{action}')
 def request_permit(request_id: int, action: str, data: AdminAction, db: Session = Depends(get_db)):
-    request = db.query(ReservationRequest).filter(
-        ReservationRequest.request_id == request_id,
-        ReservationRequest.status == "Pending").first()
+    request = db.query(UserRequest).filter(
+        UserRequest.request_id == request_id,
+        UserRequest.professor_approved == "Approved",
+        UserRequest.admin_approved == "Pending").first()
     if not request:
         raise HTTPException(status_code=404, detail="Request Not Found")
-    request.status = action
+    request.admin_approved = action
 
-    # Update RoomsData
+    # Update ReservedData
     if action == "Approved":
-        schedule = db.query(ReservedData).filter(
-            ReservedData.date == request.date).first()
-        st = request.start_time.hour - 6
-        ed = request.end_time.hour - 6
-
-        for i in range(st, ed):
-            schedule.room_data[request.room_name][i] = True
-        flag_modified(schedule, "room_data")
-        clean_up_invalid_request(
-            request.date, request.start_time, request.end_time, request.room_name, request.request_id, db)
+        new_date = ReservedData(
+            owner=request.request_by,
+            date=request.date,
+            room_name=request.room_name,
+            start_time=request.start_time,
+            end_time=request.end_time,
+        )
         
+        db.add(new_date)
+
+        clean_up_invalid_request(
+            date=request.date,
+            st=request.start_time,
+            ed=request.end_time,
+            room=request.room_name,
+            id=request.request_id,
+            db=db
+        )
+
     if data.reason:
         request.reason = data.reason
 
     db.commit()
-    return {"status": "success", "message": f"Request {request_id} has been {request.status}"}
+    return {"status": "success", "message": f"Request {request_id} has been {request.admin_approved}"}

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import (users, auth, reserve_request, admin)
+from routers import (users, auth, admin, professor)
 from contextlib import asynccontextmanager
 from .db.init_db import create_table
 
@@ -26,8 +26,8 @@ app.add_middleware(
 
 app.include_router(auth.router) # Route to authentication
 app.include_router(users.router) # Route for users views
-app.include_router(reserve_request.router) # Route for request
 app.include_router(admin.router)# Route for admin
+app.include_router(professor.router)# Route for professor
 
 
 @app.get("/")
