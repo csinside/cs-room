@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import UserLogin from '../views/UserLogin_2.vue';
+import UserLogin from '../views/UserLogin.vue';
 import UserRegister from '../views/UserRegister.vue';
-import HomeViews from '../views/HomeViews.vue';
 import Dashboard from '@/views/Dashboard.vue';
 import My_reservation from '@/views/My_reservation.vue';
 import Manage_room from '@/views/Manage_room.vue';
@@ -11,7 +10,6 @@ const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', component: UserLogin },
   { path: '/register', component: UserRegister },
-  { path: '/home', component: HomeViews },
   { path: '/dashboard', component: Dashboard },
   { path: '/my_reservation', component: My_reservation},
   { path: '/manage_room', component: Manage_room },
