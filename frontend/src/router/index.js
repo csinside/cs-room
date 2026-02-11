@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import UserLogin from '../views/UserLogin.vue';
+import UserLogin from '../views/UserLogin_2.vue';
 import UserRegister from '../views/UserRegister.vue';
 import HomeViews from '../views/HomeViews.vue';
 
