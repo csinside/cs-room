@@ -130,8 +130,9 @@ const loginWithGithub = () => {
 </template>
 
 <style>
-body, html, #app, input, button, select, textarea {
+#app{
   font-family: "Inter", sans-serif !important;
+  padding: 0 !important;
 }
 
 body {
