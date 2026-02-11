@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <nav class="main-nav" v-if="['/dashboard', '/my_reservation'].includes(route.path)">
+    <nav class="main-nav" v-if="['/dashboard', '/my_reservation', '/room_detail'].includes(route.path)">
       <div class="duck_logo-wrapper">
         <router-link to="/dashboard" class="nav-logo">
           <img src="./assets/duck.png" alt="Dashboard Icon" class="icon-img size-duck" />
