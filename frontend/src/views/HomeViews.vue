@@ -99,7 +99,7 @@ const handleReservation = () => {
 }
 
 .welcome-box {
-    border: 1px solid #ddd;
+    border: 1px solid #dddddd;
     padding: 2rem;
     border-radius: 12px;
     display: inline-block;

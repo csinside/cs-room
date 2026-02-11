@@ -85,7 +85,7 @@ form {
 
 input {
     padding: 12px 16px;
-    border: 1px solid #dcdfe6;
+    border: 1px solid #dce6df;
     border-radius: 8px;
     font-size: 1rem;
     transition: all 0.3s ease;
