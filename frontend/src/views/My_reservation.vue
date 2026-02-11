@@ -1,8 +1,8 @@
 <template>
+  
   <div class="calendar-app">
     <div class="settings">
       <h3>Schedule Settings</h3>
-
       <div class="row">
         <label>Repeat:</label>
         <select v-model="state.mode">
@@ -37,14 +37,24 @@
 
     <div class="calendar-wrapper">
       <div class="calendar-container">
-        <VCalendar :attributes="dynamicAttributes" :columns="5" expanded borderless />
+        <VCalendar :attributes="dynamicAttributes" :columns="4" expanded borderless />
       </div>
     </div>
   </div>
+
 </template>
 
 <script setup>
 import { ref, computed } from "vue";
+
+const selectedColor = ref('blue');
+const attrs = ref([
+  {
+    key: 'test',
+    highlight: true,
+    dates: { start: new Date(2019, 3, 15), end: new Date(2019, 3, 19) },
+  }
+]);
 
 const today = new Date();
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
