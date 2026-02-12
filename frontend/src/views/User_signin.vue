@@ -1,7 +1,6 @@
 <script setup>
 import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
-// ตรวจสอบว่าคุณมีไฟล์ api นี้อยู่จริงในโปรเจกต์ (เช่น axios instance)
 import api from "@/services/api";
 
 const router = useRouter();
@@ -14,8 +13,8 @@ const form_data = reactive({
   password: "",
 });
 
-// ฟังก์ชัน Login ที่มี Logic การเชื่อมต่อ API
-const handle_login = async () => {
+// ฟังก์ชัน Sign In ที่มี Logic การเชื่อมต่อ API
+const handle_signin = async () => {
   loading.value = true;
   error_message.value = "";
 
@@ -25,7 +24,7 @@ const handle_login = async () => {
     params.append("username", form_data.username);
     params.append("password", form_data.password);
 
-    const response = await api.post("/login", params, {
+    const response = await api.post("/signin", params, {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
@@ -36,19 +35,19 @@ const handle_login = async () => {
     local_storage.setItem("user_token", token);
     router.push("/home");
   } catch (error) {
-    console.error("Login Error:", error.response?.data);
+    console.error("Sign In Error:", error.response?.data);
     error_message.value = error.response?.data?.detail || "Invalid credentials";
   } finally {
     loading.value = false;
   }
 };
 
-const login_with_google = () => {
+const sign_in_with_google = () => {
   console.log("Sign in with Google");
 };
 
-const login_with_github = () => {
-  console.log("Login with GitHub");
+const sign_in_with_github = () => {
+  console.log("Sign in with GitHub");
 };
 </script>
 
@@ -67,15 +66,15 @@ const login_with_github = () => {
         </div>
       </div>
 
-      <div class="login-card">
+      <div class="signin-card">
         <h3 class="card-title">Sign In</h3>
-        <p class="card-subtitle">Log in to manage your reservations</p>
+        <p class="card-subtitle">Sign in to manage your reservations</p>
 
         <div v-if="error_message" class="error-message">
           {{ error_message }}
         </div>
 
-        <form @submit.prevent="handle_login" class="login-form">
+        <form @submit.prevent="handle_signin" class="signin-form">
           <div class="input-group">
             <input
               type="text"
@@ -94,12 +93,12 @@ const login_with_github = () => {
             />
           </div>
 
-          <button type="submit" class="btn-login btn-text" :disabled="loading">
-            {{ loading ? "Logging in..." : "Login" }}
+          <button type="submit" class="btn-signin btn-text" :disabled="loading">
+            {{ loading ? "Signing in..." : "Sign In" }}
           </button>
 
           <p class="signup-text">
-            Don't have an account? <a href="#">Sign Up</a>
+            Don't have an account? <a href="/signup">Sign Up</a>
           </p>
 
           <div class="divider">
@@ -109,7 +108,7 @@ const login_with_github = () => {
           <button
             type="button"
             class="btn-social btn-text"
-            @click="login_with_google"
+            @click="sign_in_with_google"
           >
             <img src="@/assets/google_logo.png" alt="Google" width="20" />
             Sign in with Google
@@ -118,7 +117,7 @@ const login_with_github = () => {
           <button
             type="button"
             class="btn-social btn-text"
-            @click="login_with_github"
+            @click="sign_in_with_github"
           >
             <img src="@/assets/GitHub_logo.png" alt="GitHub" width="20" />
             Sign in with GitHub
@@ -227,7 +226,7 @@ body {
   font-weight: 300;
 }
 
-.login-card {
+.signin-card {
   width: 390px;
   min-height: 478px;
 
@@ -315,7 +314,7 @@ body {
   color: #f29685;
 }
 
-.btn-login {
+.btn-signin {
   width: 100%;
   justify-content: center;
   padding: 8px 0px;
@@ -327,13 +326,13 @@ body {
   transition: background 0.2s;
 }
 
-.btn-login:hover:not(:disabled) {
+.btn-signin:hover:not(:disabled) {
   transform: scale(1.02);
   background: #f0f0f0;
 }
 
 /* ปุ่มตอน Loading */
-.btn-login:disabled {
+.btn-signin:disabled {
   background: rgba(255, 255, 255, 0.6);
   cursor: not-allowed;
   transform: none;
@@ -403,7 +402,7 @@ body {
     height: auto;
   }
 
-  .login-card {
+  .signin-card {
     width: 100%;
     max-width: 390px;
     height: auto;

@@ -1,15 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import UserLogin from '../views/UserLogin.vue';
-import UserRegister from '../views/UserRegister.vue';
+import User_login from '@/views/User_signin.vue';
+import User_signup from '@/views/User_signup.vue';
 import Dashboard from '@/views/Dashboard.vue';
 import My_reservation from '@/views/My_reservation.vue';
 import Manage_room from '@/views/Manage_room.vue';
 import Approval_request from '@/views/Approval_request.vue';
 
 const routes = [
-  { path: '/', redirect: '/login' },
-  { path: '/login', component: UserLogin },
-  { path: '/register', component: UserRegister },
+  { path: '/', redirect: '/signin' },
+  { path: '/signin', component: User_login },
+  { path: '/signup', component: User_signup },
   { path: '/dashboard', component: Dashboard },
   { path: '/my_reservation', component: My_reservation},
   { path: '/manage_room', component: Manage_room },
