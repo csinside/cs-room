@@ -31,7 +31,7 @@ def is_room_available(formData: ReservationForm, db: Session = Depends(get_db)):
     reserved_data = db.query(ReservedData).filter(
         ReservedData.date == formData.date,
         ReservedData.start_time < formData.end_time,
-        ReservedData.end_time < formData.start_time,
+        ReservedData.end_time > formData.start_time,
         ReservedData.owner != formData.request_by,
     ).first()
 
@@ -103,7 +103,6 @@ def confirm_request(
         db.add(UserRequest(
             request_by=user.username,
             title=req.title,
-            activities=req.activities,
             propose=req.propose,
             room_name=req.room_name,
             date=req.date,

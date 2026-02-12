@@ -1,5 +1,4 @@
 from sqlalchemy import Column, ForeignKey, String, Integer, Time, Date
-from sqlalchemy.orm import validates
 from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import relationship
@@ -14,12 +13,6 @@ class User(Base):
     email = Column(String(100), unique=True)
     role = Column(String)
 
-    @validates('email')
-    def validate_email(self, key, email):
-        if not email or '@' not in email:
-            raise ValueError("Invalid email format")
-        return email
-
     user_requests = relationship("UserRequest", back_populates="requester")
 
 # Table 1
@@ -31,7 +24,6 @@ class UserRequest(Base):
     request_id = Column(Integer, primary_key=True, index=True)
     request_by = Column(String, ForeignKey("users.username"))
     title = Column(String)
-    activities = Column(ARRAY(String))
     propose = Column(String)
     room_name = Column(String, ForeignKey("rooms_data.room_name"), index=True)
     date = Column(Date)
@@ -56,6 +48,7 @@ class ReservedData(Base):
     room_name = Column(String)
     start_time = Column(Time)
     end_time = Column(Time)
+    propose = Column(String)
 
 # Table 3
 # store room data for frontend to display
@@ -67,21 +60,19 @@ class RoomData(Base):
     room_name = Column(String, primary_key=True, unique=True, index=True)
     capacity = Column(Integer)
     type = Column(String)
-    utility = Column(ARRAY(String))
+    description = Column(ARRAY(String))
 
     requests = relationship("UserRequest", back_populates="room")
     images = relationship("RoomImage", back_populates="room")
 
 # Table 4
 # store images for each room
-
-
 class RoomImage(Base):
     __tablename__ = "room_images"
 
     id = Column(Integer, primary_key=True, index=True)
-    room_name = Column(String, ForeignKey(
-        "rooms_data.room_name", ondelete="CASCADE"))
+    room_name = Column(String, ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
+    image_name = Column(String)
     image_url = Column(String, nullable=False)
 
     room = relationship("RoomData", back_populates="images")

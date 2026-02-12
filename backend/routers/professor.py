@@ -25,14 +25,7 @@ class RequestList(BaseModel):
 class ProfessorComment(BaseModel):
     reason: Optional[str] = None
 
-@router.get('/request_list')
-def get_request_list(db : Session = Depends(get_db), response_model=list[RequestList]):
-    requests = db.query(UserRequest).all()
-    if not requests:
-        return {"message": "No Request"}
-    return requests
-
-@router.post('/request_list/{request_id}/{action}')
+@router.post('/approved/{request_id}/{action}')
 def request_permit(request_id: int, action: str, comment: ProfessorComment ,db: Session = Depends(get_db)):
     request = db.query(UserRequest).filter(
         UserRequest.request_id == request_id,
@@ -47,3 +40,11 @@ def request_permit(request_id: int, action: str, comment: ProfessorComment ,db: 
     
     return {"status": "success", "message": f"Request {request_id} has been {request.professor_approved}"}
     
+
+
+@router.get('/request_list')
+def get_request_list(db : Session = Depends(get_db), response_model=list[RequestList]):
+    requests = db.query(UserRequest).all()
+    if not requests:
+        return {"message": "No Request"}
+    return requests
