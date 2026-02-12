@@ -4,9 +4,13 @@
   font-family: "Montserrat", sans-serif;
   /* font-family: "Inter", sans-serif; */
 }
-
+/* 
 #app {
   padding-top: 35px; 
+}  */
+
+h1 {
+  padding-top: 65px;
 }
 
 .main-nav {
