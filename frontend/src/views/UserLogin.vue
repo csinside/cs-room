@@ -3,6 +3,7 @@ import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 // ตรวจสอบว่าคุณมีไฟล์ api นี้อยู่จริงในโปรเจกต์ (เช่น axios instance)
 import api from "@/services/api";
+// import '@/assets/css/navbar.css'
 
 const router = useRouter();
 const loading = ref(false);
@@ -153,6 +154,7 @@ body {
   position: relative;
   width: 100%;
   min-height: 100vh;
+
 
   background: url("@/assets/bg-image.png");
   background-size: cover;

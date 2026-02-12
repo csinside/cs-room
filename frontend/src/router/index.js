@@ -8,7 +8,7 @@ import Approval_request from '@/views/Approval_request.vue';
 import Room_detail from '@/views/Room_detail.vue';
 
 const routes = [ 
-  { path: '/', redirect: '/login' },
+  { path: '/', redirect: '/dashboard' },
   { path: '/login', component: UserLogin },
   { path: '/register', component: UserRegister },
   { path: '/dashboard', component: Dashboard },
