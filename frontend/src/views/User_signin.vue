@@ -255,8 +255,7 @@ body {
   font-size: 1rem;
   margin-top: 0;
   margin-bottom: 16px;
-  opacity: 0.8;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 /* --- Error Message Style --- */
@@ -298,11 +297,12 @@ body {
 }
 
 .input-group input:focus {
-  border-bottom-color: #ffef77; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
+  border-bottom-color: #ffef77bf; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
 }
 
 .input-group input::placeholder {
   color: white;
+  font-weight: 500;
   opacity: 0.7;
 }
 
@@ -342,6 +342,7 @@ body {
   font-size: 0.85rem;
   margin-bottom: 16px;
   margin-top: 0;
+  font-weight: 500;
 }
 
 .signup-text a {
@@ -356,7 +357,7 @@ body {
   align-items: center;
   text-align: center;
   margin-bottom: 16px;
-  opacity: 0.6;
+  /* opacity: 0.6; */
 }
 .divider::before,
 .divider::after {
@@ -367,6 +368,7 @@ body {
 .divider span {
   padding: 0 5px;
   font-size: 1rem;
+  font-weight: 500;
 }
 
 /* Social Buttons */

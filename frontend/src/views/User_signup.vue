@@ -68,7 +68,7 @@ const sign_in_with_github = () => {
         </div>
       </div>
 
-      <div class="signin-card">
+      <div class="signup-card">
         <h3 class="card-title">Sign Up</h3>
         <p class="card-subtitle">Create your account</p>
 
@@ -76,7 +76,7 @@ const sign_in_with_github = () => {
           {{ error_message }}
         </div>
 
-        <form @submit.prevent="handle_signup" class="signin-form">
+        <form @submit.prevent="handle_signup" class="signup-form">
           <div class="input-group">
             <input
               type="text"
@@ -238,7 +238,7 @@ body {
   font-weight: 300;
 }
 
-.signin-card {
+.signup-card {
   width: 390px;
   min-height: 478px;
 
@@ -267,8 +267,7 @@ body {
   font-size: 1rem;
   margin-top: 0;
   margin-bottom: 16px;
-  opacity: 0.8;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 /* --- Error Message Style --- */
@@ -310,11 +309,12 @@ body {
 }
 
 .input-group input:focus {
-  border-bottom-color: #ffef77; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
+  border-bottom-color: #ffef77bf; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
 }
 
 .input-group input::placeholder {
   color: white;
+  font-weight: 500;
   opacity: 0.7;
 }
 
@@ -338,13 +338,13 @@ body {
   transition: background 0.2s;
 }
 
-.btn-signin:hover:not(:disabled) {
+.btn-signup:hover:not(:disabled) {
   transform: scale(1.02);
   background: #f0f0f0;
 }
 
 /* ปุ่มตอน Loading */
-.btn-signin:disabled {
+.btn-signup:disabled {
   background: rgba(255, 255, 255, 0.6);
   cursor: not-allowed;
   transform: none;
@@ -354,6 +354,7 @@ body {
   font-size: 0.85rem;
   margin-bottom: 16px;
   margin-top: 0;
+  font-weight: 500;
 }
 
 .signup-text a {
@@ -368,7 +369,7 @@ body {
   align-items: center;
   text-align: center;
   margin-bottom: 16px;
-  opacity: 0.6;
+  /* opacity: 0.6; */
 }
 .divider::before,
 .divider::after {
@@ -379,6 +380,7 @@ body {
 .divider span {
   padding: 0 5px;
   font-size: 1rem;
+  font-weight: 500;
 }
 
 /* Social Buttons */
@@ -414,7 +416,7 @@ body {
     height: auto;
   }
 
-  .signin-card {
+  .signup-card {
     width: 100%;
     max-width: 390px;
     height: auto;
