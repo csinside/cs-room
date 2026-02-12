@@ -6,24 +6,24 @@ import api from "@/services/api";
 
 const router = useRouter();
 const loading = ref(false);
-const errorMessage = ref("");
+const error_message = ref("");
 
 // ใช้ reactive object ตามต้นแบบ logic
-const formData = reactive({
+const form_data = reactive({
   username: "",
   password: "",
 });
 
 // ฟังก์ชัน Login ที่มี Logic การเชื่อมต่อ API
-const handleLogin = async () => {
+const handle_login = async () => {
   loading.value = true;
-  errorMessage.value = "";
+  error_message.value = "";
 
   try {
     // เตรียมข้อมูลแบบ x-www-form-urlencoded ตามโค้ดต้นฉบับ
     const params = new URLSearchParams();
-    params.append("username", formData.username);
-    params.append("password", formData.password);
+    params.append("username", form_data.username);
+    params.append("password", form_data.password);
 
     const response = await api.post("/login", params, {
       headers: {
@@ -33,21 +33,21 @@ const handleLogin = async () => {
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
-    localStorage.setItem("user_token", token);
+    local_storage.setItem("user_token", token);
     router.push("/home");
   } catch (error) {
     console.error("Login Error:", error.response?.data);
-    errorMessage.value = error.response?.data?.detail || "Invalid credentials";
+    error_message.value = error.response?.data?.detail || "Invalid credentials";
   } finally {
     loading.value = false;
   }
 };
 
-const loginWithGoogle = () => {
+const login_with_google = () => {
   console.log("Sign in with Google");
 };
 
-const loginWithGithub = () => {
+const login_with_github = () => {
   console.log("Login with GitHub");
 };
 </script>
@@ -71,15 +71,15 @@ const loginWithGithub = () => {
         <h3 class="card-title">Sign In</h3>
         <p class="card-subtitle">Log in to manage your reservations</p>
 
-        <div v-if="errorMessage" class="error-message">
-          {{ errorMessage }}
+        <div v-if="error_message" class="error-message">
+          {{ error_message }}
         </div>
 
-        <form @submit.prevent="handleLogin" class="login-form">
+        <form @submit.prevent="handle_login" class="login-form">
           <div class="input-group">
             <input
               type="text"
-              v-model="formData.username"
+              v-model="form_data.username"
               required
               placeholder="Username or Email"
             />
@@ -88,7 +88,7 @@ const loginWithGithub = () => {
           <div class="input-group">
             <input
               type="password"
-              v-model="formData.password"
+              v-model="form_data.password"
               required
               placeholder="Password"
             />
@@ -109,7 +109,7 @@ const loginWithGithub = () => {
           <button
             type="button"
             class="btn-social btn-text"
-            @click="loginWithGoogle"
+            @click="login_with_google"
           >
             <img src="@/assets/google_logo.png" alt="Google" width="20" />
             Sign in with Google
@@ -118,7 +118,7 @@ const loginWithGithub = () => {
           <button
             type="button"
             class="btn-social btn-text"
-            @click="loginWithGithub"
+            @click="login_with_github"
           >
             <img src="@/assets/GitHub_logo.png" alt="GitHub" width="20" />
             Sign in with GitHub
@@ -209,7 +209,7 @@ body {
 
 .cs-text {
   font-family: "Anton", sans-serif;
-  font-size: 17rem;
+  font-size: 15rem;
   color: #ffef77;
   margin: 0;
   line-height: 1;
@@ -229,7 +229,6 @@ body {
 
 .login-card {
   width: 390px;
-  /* height: 478px;  เอา height fix ออกเพื่อให้กล่องยืดตาม Error Message ได้ */
   min-height: 478px;
 
   display: flex;
