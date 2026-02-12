@@ -226,6 +226,7 @@ body {
   line-height: 1;
   text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
   letter-spacing: 7px;
+  padding-top: 0;
 }
 
 .subtitle {
@@ -339,6 +340,7 @@ body {
 }
 
 .btn-signup:hover:not(:disabled) {
+  cursor: pointer;
   transform: scale(1.02);
   background: #f0f0f0;
 }
@@ -361,6 +363,9 @@ body {
   color: white;
   font-weight: bold;
   text-decoration: none;
+}
+.signup-text a:hover {
+  text-decoration: underline;
 }
 
 /* Divider OR */
@@ -400,6 +405,8 @@ body {
 }
 
 .btn-social:hover {
+  cursor: pointer;
+  transform: scale(1.02);
   background: #f0f0f0;
 }
 

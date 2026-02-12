@@ -1,7 +1,13 @@
 <template>
   <div class="page-container">
     <div class="dashboard-card">
-      <h1>Dashboard</h1>
+      <div class="search-room">
+        <div class="content-wrapper">
+            
+          
+
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -25,9 +31,19 @@
   padding-left: 110px;
   padding-right: 110px;
 }
+
 .dashboard-card {
-  position: relative;
-  width: 100%;
-  background: gray;
+  display: flex;
+  justify-content: center;
 }
+
+.search-room {
+  width: 1069px;
+  height: 330px;
+  background-color: #4c81e7;
+  border-radius: 30px;
+  display: flex;
+  justify-content: center;
+}
+
 </style>
