@@ -17,13 +17,12 @@ class ReservationForm(BaseModel):
     request_id: int
     request_by: str
     title: str
-    activities: list[str] | None
     propose: str
     room_name: str
     date: datetime.date
     start_time: datetime.time
     end_time: datetime.time
-    frequency: str | None
+    frequency: str = None
     every: int | None
 
 

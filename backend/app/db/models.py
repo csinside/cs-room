@@ -60,7 +60,7 @@ class RoomData(Base):
     room_name = Column(String, primary_key=True, unique=True, index=True)
     capacity = Column(Integer)
     type = Column(String)
-    description = Column(ARRAY(String))
+    description = Column(String)
 
     requests = relationship("UserRequest", back_populates="room")
     images = relationship("RoomImage", back_populates="room")
