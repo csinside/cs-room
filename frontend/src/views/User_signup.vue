@@ -9,7 +9,6 @@ const error_message = ref("");
 
 // ใช้ reactive object ตามต้นแบบ logic
 const form_data = reactive({
-  username: "",
   email: "",
   password: "",
 });
@@ -22,7 +21,6 @@ const handle_signup = async () => {
   try {
     // เตรียมข้อมูลแบบ x-www-form-urlencoded ตามโค้ดต้นฉบับ
     const params = new URLSearchParams();
-    params.append("username", form_data.username);
     params.append("email", form_data.email);
     params.append("password", form_data.password);
 
@@ -77,14 +75,6 @@ const sign_in_with_github = () => {
         </div>
 
         <form @submit.prevent="handle_signup" class="signup-form">
-          <div class="input-group">
-            <input
-              type="text"
-              v-model="form_data.username"
-              required
-              placeholder="Username"
-            />
-          </div>
 
           <div class="input-group">
             <input

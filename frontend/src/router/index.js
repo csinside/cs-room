@@ -15,7 +15,7 @@ const routes = [
   { path: '/my_reservation', component: My_reservation},
   { path: '/manage_room', component: Manage_room },
   { path: '/approval_request', component: Approval_request },
-  { path: '/room_detail', component: Room_detail }
+  { path: '/room_detail/:id', name: 'room-detail', component: Room_detail }
 ];
 
 const router = createRouter({ 
