@@ -81,7 +81,7 @@ const sign_in_with_github = () => {
               type="text"
               v-model="form_data.username"
               required
-              placeholder="Username or Email"
+              placeholder="Email"
             />
           </div>
 
@@ -245,6 +245,8 @@ body {
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
   color: white;
   text-align: center;
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
 }
 
 .card-title {
