@@ -1,78 +1,69 @@
-from sqlalchemy import Column, ForeignKey, String, Integer, Time, Date
-from sqlalchemy.dialects.postgresql import JSONB, ARRAY
-from sqlalchemy.ext.mutable import MutableDict
-from sqlalchemy.orm import relationship
+import sqlalchemy as sa
+import sqlalchemy.orm as so
+from typing import List, Optional
+import datetime
 from .database import Base
-
 
 class User(Base):
     __tablename__ = "users"
 
-    username = Column(String, primary_key=True, unique=True, index=True)
-    hashed_password = Column(String)
-    email = Column(String(100), unique=True)
-    role = Column(String)
+    username: so.Mapped[str] = so.mapped_column(sa.String, primary_key=True, unique=True, index=True)
+    hashed_password: so.Mapped[str] = so.mapped_column(sa.String)
+    email: so.Mapped[Optional[str]] = so.mapped_column(sa.String(100), unique=True)
+    cmu_email: so.Mapped[Optional[str]] = so.mapped_column(sa.String(100), unique=True)
+    role: so.Mapped[str] = so.mapped_column(sa.String)
 
-    user_requests = relationship("UserRequest", back_populates="requester")
+    user_requests: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="requester")
 
-# Table 1
-# For storing user requests
-
-
-class UserRequest(Base):
+class ReservationRequest(Base):
     __tablename__ = "user_requests"
-    request_id = Column(Integer, primary_key=True, index=True)
-    request_by = Column(String, ForeignKey("users.username"))
-    title = Column(String)
-    propose = Column(String)
-    room_name = Column(String, ForeignKey("rooms_data.room_name"), index=True)
-    date = Column(Date)
-    start_time = Column(Time)
-    end_time = Column(Time)
-    professor_approved = Column(String)
-    admin_approved = Column(String)
-    reason = Column(String)
 
-    requester = relationship("User", back_populates="user_requests")
-    room = relationship("RoomData", back_populates="requests")
+    request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
+    request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
+    request_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
+    title: so.Mapped[str] = so.mapped_column(sa.String)
+    propose: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
+    room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name"), index=True)
+    date: so.Mapped[datetime.time] = so.mapped_column(sa.Date)
+    start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
+    end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
+    professor_approved: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
+    admin_approved: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
+    rejected_reason: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
 
-# Table 2
-# For storing reservation on specific dateW
-
+    # Relationships
+    requester: so.Mapped["User"] = so.relationship(back_populates="user_requests")
+    room: so.Mapped["RoomData"] = so.relationship(back_populates="requests")
 
 class ReservedData(Base):
     __tablename__ = "reserved_data"
-    id = Column(Integer, primary_key=True, index=True)
-    owner = Column(String, ForeignKey("users.username"))
-    date = Column(Date)
-    room_name = Column(String)
-    start_time = Column(Time)
-    end_time = Column(Time)
-    propose = Column(String)
 
-# Table 3
-# store room data for frontend to display
-# admin can change later
-
+    id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
+    owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
+    date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
+    room_name: so.Mapped[str] = so.mapped_column(sa.String)
+    start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
+    end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
+    propose: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
 
 class RoomData(Base):
     __tablename__ = "rooms_data"
-    room_name = Column(String, primary_key=True, unique=True, index=True)
-    capacity = Column(Integer)
-    type = Column(String)
-    description = Column(String)
 
-    requests = relationship("UserRequest", back_populates="room")
-    images = relationship("RoomImage", back_populates="room")
+    room_name: so.Mapped[str] = so.mapped_column(sa.String, primary_key=True, unique=True, index=True)
+    capacity: so.Mapped[int] = so.mapped_column(sa.Integer)
+    type: so.Mapped[str] = so.mapped_column(sa.String)
+    description: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
 
-# Table 4
-# store images for each room
+    # Relationships
+    requests: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="room")
+    images: so.Mapped[List["RoomImage"]] = so.relationship(back_populates="room")
+
 class RoomImage(Base):
     __tablename__ = "room_images"
 
-    id = Column(Integer, primary_key=True, index=True)
-    room_name = Column(String, ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
-    image_name = Column(String)
-    image_url = Column(String, nullable=False)
+    id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
+    room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
+    image_name: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
+    image_url: so.Mapped[str] = so.mapped_column(sa.String, nullable=False)
 
-    room = relationship("RoomData", back_populates="images")
+    room: so.Mapped["RoomData"] = so.relationship(back_populates="images")
