@@ -25,7 +25,6 @@
 				<h2 class="number-rejected">{{ stats.rejected }}</h2>
 			</div>
 			</div>
-			
 		</div>
   </div>
 </template>
