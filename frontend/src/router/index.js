@@ -17,7 +17,8 @@ const routes = [
   { path: '/manage_room', component: Manage_room },
   { path: '/approval_request', component: Approval_request },
   { path: '/room_detail', component: Room_detail },
-  { path: '/application', component: App}
+  { path: '/application', component: App},
+  { path: '/room_detail/:id', name: 'room-detail', component: Room_detail }
 ];
 
 const router = createRouter({ 
