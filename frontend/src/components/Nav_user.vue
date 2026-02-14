@@ -1,154 +1,119 @@
 <template>
-  <div id="app">
-    <nav
-      class="main-nav"
-      v-if="
-        [
-          '/dashboard',
-          '/my_reservation',
-          '/room_detail',
-          '/signin',
-          '/signup',
-        ].includes(route.path)
-      "
-    >
-      <div class="duck_logo-wrapper">
-        <router-link to="/dashboard" class="nav-logo">
+  <nav class="main-nav">
+    <div class="nav-container">
+      <div class="left-group">
+        <router-link to="/dashboard" class="logo-link">
           <img
             src="../assets/duck.png"
             alt="Dashboard Icon"
-            class="icon-img size-duck"
+            class="duck-icon"
           />
         </router-link>
-      </div>
-      <router-link to="/dashboard">Dashboard</router-link>
-      <router-link to="/my_reservation">My Reservation</router-link>
 
-      <div class="icon_logo-wrapper">
-        <router-link to="/dashboard" class="nav-logo">
-          <img
-            src="../assets/bell.png"
-            alt="Bell Icon"
-            class="icon-img size-bell"
-          />
+        <div class="menu-items hidden md:flex">
+          <router-link to="/dashboard" class="nav-link">
+            Dashboard
+          </router-link>
+          <router-link to="/my_reservation" class="nav-link">
+            My Reservation
+          </router-link>
+        </div>
+      </div>
+
+      <div class="right-group">
+        <router-link to="/dashboard" class="icon-btn">
+          <div class="relative">
+            <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
+            <span class="noti-dot"></span>
+          </div>
         </router-link>
 
         <div class="dropdown">
           <a
             href="#"
-            class="nav-logo dropdown-toggle"
+            class="profile-btn"
             data-bs-toggle="dropdown"
-            role="button"
             aria-expanded="false"
           >
             <img
               src="../assets/profile.png"
               alt="Profile Icon"
-              class="icon-img size-profile"
+              class="profile-img"
             />
           </a>
 
-          <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide"
+          >
             <template v-if="isLoggedIn">
-              <li>
-                <span class="dropdown-item-text fw-bold text-center">
-                  Hi, {{ userName }}
-                </span>
+              <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
+                <small class="text-muted d-block">Welcome,</small>
+                <span class="fw-bold text-dark">{{ userName }}</span>
               </li>
-              <li><hr class="dropdown-divider" /></li>
               <li>
                 <a
-                  class="dropdown-item text-red"
+                  class="dropdown-item text-danger fw-bold rounded px-3"
                   href="#"
                   @click.prevent="logout"
                 >
-                  Logout
+                  <i class="fas fa-sign-out-alt me-2"></i>Logout
                 </a>
               </li>
             </template>
-
             <template v-else>
               <li>
-                <router-link class="dropdown-item text-blue" to="/signin">
-                  Sign In
-                </router-link>
+                <router-link class="dropdown-item rounded px-3" to="/signin"
+                  >Sign In</router-link
+                >
               </li>
               <li>
-                <router-link class="dropdown-item text-blue" to="/signup">
-                  Sign Up
-                </router-link>
+                <router-link class="dropdown-item rounded px-3" to="/signup"
+                  >Sign Up</router-link
+                >
               </li>
             </template>
           </ul>
         </div>
       </div>
-    </nav>
-    <router-view />
-  </div>
+    </div>
+  </nav>
+
+  <div style="height: 70px"></div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
 
-const route = useRoute();
 const router = useRouter();
+const isLoggedIn = ref(false);
+const userName = ref("");
 
-const isLoggedIn = ref(true);
-const userName = ref("Somchai");
+onMounted(() => {
+  const role = localStorage.getItem("userRole");
+
+  if (role) {
+    isLoggedIn.value = true;
+    if (role === 'user') {
+      userName.value = "Student1";
+    } else if (role === 'teacher') {
+      userName.value = "Teacher1";
+    } else if (role === 'admin') {
+      userName.value = "Admin1";
+    }
+  } else {
+    isLoggedIn.value = false;
+    userName.value = "";
+  }
+});
 
 const logout = () => {
-  console.log("Logging out...");
   isLoggedIn.value = false;
+  localStorage.removeItem("userRole");
   router.push("/signin");
 };
 </script>
 
-<style scoped>
-.text-blue {
-  color: #4c81e7 !important;
-  font-weight: 600;
-  background-color: transparent !important;
-  border: none !important;
-}
-
-.text-blue:hover,
-.text-blue:focus,
-.text-blue:active {
-  color: #3a6bc5 !important;
-  background-color: transparent !important;
-  text-decoration: underline !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.text-red {
-  color: #dc3545 !important;
-  font-weight: 600;
-  background-color: transparent !important;
-  border: none !important;
-}
-
-.text-red:hover,
-.text-red:focus,
-.text-red:active {
-  color: #bb2d3b !important;
-  background-color: transparent !important;
-  text-decoration: underline !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.dropdown-toggle::after {
-  display: none;
-}
-
-.dropdown-item-text {
-  color: #333;
-  font-size: 16px;
-  padding: 8px 16px;
-  display: block;
-}
+<style>
+@import "@/css/navbar.css";
 </style>

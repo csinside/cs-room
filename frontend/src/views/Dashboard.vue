@@ -1,15 +1,15 @@
 <template>
-  <div class="page-container">
+  <div class="page-container pt-5">
     <div class="dashboard-card w-100">
       <div class="search-room">
         <div class="row align-items-center g-4">
           <div
-            class="col-12 col-lg-5 mb-3 mb-lg-0 d-flex justify-content-center align-items-center"
+            class="col-12 col-lg-6 mb-3 mb-lg-0 d-flex justify-content-center align-items-center"
           >
             <img src="@/assets/search_duck.png" alt="Duck" class="duck-image" />
           </div>
 
-          <div class="col-12 col-lg-7">
+          <div class="col-12 col-lg-6">
             <div
               class="content-wrapper d-flex flex-column justify-content-center"
             >
@@ -119,7 +119,7 @@
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col">
                   <div class="img-wrapper h-100">
-                    <img :src="room.image" :alt="room.name" class="room-img" />
+                    <img :src="`../assets/duck.png`" :alt="room.name" class="room-img" />
                   </div>
                 </div>
 
@@ -259,7 +259,6 @@ const go_to_room_detail = (id) => {
   background-color: #f5f5f5;
   display: flex;
   justify-content: center;
-  padding: 20px;
 }
 
 /* Tablet & Desktop Layout */
@@ -303,7 +302,7 @@ const go_to_room_detail = (id) => {
 
 @media (min-width: 992px) {
   .duck-image {
-    max-height: 250px;
+    max-height: 260px;
   }
 }
 
