@@ -106,7 +106,7 @@
       </div>
 
       <div class="room-list-container mt-4">
-        <div class="row g-3">
+        <div class="row g-3" v-if="filteredRooms.length > 0">
           <div
             class="col-12 col-lg-6"
             v-for="room in filteredRooms"
@@ -154,6 +154,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div v-else class="text-center py-5" style="margin: 175px;">
+          <i
+            class="fas fa-box-open text-muted mb-3"
+            style="font-size: 40px"
+          ></i>
+          <h5 class="text-muted fw-bold">No Room Found</h5>
+          <p class="text-secondary">
+            Please try adjusting your search criteria.
+          </p>
         </div>
       </div>
     </div>
