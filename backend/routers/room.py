@@ -33,7 +33,6 @@ def get_all_room_data(
 
 @router.get('/{room_name}/reservation')
 def get_reservation_data(room_name: str, date: date, db: Session = Depends(get_db)):
-    # Filtering for specific room and date using 2.0 style
     statement = (
         select(ReservedData)
         .where(
@@ -45,7 +44,6 @@ def get_reservation_data(room_name: str, date: date, db: Session = Depends(get_d
     data = db.execute(statement).scalars().all()
 
     if not data:
-        # Returning an empty list is better for frontends than just a message
         return {"status": "success", "message": f"Room is free on {date}", "data": []}
 
     return data

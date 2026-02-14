@@ -107,7 +107,7 @@ def request_preview(
     }
 
 
-@router.post("/confirm")
+@router.post("/request_confirm")
 def confirm_request(
     requests: list[ReservationForm],
     current_user: User = Depends(get_current_user),
@@ -174,24 +174,24 @@ from sqlalchemy import select, and_
 def get_your_request_list(
     db: Session = Depends(get_db), 
     user: User = Depends(get_current_user),
-    status_filter: Optional[str] = Query(None)
+    filter_by: Optional[str] = Query(None),
 ):
     statement = select(ReservationRequest).where(ReservationRequest.request_by == user["username"])
 
-    if status_filter == "Pending":
+    if filter_by == "Pending":
         statement = statement.where(
-            or_(
-                ReservationRequest.professor_approved == "Pending",
-                ReservationRequest.admin_approved == "Pending"
+            and_(
+                or_(
+                    ReservationRequest.professor_approved == "Pending",
+                    ReservationRequest.admin_approved == "Pending"
+                ),
+                ReservationRequest.professor_approved != "Rejected",
+                ReservationRequest.admin_approved != "Rejected"
             )
         )
-    
-    elif status_filter == "Approved":
-        # Only show if the final step (Admin) is done
+    elif filter_by == "Approved":
         statement = statement.where(ReservationRequest.admin_approved == "Approved")
-        
-    elif status_filter == "Rejected":
-        # Show if either one rejected it
+    elif filter_by == "Rejected":
         statement = statement.where(
             or_(
                 ReservationRequest.professor_approved == "Rejected",
@@ -199,12 +199,30 @@ def get_your_request_list(
             )
         )
 
-    # 3. Execute and return
     result = db.execute(statement.order_by(ReservationRequest.request_at.desc()))
-    requests = result.scalars().all()
+    return result.scalars().all()
 
-    return requests
-
+@router.delete('/request_delete')
+def cancel_request(
+    db:Session = Depends(get_db),
+    request_id: int = None
+):
+    deleted_request = db.execute(select(ReservationRequest).where(
+        ReservationRequest.request_id == request_id,
+        ReservationRequest.admin_approved == "Pending")).scalars().first()
+    
+    if not deleted_request:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    try:
+        db.delete(request_id)
+        db.commit()
+        return {"status": "success", "message": "Request delete successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
+    
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
     return current_user

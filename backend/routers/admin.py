@@ -211,7 +211,7 @@ def edit_room(
 
     try:
         db.commit()
-        return {"status": "success", "message": f"Room updated to {formData.room_name}"}
+        return {"status": "success", "message": "Room updated"}
     except Exception as e:
         db.rollback()
         return {"status": "failed", "message": "Could not update room. Name might already be taken."}
@@ -231,7 +231,8 @@ def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_d
 
     to_be_created = []
     to_be_overridden = []
-
+    current_date = formData.date 
+    
     for _ in range(repeat):
         conflict_stmt = select(ReservationRequest).where(
             ReservationRequest.date == current_date,
@@ -242,10 +243,12 @@ def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_d
         )
         conflicts = db.execute(conflict_stmt).scalars().all()
         temp_data = formData.model_dump()
+        temp_data["date"] = current_date
         to_be_created.append(temp_data)
 
         for c in conflicts:
             to_be_overridden.append({
+                "date": current_date,
                 "target_user": c.request_by,
                 "target_title": c.title,
                 "status": c.admin_approved
@@ -266,7 +269,6 @@ def admin_confirm_request(
 ):
     try:
         for req in requests:
-            # 1. 2.0 Syntax: Check if another admin already approved this slot
             admin_conflict_stmt = select(ReservationRequest).where(
                 ReservationRequest.date == req.date,
                 ReservationRequest.room_name == req.room_name,
@@ -308,7 +310,7 @@ def admin_confirm_request(
             ))
 
         db.commit()
-        return {"status": "Success", "message": f"Admin override complete for {len(requests)} dates."}
+        return {"status": "Success", "message": "Successfully created Reservation"}
 
     except Exception as e:
         db.rollback()
