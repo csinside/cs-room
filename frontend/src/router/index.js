@@ -6,6 +6,7 @@ import My_reservation from '@/views/My_reservation.vue';
 import Manage_room from '@/views/Manage_room.vue';
 import Approval_request from '@/views/Approval_request.vue';
 import Room_detail from '@/views/Room_detail.vue';
+import Edit_room from '@/views/Edit_room.vue';
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
@@ -15,7 +16,8 @@ const routes = [
   { path: '/my_reservation', component: My_reservation},
   { path: '/manage_room', component: Manage_room },
   { path: '/approval_request', component: Approval_request },
-  { path: '/room_detail/:id', name: 'room-detail', component: Room_detail }
+  { path: '/room_detail/:id', name: 'room-detail', component: Room_detail },
+  { path: '/edit_room/:id', name: 'edit-room', component: Edit_room }
 ];
 
 const router = createRouter({ 
