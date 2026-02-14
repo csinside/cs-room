@@ -254,8 +254,10 @@ body {
 
   padding: 38px;
   border-radius: 40px;
-  background: rgba(255, 255, 255, 0);
-  border: 3px solid #fffefc;
+
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(30px);
+  border: 2px solid #ffffff;
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
   color: white;
   text-align: center;
@@ -327,18 +329,18 @@ body {
 /* ปุ่ม Login */
 .btn-text {
   font-size: 1rem;
-  font-weight: bold;
+  font-weight: 600;
   font-family: "Inter", sans-serif;
-  color: #f29685;
+  color: #3a87d4;
 }
 
 .btn-signup {
   width: 100%;
   justify-content: center;
-  padding: 8px 0px;
+  padding: 7px 0px;
   margin-top: 0;
   margin-bottom: 16px;
-  border-radius: 25px;
+  border-radius: 10px;
   border: none;
   background: white;
   transition: background 0.2s;
@@ -358,7 +360,7 @@ body {
 }
 
 .signup-text {
-  font-size: 0.85rem;
+  font-size: 1rem;
   margin-bottom: 16px;
   margin-top: 0;
   font-weight: 500;
@@ -403,7 +405,7 @@ body {
   padding: 7px;
   margin-top: 0;
   margin-bottom: 16px;
-  border-radius: 25px;
+  border-radius: 10px;
   border: none;
   background: white;
   transition: background 0.2s;
