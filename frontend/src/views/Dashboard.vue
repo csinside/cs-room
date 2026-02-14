@@ -133,19 +133,38 @@
                       <div
                         class="d-flex align-items-center mb-2 text-secondary"
                       >
-                        <i class="fas fa-chalkboard-user icon-width me-2"></i>
+                        <!-- <i class="fas fa-chalkboard-user icon-width me-2"></i> -->
+                        <!-- src="../assets/Lecture-blue.png"  -->
+                        <img 
+                          :src="`../assets/${ room.type }-blue.png`"
+                          alt="Room Icon" 
+                          class="me-2"
+                          style="width: 24px; height: 24px; object-fit: contain;" 
+                        />
                         <span class="small-text">{{ room.type }}</span>
                       </div>
                       <div
                         class="d-flex align-items-center mb-2 text-secondary"
                       >
-                        <i class="fas fa-user-group icon-width me-2"></i>
+                        <!-- <i class="fas fa-user-group icon-width me-2"></i> -->
+                        <img 
+                          src="../assets/capacity-blue.png" 
+                          alt="Capacity Icon" 
+                          class="me-2"
+                          style="width: 24px; height: 24px; object-fit: contain;" 
+                        />
                         <span class="small-text"
                           >{{ room.capacity }} People</span
                         >
                       </div>
                       <div class="d-flex align-items-center text-secondary">
-                        <i class="fas fa-layer-group icon-width me-2"></i>
+                        <!-- <i class="fas fa-layer-group icon-width me-2"></i> -->
+                         <img 
+                          src="../assets/floor-blue.png" 
+                          alt="Floor Icon" 
+                          class="me-2"
+                          style="width: 24px; height: 24px; object-fit: contain;" 
+                        />
                         <span class="small-text">{{ room.floor }}</span>
                       </div>
                     </div>
