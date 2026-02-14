@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models import ReservationRequest, ReservedData, RoomData, User
@@ -20,7 +20,7 @@ def admin_only(current_user: User = Depends(get_current_user)):
 
 
 router = APIRouter(tags=["Admins"], prefix='/admin',
-                   dependencies=[Depends(admin_only)])
+                   dependencies=[])
 
 
 class RequestList(BaseModel):
@@ -65,58 +65,61 @@ class ReservationForm(BaseModel):
 def clean_up_overlapping_request(req: ReservationForm, db: Session):
     target_statuses = ["Approved", "Pending"]
 
-    overlapping_query = db.execute(select(ReservationRequest).where(
+    overlapping_query = (update(ReservationRequest).where(
         ReservationRequest.date == req.date,
         ReservationRequest.room_name == req.room_name,
         ReservationRequest.request_id != req.request_by,
         ReservationRequest.start_time < req.end_time,
         ReservationRequest.end_time > req.start_time,
         ReservationRequest.admin_approved.in_(target_statuses)
-    )).scalars().all()
+    )).values({
+        "admin_approved": "Rejected",
+        "rejected_reason": f"Emergency: Room no longer available. Reason: {req.propose}"
+    }).execution_options(synchronize_session=False)
+
+    overlapping_reserved_data = (delete(ReservedData).where(
+        ReservedData.date == req.date,
+        ReservedData.room_name == req.room_name,
+        ReservedData.start_time < req.end_time,
+        ReservedData.end_time > req.start_time,
+    ))
 
     try:
-        count = overlapping_query.update(
-            {
-                "admin_approved": "Rejected",
-                "rejected_reason": f"Emergency: Room no longer available. Reason: {req.propose}"
-            },
-            synchronize_session=False
-        )
+        db.execute(overlapping_query)
+        res = db.execute(overlapping_reserved_data)
         db.commit()
+        return {
+            "status": "success",
+            "message": f"Emergency cleanup successful. {res.rowcount} request(s) were rejected."
+        }   
     except Exception as e:
         db.rollback()
         return {"status": "error", "message": f"Database error: {str(e)}"}
 
-    if count == 0:
-        return {"status": "success", "message": "No active overlapping requests found."}
 
-    return {
-        "status": "success",
-        "message": f"Emergency cleanup successful. {count} request(s) were rejected."
-    }
 
 
 def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int, db: Session = Depends(get_db)):
-    overlapping = db.execute(select(ReservationRequest).where(
-        ReservationRequest.date == date,
-        ReservationRequest.room_name == room,
-        ReservationRequest.request_id != id,
-        ReservationRequest.start_time < ed,
-        ReservationRequest.end_time > st,
-        ReservationRequest.admin_approved == "Pending"
-    )).scalars().all()
+    stmt = (update(ReservationRequest).where(
+            ReservationRequest.date == date,
+            ReservationRequest.room_name == room,
+            ReservationRequest.request_id != id,
+            ReservationRequest.start_time < ed,
+            ReservationRequest.end_time > st,
+            ReservationRequest.admin_approved == "Pending"
+        )
+        .values({
+            "admin_approved": "Rejected", 
+            "rejected_reason": "Auto rejected due to time overlapping with previous approved request"
+        }).execution_options(synchronize_session=False)
+    )
 
-    count = overlapping.update(
-        {"admin_approved": "Rejected", "rejected_reason": "Auto rejected due to time overlapping with previous approved request"}, synchronize_session=False)
     try:
+        db.execute(stmt)
         db.commit()
-        db.refresh(overlapping)
     except Exception as e:
         return str(e)
-    return count
 
-
-from sqlalchemy import select, func
 
 @router.post('/add_room')
 def add_room(formData: RoomDataForm, db: Session = Depends(get_db)):
@@ -144,9 +147,7 @@ def add_room(formData: RoomDataForm, db: Session = Depends(get_db)):
     except Exception as e:
         db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
-            detail="Could not create room due to a database error."
-        )
+            status_code=500, detail=f"Database error: {str(e)}")
 
 
 @router.post('/approved')
@@ -157,22 +158,21 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
         ReservationRequest.admin_approved == "Pending"
     )
     requests = db.execute(statement).scalars().all()
+    
 
     success_ids = []
-    for request in requests:
-        request.admin_approved = action
-        if comment.reason:
-            request.rejected_reason = comment.reason
-
-        if action == "Approved":
+    if action == "Approved":
+        for request in requests:
+            request.admin_approved = action
             db.add(ReservedData(
-                owner=request.request_by+"[ADMIN]",
+                owner=request.request_by,
                 date=request.date,
                 room_name=request.room_name,
                 start_time=request.start_time,
                 end_time=request.end_time,
                 propose=request.propose
             ))
+            
             success_ids.append(request.request_id)
 
             clean_up_invalid_request(
@@ -183,13 +183,28 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
                 id=request.request_id,
                 db=db
             )
+        try:
+            db.commit()
+            return {"status": "success", "message": f"f{action} {len(success_ids)} request(s)"}
+        except Exception as e:
+            db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
+    else:
+        rejected = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
+                "rejected_reason" : f"{comment.reason}",
+                "admin_approved" : action
+            }).execution_options(synchronize_session=False))
+        
+        try:
+            db.commit()
+            return {"status": "success", "message": f"{action} {rejected.rowcount} request(s)"}
+        except Exception as e:
+            db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
 
-    try:
-        db.commit()
-        return {"status": "success", "message": f"Processed {len(success_ids)} approvals."}
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+
 
 @router.post('/edit/{room_name}')
 def edit_room(
@@ -213,7 +228,8 @@ def edit_room(
         return {"status": "success", "message": "Room updated"}
     except Exception as e:
         db.rollback()
-        return {"status": "failed", "message": "Could not update room. Name might already be taken."}
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
 
 
 @router.post("/reservation/request")
@@ -241,7 +257,7 @@ def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_d
             ReservationRequest.end_time > formData.start_time
         )).scalars().all()
         
-        admin_conflict = next((c for c in conflicts if "[ADMIN]" in c.request_by), None)
+        admin_conflict = next((c for c in conflicts if "[BY ADMIN]" in c.title), None)
         temp_data = formData.model_dump()
         temp_data["date"] = current_date
 
@@ -259,6 +275,9 @@ def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_d
                     "date": current_date.strftime("%d-%m-%Y"),
                     "target_user": c.request_by,
                     "target_title": c.title,
+                    "target_propose": c.propose,
+                    "target_start_time": c.start_time,
+                    "target_end_time": c.end_time,
                     "status": c.admin_approved
                 })
 
@@ -279,8 +298,8 @@ def admin_confirm_request(
     try:
         for req in requests:
             new_admin_req = ReservationRequest(
-                request_by=current_admin.username, 
-                title=f"[ADMIN OVERRIDE] {req.title}",
+                request_by=current_admin["username"], 
+                title=f"[BY ADMIN] {req.title}",
                 propose=req.propose,
                 room_name=req.room_name,
                 date=req.date,
@@ -310,7 +329,8 @@ def admin_confirm_request(
 
     except Exception as e:
         db.rollback()
-        return {"status": "failed", "message": str(e)}
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
 
 
 @router.delete('/{room_name}')
@@ -344,16 +364,11 @@ def delete_room(
 
 
 @router.get('/request_list', response_model=list[RequestList])
-def get_request_list(db: Session = Depends(get_db)):
-    statement = (
-        select(ReservationRequest)
-        .where(ReservationRequest.professor_approved == "Approved")
-        .order_by(ReservationRequest.request_at.desc())
-    )
+def get_admin_request_list(filter_by: Optional[str] = None, db: Session = Depends(get_db)):
+    query = select(ReservationRequest).where(ReservationRequest.professor_approved == "Approved")
+    if filter_by:
+        query = query.where(ReservationRequest.admin_approved == filter_by)
+    statement = query.order_by(ReservationRequest.request_at.desc())
     result = db.execute(statement)
     requests = result.scalars().all()
-
-    if not requests:
-        return []
-        
     return requests
