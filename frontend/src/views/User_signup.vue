@@ -2,6 +2,7 @@
 import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import api from "@/services/api";
+import Iridescence from "@/components/Iridescence.vue";
 
 const router = useRouter();
 const loading = ref(false);
@@ -53,6 +54,14 @@ const sign_in_with_github = () => {
 
 <template>
   <div class="page-container">
+    <div class="iridescence-background">
+      <Iridescence 
+      :color="[0, 0.6, 0.8]"
+      :speed="0.5"
+      :amplitude="0.1"
+      :mouseReact="false"
+    />
+    </div>
     <div class="content-wrapper">
       <div class="text-section">
         <div class="title-group">
@@ -168,6 +177,12 @@ body {
   overflow-y: auto;
 
   font-family: "Inter", sans-serif;
+}
+
+.iridescence-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
 }
 
 /* --- Layout --- */

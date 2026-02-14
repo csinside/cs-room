@@ -1,5 +1,5 @@
 <template>
-  <div ref="containerRef" class="w-full h-full" />
+  <div ref="containerRef" class="w-full h-full" style="width: 100%; height: 100%;" />
 </template>
 
 <script setup lang="ts">
