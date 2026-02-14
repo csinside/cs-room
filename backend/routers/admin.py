@@ -165,9 +165,8 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
             request.rejected_reason = comment.reason
 
         if action == "Approved":
-            # Add to finalized ReservedData table
             db.add(ReservedData(
-                owner=request.request_by,
+                owner=request.request_by+"[ADMIN]",
                 date=request.date,
                 room_name=request.room_name,
                 start_time=request.start_time,
@@ -219,46 +218,56 @@ def edit_room(
 
 @router.post("/reservation/request")
 def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_db)):
-    
     delta_map = {
         "daily": relativedelta(days=1),
         "weekly": relativedelta(weeks=1),
         "monthly": relativedelta(months=1),
         "yearly": relativedelta(years=1)
     }
+    
     delta = delta_map.get(formData.frequency, relativedelta(days=0))
-    repeat = formData.every if formData.frequency and formData.frequency != "None" else 1
-
+    repeat = formData.every if (formData.frequency and formData.frequency != "None") else 1
     to_be_created = []
     to_be_overridden = []
+    failed_to_be_created = [] #
     current_date = formData.date 
     
     for _ in range(repeat):
-        conflict_stmt = select(ReservationRequest).where(
+        conflicts = db.execute(select(ReservationRequest).where(
             ReservationRequest.date == current_date,
             ReservationRequest.room_name == formData.room_name,
             ReservationRequest.admin_approved.in_(["Pending", "Approved"]),
             ReservationRequest.start_time < formData.end_time,
             ReservationRequest.end_time > formData.start_time
-        )
-        conflicts = db.execute(conflict_stmt).scalars().all()
+        )).scalars().all()
+        
+        admin_conflict = next((c for c in conflicts if "[ADMIN]" in c.request_by), None)
         temp_data = formData.model_dump()
         temp_data["date"] = current_date
-        to_be_created.append(temp_data)
 
-        for c in conflicts:
-            to_be_overridden.append({
+        if admin_conflict:
+            failed_to_be_created.append({
                 "date": current_date,
-                "target_user": c.request_by,
-                "target_title": c.title,
-                "status": c.admin_approved
+                "room_name": formData.room_name,
+                "reason": f"Conflict with another Admin: {admin_conflict.request_by}",
+                "conflicting_title": admin_conflict.title
             })
+        else:
+            to_be_created.append(temp_data)
+            for c in conflicts:
+                to_be_overridden.append({
+                    "date": current_date.strftime("%d-%m-%Y"),
+                    "target_user": c.request_by,
+                    "target_title": c.title,
+                    "status": c.admin_approved
+                })
 
         current_date += delta
 
     return {
         "to_be_created": to_be_created,
-        "conflicts_to_reject": to_be_overridden
+        "conflicts_to_reject": to_be_overridden,
+        "failed_to_be_created": failed_to_be_created
     }
 
 @router.post("/reservation/confirm")
@@ -269,19 +278,6 @@ def admin_confirm_request(
 ):
     try:
         for req in requests:
-            admin_conflict_stmt = select(ReservationRequest).where(
-                ReservationRequest.date == req.date,
-                ReservationRequest.room_name == req.room_name,
-                ReservationRequest.admin_approved == "Approved",
-                ReservationRequest.start_time < req.end_time,
-                ReservationRequest.end_time > req.start_time
-            )
-            admin_conflict = db.execute(admin_conflict_stmt).scalars().first()
-
-            if admin_conflict:
-                db.rollback()
-                return {"status": "failed", "message": f"Conflict with another Admin override on {req.date}"}
-
             new_admin_req = ReservationRequest(
                 request_by=current_admin.username, 
                 title=f"[ADMIN OVERRIDE] {req.title}",
