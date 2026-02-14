@@ -47,9 +47,8 @@
               class="icon-img size-profile"
             />
           </a>
-          
+
           <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-            
             <template v-if="isLoggedIn">
               <li>
                 <span class="dropdown-item-text fw-bold text-center">
@@ -80,7 +79,6 @@
                 </router-link>
               </li>
             </template>
-
           </ul>
         </div>
       </div>
@@ -96,7 +94,7 @@ import { useRoute, useRouter } from "vue-router";
 const route = useRoute();
 const router = useRouter();
 
-const isLoggedIn = ref(true); 
+const isLoggedIn = ref(true);
 const userName = ref("Somchai");
 
 const logout = () => {
