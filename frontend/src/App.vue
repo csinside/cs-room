@@ -1,3 +1,3 @@
 <template>
- <h1>app</h1>
+  <h1>HELLO VUE</h1>
 </template>
