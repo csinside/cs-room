@@ -1,3 +1,3 @@
 <template>
-    <h1>Manage Room</h1>
+  <h1>Manage Room</h1>
 </template>

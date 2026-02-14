@@ -1,28 +1,106 @@
 <template>
-  <div id="app">
-    <nav class="main-nav" v-if="['/dashboard', '/manage_room', '/approval_request' , '/room_detail'].includes(route.path)">
-      <div class="duck_logo-wrapper">
-        <router-link to="/dashboard" class="nav-logo">
-          <img src="../assets/duck.png" alt="Dashboard Icon" class="icon-img size-duck" />
+  <nav class="main-nav">
+    <div class="nav-container">
+      
+      <div class="left-group">
+        <router-link to="/dashboard" class="logo-link">
+          <img
+            src="../assets/duck.png"
+            alt="Dashboard Icon"
+            class="duck-icon"
+          />
         </router-link>
+
+        <div class="menu-items hidden md:flex">
+          <router-link to="/dashboard" class="nav-link">
+            Dashboard
+          </router-link>
+          <router-link to="/manage_room" class="nav-link">
+            Manage Room
+          </router-link>
+          <router-link to="/approval_request" class="nav-link">
+            Approval Request
+          </router-link>
+        </div>
       </div>
-      <router-link to="/dashboard">Dashboard</router-link> 
-      <router-link to="/manage_room">Manage Room</router-link> 
-      <router-link to="/approval_request">Approval Request</router-link> 
-      <div class="icon_logo-wrapper">
-        <router-link to="/dashboard" class="nav-logo">
-          <img src="../assets/bell.png" alt="Bell Icon" class="icon-img size-bell" />
+
+      <div class="right-group">
+        <router-link to="/dashboard" class="icon-btn">
+          <div class="relative">
+            <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
+            <span class="noti-dot"></span>
+          </div>
         </router-link>
-        <router-link to="/dashboard" class="nav-logo">
-          <img src="../assets/profile.png" alt="Profile Icon" class="icon-img size-profile" />
-        </router-link>
+
+        <div class="dropdown">
+          <a
+            href="#"
+            class="profile-btn"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <img
+              src="../assets/profile.png"
+              alt="Profile Icon"
+              class="profile-img"
+            />
+          </a>
+
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide"
+          >
+            <template v-if="isLoggedIn">
+              <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
+                <small class="text-muted d-block">Admin Account</small>
+                <span class="fw-bold text-dark">{{ userName }}</span>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item text-danger fw-bold rounded px-3"
+                  href="#"
+                  @click.prevent="logout"
+                >
+                  <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+              </li>
+            </template>
+            <template v-else>
+              <li>
+                <router-link class="dropdown-item rounded px-3" to="/signin">Sign In</router-link>
+              </li>
+            </template>
+          </ul>
+        </div>
       </div>
-    </nav>
-    <router-view />
-  </div>
+    </div>
+  </nav>
+
+  <div style="height: 70px"></div>
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router';
-const route = useRoute(); 
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+const isLoggedIn = ref(true);
+const userName = ref("Admin1"); // Default Mock name
+
+onMounted(() => {
+  const role = localStorage.getItem("userRole");
+  if (role === 'admin') {
+    userName.value = "Admin1";
+  }
+});
+
+const logout = () => {
+  isLoggedIn.value = false;
+  localStorage.removeItem("userRole");
+  router.push("/signin");
+};
 </script>
+
+<style>
+/* ใช้ CSS ตัวเดียวกันเพื่อให้ Theme เหมือนกันทั้งเว็บ */
+@import "@/css/navbar.css";
+</style>

@@ -1,87 +1,133 @@
+/* --- 1. Main Structure --- */
 .main-nav {
-  position: fixed;  
-  top: 0;            
-  left: 0;            
-  width: 100%;        
-  z-index: 1000;   
-  
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  z-index: 1000;
+  background: linear-gradient(
+    to right,
+    #004ee1 0%,
+    #009fc2 100%
+  ); /* Theme เดิม */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  padding: 0 24px;
+}
+
+.nav-container {
+  max-width: 1400px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between; /* ดันซ้ายสุด กับ ขวาสุด */
+  align-items: center;
+}
+
+/* --- 2. Left Group (Logo + Menu) --- */
+.left-group {
   display: flex;
   align-items: center;
-  height: 70px;      
-  padding: 0 20px;
-  background: linear-gradient(to right, #004EE1 0%, #009FC2 100%);
+  gap: 20px; /* ระยะห่างระหว่าง Logo กับ Menu */
 }
 
-.duck_logo-wrapper {
+.duck-icon {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.duck-icon:hover {
+  transform: scale(1.1) rotate(-10deg);
+}
+
+/* --- 3. Menu Links (Style เดิมที่คุณชอบ) --- */
+.menu-items {
   display: flex;
-  /* justify-content: center; */
-  width: 60px; 
-  height: 100%;
+  font-size: 18px;
+  gap: 10px; /* ระยะห่างระหว่างปุ่มเมนู */
 }
 
-.icon_logo-wrapper {
-  display: flex;
-  gap: 15px;
-  margin-left: auto; 
-  margin-right: 70px;
-}
-
-.main-nav a {
-  margin: 0 10px;
-  padding: 1%;
+.nav-link {
   color: #ffffff;
   text-decoration: none;
-  font-weight: 300;
-  transition: all 0.4s cubic-bezier(0.15, 0.885, 0.1, 1);
+  padding: 4px 8px;
+  border-radius: 50px; /* ทรงแคปซูล */
+  border: 1px solid transparent; /* กันกระตุก */
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.main-nav a:hover:not(.router-link-active) {
-  transform: translateY(-1px); 
-  color: #fffa; 
-  transition: all 0.4s cubic-bezier(0.25, 1, 0.3, 2);
+.nav-link:hover {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 
-.main-nav a.router-link-active {
-  border: 1px solid #ffffff;    
-  background-color: #ffffff25;
-  padding: 5px 10px;             
-  border-radius: 25px;     
-  display: inline-block; /* กรอบกว้างเท่ากับตัวหนังสือ */
+/* Active State: มีกรอบ + พื้นหลังจางๆ */
+.router-link-active.nav-link {
+  border: 1px solid #ffffff;
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-.size-duck {
-  width: 50px;       
-  height: 50px;
+/* --- 4. Right Group (User Actions) --- */
+.right-group {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
-.size-bell {
-  width: 20px;       
-  height: 20px;
-}
-
-.size-profile {
-  width: 30px;       
-  height: 30px;
-}
-
-.icon-img {
-  position: absolute; 
-  top: 50%;           
-  transform: translateY(-50%); /* ดึงรูปกลับขึ้นมาครึ่งหนึ่งเพื่อให้กึ่งกลางพอดี */
-
-  object-fit: contain; 
+/* Bell Icon */
+.bell-icon {
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1); /* บังคับรูปให้เป็นสีขาว */
   cursor: pointer;
-  transition: transform 0.2s ease;
-  z-index: 10;     
+  transition: transform 0.2s;
 }
 
-.duck-img:hover,
-.icon-img:hover {
-  transform: translateY(-50%) scale(1.1); 
+.icon-btn:hover .bell-icon {
+  transform: rotate(15deg) scale(1.1);
 }
 
-.nav-logo.router-link-active {
-  border: none !important;
-  background-color: transparent !important;
-  margin: 0%;
+.noti-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background-color: #ff3b30;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+
+/* Profile */
+.profile-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  transition: all 0.2s;
+}
+
+.profile-btn:hover .profile-img {
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+/* Dropdown Animation */
+.animate-slide {
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

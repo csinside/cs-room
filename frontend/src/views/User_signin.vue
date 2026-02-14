@@ -51,6 +51,17 @@ const sign_in_with_google = () => {
 const sign_in_with_github = () => {
   console.log("Sign in with GitHub");
 };
+
+// สมมติว่านี่คือฟังก์ชันตอนกดปุ่ม Login
+const loginAsAdmin = () => {
+  localStorage.setItem('userRole', 'admin'); // เก็บค่า 'admin' ลงใน browser
+  router.push('/dashboard');
+};
+
+const loginAsTeacher = () => {
+  localStorage.setItem('userRole', 'teacher');
+  router.push('/dashboard');
+};
 </script>
 
 <template>
