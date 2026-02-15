@@ -127,14 +127,14 @@
               {{ isAllSelected ? "Deselect All" : "Select All" }}
             </button>
             <button
-              class="btn btn-danger px-4 shadow-sm"
+              class="btn btn-danger px-4 shadow-sm button-size"
               :disabled="selectedRoomIds.length === 0"
               @click="deleteSelected"
             >
               Delete ({{ selectedRoomIds.length }})
             </button>
             <button
-              class="btn btn-secondary px-4 shadow-sm"
+              class="btn btn-secondary px-4 shadow-sm button-size"
               @click="cancelSelection"
             >
               Cancel
@@ -155,11 +155,7 @@
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
-                    <img
-                      :src="room.image || '@/assets/duck.png'"
-                      :alt="room.name"
-                      class="room-img"
-                    />
+                    <img :src="room.image" :alt="room.name" class="room-img" />
                   </div>
 
                   <div v-if="isSelectionMode" class="selection-overlay">
@@ -187,25 +183,30 @@
                         <i
                           class="fas fa-ellipsis text-muted cursor-pointer"
                           data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          @click.stop
                         ></i>
+
                         <ul
-                          class="dropdown-menu dropdown-menu-end border-0 shadow-sm"
+                          class="dropdown-menu dropdown-menu-end border-0 shadow custom-dropdown-menu"
                         >
                           <li>
                             <a
-                              class="dropdown-item"
+                              class="dropdown-item d-flex align-items-center py-2"
                               href="#"
                               @click.stop="editRoom(room.id)"
-                              >Edit</a
                             >
+                              <i class="fas fa-pen me-3"></i> Edit
+                            </a>
                           </li>
                           <li>
                             <a
-                              class="dropdown-item text-danger"
+                              class="dropdown-item d-flex align-items-center py-2"
                               href="#"
                               @click.stop="deleteSingle(room.id)"
-                              >Delete</a
                             >
+                              <i class="fas fa-trash me-3"></i> Delete
+                            </a>
                           </li>
                         </ul>
                       </div>
@@ -282,10 +283,10 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import { useAuth } from "@/services/useAuth"; // เรียกใช้ไฟล์ที่สร้างไว้ข้อ 1
+import { useAuth } from "@/services/useAuth"; 
 
 const router = useRouter();
-const { currentRole } = useAuth(); // ดึง Role มาใช้งาน
+const { currentRole } = useAuth(); 
 
 // --- Reactive State ---
 const searchQuery = ref("");
@@ -296,77 +297,50 @@ const selectedRoomIds = ref([]);
 
 // Mock Data
 const rooms = ref([
-  {
-    id: 1,
-    name: "CSB100",
-    type: "Lecture",
-    capacity: 200,
-    floor: "1st floor",
-    image:
-      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 2,
-    name: "LAB202",
-    type: "Laboratory",
-    capacity: 40,
-    floor: "2nd floor",
-    image:
-      "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 3,
-    name: "MTG301",
-    type: "Meeting",
-    capacity: 10,
-    floor: "3rd floor",
-    image:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 4,
-    name: "STD404",
-    type: "Studio",
-    capacity: 20,
-    floor: "4th floor",
-    image:
-      "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80",
-  },
+  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
+  { id: 2, name: "LAB202", type: "Laboratory", capacity: 40, floor: "2nd floor", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
+  { id: 3, name: "MTG301", type: "Meeting", capacity: 10, floor: "3rd floor", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
+  { id: 4, name: "STD404", type: "Studio", capacity: 20, floor: "4th floor", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" },
 ]);
 
 // --- Computed Properties ---
-
-// เช็คว่าเป็น Admin หรือไม่ (Reactive ตามไฟล์ useAuth)
 const isAdmin = computed(() => currentRole.value === "admin");
 
 const filteredRooms = computed(() => {
   return rooms.value.filter((room) => {
-    const matchName = searchQuery.value
-      ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-      : true;
-    const matchType =
-      selectedTypes.value.length > 0
-        ? selectedTypes.value.includes(room.type)
-        : true;
-    const matchCapacity = capacity.value
-      ? room.capacity >= Number(capacity.value)
-      : true;
+    const matchName = searchQuery.value ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase()) : true;
+    const matchType = selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
+    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
     return matchName && matchType && matchCapacity;
   });
 });
 
 const isAllSelected = computed(() => {
-  return (
-    filteredRooms.value.length > 0 &&
-    selectedRoomIds.value.length === filteredRooms.value.length
-  );
+  return filteredRooms.value.length > 0 && selectedRoomIds.value.length === filteredRooms.value.length;
 });
 
 // --- Action Functions ---
 
+// 1. ไปหน้า Create Room
 const createRoom = () => {
-  // router.push('/create-room');
-  alert("Go to Create Room Page");
+  router.push({ name: 'CreateRoom' });
+};
+
+// 2. ไปหน้า Edit Room (รับ ID มาด้วย)
+const editRoom = (id) => {
+  router.push({ name: 'EditRoom', params: { id: id } });
+};
+
+// 3. คลิกที่การ์ด (ไปหน้า Detail หรือ เลือกการ์ด)
+const handleCardClick = (id) => {
+  if (isSelectionMode.value) {
+    const index = selectedRoomIds.value.indexOf(id);
+    if (index === -1) selectedRoomIds.value.push(id);
+    else selectedRoomIds.value.splice(index, 1);
+  } else {
+    // ไปหน้า Detail (ใช้ name: 'RoomDetail' ตามที่ตั้งใน router)
+    router.push({ name: 'RoomDetail', params: { id: id } });
+  }
 };
 
 const startSelection = () => {
@@ -388,12 +362,8 @@ const toggleSelectAll = () => {
 };
 
 const deleteSelected = () => {
-  if (
-    confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)
-  ) {
-    rooms.value = rooms.value.filter(
-      (r) => !selectedRoomIds.value.includes(r.id),
-    );
+  if (confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) {
+    rooms.value = rooms.value.filter((r) => !selectedRoomIds.value.includes(r.id));
     cancelSelection();
   }
 };
@@ -401,20 +371,6 @@ const deleteSelected = () => {
 const deleteSingle = (id) => {
   if (confirm("Delete this room?")) {
     rooms.value = rooms.value.filter((r) => r.id !== id);
-  }
-};
-
-const editRoom = (id) => {
-  console.log("Edit", id);
-};
-
-const handleCardClick = (id) => {
-  if (isSelectionMode.value) {
-    const index = selectedRoomIds.value.indexOf(id);
-    if (index === -1) selectedRoomIds.value.push(id);
-    else selectedRoomIds.value.splice(index, 1);
-  } else {
-    router.push(`/room_detail/${id}`);
   }
 };
 </script>
@@ -545,11 +501,13 @@ const handleCardClick = (id) => {
 
 /* === Admin & Selection Styles === */
 .custom-btn-green {
+  width: 125px;
+  height: 62px;
   background-color: #55c02b;
   color: white;
   border: none;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 13px;
 }
 .custom-btn-green:hover {
   background-color: #46a322;
@@ -561,7 +519,9 @@ const handleCardClick = (id) => {
   color: white;
   border: none;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 13px;
+  width: 125px;
+  height: 62px;
 }
 .custom-btn-blue:hover {
   background-color: #3158b8;
@@ -601,5 +561,39 @@ const handleCardClick = (id) => {
 }
 .fa-ellipsis:hover {
   color: #4c81e7 !important;
+}
+.button-size {
+  border: none;
+  font-weight: 600;
+  border-radius: 13px;
+  width: 125px;
+  height: 62px;
+}
+
+/* เพิ่ม CSS ใหม่สำหรับ Dropdown */
+.custom-dropdown-menu {
+  border-radius: 16px !important; /* ความโค้งของกล่อง */
+  padding: 8px !important;
+  min-width: 160px;
+  margin-top: 10px !important; /* เว้นระยะห่างจากจุด 3 จุด */
+}
+
+.dropdown-item {
+  color: #64748b; /* สีเทาตามรูป */
+  font-weight: 500;
+  border-radius: 8px; /* ความโค้งของแถบเลือก */
+  font-size: 15px;
+  transition: all 0.2s;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f5f9; /* สีพื้นหลังตอนเอาเมาส์ชี้ */
+  color: #4c81e7; /* เปลี่ยนสีตัวอักษรเป็นสีธีม */
+}
+
+.dropdown-item i {
+  font-size: 14px;
+  width: 20px; /* จัดไอคอนให้ตรงกันแนวตั้ง */
+  text-align: center;
 }
 </style>

@@ -3,7 +3,10 @@
     class="page-container d-flex flex-column justify-content-start align-items-center"
   >
     <div>
-      <h3 class="fw-bold text-primary mb-4">Edit Room</h3>
+      <h3 class="fw-bold text-primary mb-4">
+        {{ isEditMode ? "Edit Room" : "Create New Room" }}
+      </h3>
+
       <div class="card main-card border-0 shadow-sm p-4 p-md-5">
         <div class="row g-5">
           <div class="col-12 col-lg-5">
@@ -49,15 +52,16 @@
               <i class="fas fa-edit me-2"></i>Room details
             </h5>
 
-            <form @submit.prevent="updateRoom">
+            <form @submit.prevent="handleSubmit">
               <div class="row g-3">
                 <div class="col-12 col-md-6">
                   <label class="form-label">Room Name</label>
                   <input
                     type="text"
                     class="form-control custom-input"
-                    placeholder="CSB100"
+                    placeholder="E.g. CSB100"
                     v-model="form.name"
+                    required
                   />
                 </div>
 
@@ -66,11 +70,13 @@
                   <select
                     class="form-select custom-input text-muted select-dropdown"
                     v-model="form.type"
+                    required
                   >
                     <option value="" disabled selected>Type</option>
                     <option value="Lecture">Lecture</option>
-                    <option value="Lab">Lab</option>
+                    <option value="Laboratory">Laboratory</option>
                     <option value="Meeting">Meeting</option>
+                    <option value="Studio">Studio</option>
                   </select>
                 </div>
 
@@ -81,6 +87,7 @@
                     class="form-control custom-input"
                     placeholder="50"
                     v-model="form.capacity"
+                    required
                   />
                 </div>
 
@@ -89,11 +96,13 @@
                   <select
                     class="form-select custom-input text-muted select-dropdown"
                     v-model="form.floor"
+                    required
                   >
-                    <option value="" disabled selected>1 st floors</option>
-                    <option value="1">1 st floors</option>
-                    <option value="2">2 nd floors</option>
-                    <option value="3">3 rd floors</option>
+                    <option value="" disabled selected>Select Floor</option>
+                    <option value="1st floor">1st floor</option>
+                    <option value="2nd floor">2nd floor</option>
+                    <option value="3rd floor">3rd floor</option>
+                    <option value="4th floor">4th floor</option>
                   </select>
                 </div>
 
@@ -112,14 +121,14 @@
                   type="submit"
                   class="btn btn-primary custom-btn-primary flex-grow-0 px-4"
                 >
-                  Update Room
+                  {{ isEditMode ? "Update Room" : "Create Room" }}
                 </button>
                 <button
                   type="button"
                   class="btn btn-secondary custom-btn-secondary flex-grow-1"
-                  @click="clearAll"
+                  @click="goBack"
                 >
-                  Clear All
+                  Cancel
                 </button>
               </div>
             </form>
@@ -131,22 +140,70 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
-// Mock Data ให้เหมือนรูปภาพ
-const uploadedFiles = ref([
-  { name: "CSB100-1122244422" },
-  { name: "CSB100-1122244423" },
-  { name: "CSB100-1122244424" },
-  { name: "CSB100-1122244425" },
-]);
+const route = useRoute();
+const router = useRouter();
 
+// Mock Data (จำลองฐานข้อมูล)
+const mockDatabase = [
+  {
+    id: 1,
+    name: "CSB100",
+    type: "Lecture",
+    capacity: 200,
+    floor: "1st floor",
+    details: "Projector included",
+  },
+  {
+    id: 2,
+    name: "LAB202",
+    type: "Laboratory",
+    capacity: 40,
+    floor: "2nd floor",
+    details: "Mac computers",
+  },
+  {
+    id: 3,
+    name: "MTG301",
+    type: "Meeting",
+    capacity: 10,
+    floor: "3rd floor",
+    details: "Whiteboard available",
+  },
+];
+
+const uploadedFiles = ref([]);
 const form = ref({
   name: "",
   type: "",
   capacity: "",
   floor: "",
   details: "",
+});
+
+// ตรวจสอบว่ามี ID ส่งมาหรือไม่ (ถ้ามี = Edit Mode)
+const isEditMode = computed(() => !!route.params.id);
+
+// เมื่อเข้าหน้านี้ ให้เช็คข้อมูล
+onMounted(() => {
+  if (isEditMode.value) {
+    const roomId = Number(route.params.id);
+    // หาข้อมูลจาก Mock DB (ของจริงคือยิง API ตรงนี้)
+    const roomData = mockDatabase.find((r) => r.id === roomId);
+
+    if (roomData) {
+      // เอาข้อมูลเก่ามาใส่ฟอร์ม
+      form.value = { ...roomData };
+
+      // (Optional) จำลองรูปภาพเก่าถ้ามี
+      uploadedFiles.value = [
+        { name: `${roomData.name}-image-1.png` },
+        { name: `${roomData.name}-image-2.png` },
+      ];
+    }
+  }
 });
 
 const removeFile = (index) => {
@@ -161,13 +218,28 @@ const clearAll = () => {
     floor: "",
     details: "",
   };
-  // uploadedFiles.value = []; // ถ้าต้องการลบไฟล์ด้วยให้ uncomment
+  uploadedFiles.value = [];
 };
 
-const updateRoom = () => {
-  console.log("Updating room...", form.value);
-  console.log("Files:", uploadedFiles.value);
-  alert("Update Room Clicked!");
+const goBack = () => {
+  router.push("/dashboard"); // หรือ router.back()
+};
+
+const handleSubmit = () => {
+  if (isEditMode.value) {
+    // Logic การอัปเดต (PUT)
+    console.log("UPDATING Room ID:", route.params.id);
+    console.log("Data:", form.value);
+    alert(`Update Room ${form.value.name} Success!`);
+  } else {
+    // Logic การสร้างใหม่ (POST)
+    console.log("CREATING New Room");
+    console.log("Data:", form.value);
+    alert(`Create Room ${form.value.name} Success!`);
+  }
+
+  // กลับไปหน้า Dashboard
+  router.push("/dashboard");
 };
 </script>
 

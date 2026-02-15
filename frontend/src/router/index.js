@@ -1,20 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router';
-// Import views... (เหมือนเดิม)
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
   { 
     path: '/signin', 
     component: () => import('@/views/User_signin.vue'), 
-    // meta: { hideNavbar: true } // หน้า login ไม่ควรมี navbar
   },
   { 
     path: '/signup', 
     component: () => import('@/views/User_signup.vue'),
-    // meta: { hideNavbar: true }
   },
   
-  // กลุ่มหน้าของ User ทั่วไป
+  // User ทั่วไป
   { 
     path: '/dashboard', 
     component: () => import('@/views/Dashboard.vue'),
@@ -26,10 +23,19 @@ const routes = [
     meta: { role: 'user' }
   },
 
-  // กลุ่มหน้าของ Admin/Teacher
+  // Admin/Teacher
+  // 1. เส้นทางสำหรับ "สร้างห้องใหม่"
   { 
-    path: '/manage_room', 
-    component: () => import('@/views/Manage_room.vue'),
+    path: '/create_room', 
+    name: 'CreateRoom', // ตั้งชื่อเพื่อให้เรียกใช้ง่าย router.push({ name: 'CreateRoom' })
+    component: () => import('@/views/Manage_room.vue'), // *** ไฟล์ Form ที่เราทำเมื่อกี้ ***
+    meta: { role: 'admin' } 
+  },
+  // 2. เส้นทางสำหรับ "แก้ไขห้อง" (ต้องมี :id)
+  { 
+    path: '/edit_room/:id', 
+    name: 'EditRoom',
+    component: () => import('@/views/Manage_room.vue'), // *** ใช้ไฟล์เดิม ***
     meta: { role: 'admin' } 
   },
   { 
@@ -37,19 +43,11 @@ const routes = [
     component: () => import('@/views/Approval_request.vue'),
     meta: { role: 'teacher' } 
   },
-  
-  // หน้าที่มี Parameter
   { 
     path: '/room_detail/:id', 
     name: 'room-detail', 
     component: () => import('@/views/Room_detail.vue'),
     meta: { role: 'user' }
-  },
-  { 
-    path: '/edit_room/:id', 
-    name: 'edit-room', 
-    component: () => import('@/views/Edit_room.vue'),
-    meta: { role: 'admin' }
   }
 ];
 
