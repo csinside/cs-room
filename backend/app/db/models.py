@@ -24,7 +24,7 @@ class ReservationRequest(Base):
     title: so.Mapped[str] = so.mapped_column(sa.String)
     propose: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
     room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name"), index=True)
-    date: so.Mapped[datetime.time] = so.mapped_column(sa.Date)
+    date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
     start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     professor_approved: so.Mapped[Optional[str]] = so.mapped_column(sa.String)

@@ -9,7 +9,6 @@ from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
 from dateutil.relativedelta import relativedelta
 
-
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user["role"] != "admin":
         raise HTTPException(
@@ -18,11 +17,7 @@ def admin_only(current_user: User = Depends(get_current_user)):
         )
     return current_user
 
-
-router = APIRouter(tags=["Admins"], prefix='/admin',
-                   dependencies=[])
-
-
+router = APIRouter(tags=["Admins"], prefix='/admin',dependencies=[Depends(admin_only)])
 class RequestList(BaseModel):
     request_id: int
     request_by: str
@@ -95,8 +90,6 @@ def clean_up_overlapping_request(req: ReservationForm, db: Session):
     except Exception as e:
         db.rollback()
         return {"status": "error", "message": f"Database error: {str(e)}"}
-
-
 
 
 def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int, db: Session = Depends(get_db)):
@@ -185,7 +178,7 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
             )
         try:
             db.commit()
-            return {"status": "success", "message": f"f{action} {len(success_ids)} request(s)"}
+            return {"status": "success", "message": f"{action} {success_ids} request(s)"}
         except Exception as e:
             db.rollback()
         raise HTTPException(
@@ -203,8 +196,6 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
             db.rollback()
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
-
-
 
 @router.post('/edit/{room_name}')
 def edit_room(

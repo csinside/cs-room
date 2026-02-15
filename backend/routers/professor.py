@@ -2,9 +2,9 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.db.models import ReservationRequest, User
 from app.db.database import get_db
-from sqlalchemy.orm.attributes import flag_modified
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
 
@@ -35,9 +35,6 @@ class RequestList(BaseModel):
 
 class ProfessorComment(BaseModel):
     reason: Optional[str] = None
-
-
-from sqlalchemy import select
 
 @router.post('/approved')
 def request_permit(request_id: list[int], action: str, comment: ProfessorComment, db: Session = Depends(get_db)):

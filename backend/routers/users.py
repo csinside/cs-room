@@ -1,5 +1,4 @@
-from sqlalchemy import or_, select
-
+from sqlalchemy import delete, or_, select, and_
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
@@ -32,11 +31,11 @@ class ReservationForm(BaseModel):
     end_time: time
     frequency: Optional[str] = None
     every: Optional[int] = None
-
 class RequestList(BaseModel):
     request_id: int
     request_at: datetime
     title: str
+    room_name: str
     propose: str
     date: date
     start_time: time
@@ -129,7 +128,7 @@ def confirm_request(
 
     try:
         db.commit()
-        return {"status": "Success", "message": f"Sent {len(requests)} request(s)"}
+        return {"status": "Success", "message": f"Send {len(requests)} request(s)"}
     except Exception as e:
         db.rollback()
         return {"status": "failed", "message": str(e)}
@@ -166,10 +165,7 @@ def edit_request(
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail="Could not update request")
-
-
-from sqlalchemy import select, and_
-
+    
 @router.get('/my_request_list', response_model=list[RequestList])
 def get_your_request_list(
     db: Session = Depends(get_db), 
@@ -205,17 +201,19 @@ def get_your_request_list(
 @router.delete('/request_delete')
 def cancel_request(
     db:Session = Depends(get_db),
-    request_id: int = None
+    request_id: int = 0
 ):
-    deleted_request = db.execute(select(ReservationRequest).where(
+    target = (delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
-        ReservationRequest.admin_approved == "Pending")).scalars().first()
-    
-    if not deleted_request:
-        raise HTTPException(status_code=404, detail="Request not found")
+        ReservationRequest.admin_approved == "Pending"))
     
     try:
-        db.delete(request_id)
+        res = db.execute(target)
+        if res.rowcount == 0:
+                    raise HTTPException(
+                        status_code=404, 
+                        detail="Request not found or already processed by admin"
+                    )
         db.commit()
         return {"status": "success", "message": "Request delete successfully"}
     except Exception as e:

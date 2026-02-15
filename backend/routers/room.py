@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.db.models import RoomData, ReservedData
 from app.db.database import get_db
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 router = APIRouter(tags=["Room"], prefix="/room")
 
@@ -16,12 +16,14 @@ def get_all_room_data(
     capacity: Optional[int] = None,
 ):
     statement = select(RoomData).order_by(RoomData.room_name)
+    if room_type:
+        room_type = [r.lower() for r in room_type] 
     
     if room_name:
-        statement = statement.where(RoomData.room_name.ilike(f"%{room_name}%"))
+        statement = statement.where(func.lower(RoomData.room_name).ilike(f"%{room_name.lower()}%"))
     
     if room_type:
-        statement = statement.where(RoomData.type.in_(room_type))
+        statement = statement.where(func.lower(RoomData.type).in_(room_type))
         
     if capacity:
         statement = statement.where(RoomData.capacity >= capacity)
