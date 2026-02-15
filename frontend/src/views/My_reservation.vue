@@ -1,25 +1,25 @@
 <template>
 	<div class="page-container">
     <div class="status-summary-cards">
-      <div class="card-wrapper card-item">
+      <div class="card-wrapper card-item" @click="setFilter('all')">
         <img src="../assets/total_reservation.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-total-reservation">{{ stats.total }}</h2>
         </div>
       </div>
-      <div class="card-wrapper card-item">
+      <div class="card-wrapper card-item" @click="setFilter('Pending')">
         <img src="../assets/pending.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-pending">{{ stats.pending }}</h2>
         </div>
       </div>
-			<div class="card-wrapper card-item">
+			<div class="card-wrapper card-item" @click="setFilter('Approve')">
         <img src="../assets/approved.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-approved">{{ stats.approved }}</h2>
         </div>
       </div>
-			<div class="card-wrapper card-item">
+			<div class="card-wrapper card-item" @click="setFilter('Rejected')">
         <img src="../assets/rejected.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-rejected">{{ stats.rejected }}</h2>
@@ -137,6 +137,11 @@ const roomTypeLabels = {
   'Lecture': 'Lecture',
   'Studio': 'Studio',
   'Meeting': 'Meeting'
+};
+
+const setFilter = (status) => {
+  currentFilter.value = status;
+  currentPage.value = 1;
 };
 
 // Mockup Data (ข้อมูลสมมติ)
@@ -338,11 +343,6 @@ const getRoomIcon = (type, status) => {
 	color: #4C67EB;
   font-weight: bold;
 }
-
-
-
-
-
 
 .recent-header {
   display: flex;
