@@ -1,0 +1,73 @@
+{
+  "succeeded_requests": [
+    {
+      "request_id": 0,
+      "request_by": "student_cmu_01",
+      "request_at": "2026-02-14T20:15:00Z",
+      "title": "Software Engineering Lab",
+      "propose": "Group coding and system architecture design",
+      "room_name": "CSB202",
+      "date": "16-02-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 6
+    },
+    {
+      "request_id": 0,
+      "request_by": "student_cmu_01",
+      "request_at": "2026-02-14T20:15:00Z",
+      "title": "Software Engineering Lab",
+      "propose": "Group coding and system architecture design",
+      "room_name": "CSB202",
+      "date": "18-02-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 6
+    },
+    {
+      "request_id": 0,
+      "request_by": "student_cmu_01",
+      "request_at": "2026-02-14T20:15:00Z",
+      "title": "Software Engineering Lab",
+      "propose": "Group coding and system architecture design",
+      "room_name": "CSB202",
+      "date": "19-02-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 6
+    },
+    {
+      "request_id": 0,
+      "request_by": "student_cmu_01",
+      "request_at": "2026-02-14T20:15:00Z",
+      "title": "Software Engineering Lab",
+      "propose": "Group coding and system architecture design",
+      "room_name": "CSB202",
+      "date": "21-02-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 6
+    }
+  ],
+  "failed_requests": [
+    {
+      "date": "17-02-2026",
+      "room_name": "CSB202",
+      "time": "09:00 - 12:00"
+    },
+    {
+      "date": "20-02-2026",
+      "room_name": "CSB202",
+      "time": "09:00 - 12:00"
+    },
+    {
+      "date": "22-02-2026",
+      "room_name": "CSB202",
+      "time": "09:00 - 12:00"
+    }
+  ]
+}

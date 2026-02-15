@@ -1,6 +1,10 @@
 <template>
 	<div class="page-container">
     <div class="status-summary-cards">
+      <!-- <li v-for="room in allRoom" :key="room.id">
+        {{ room.room_name }}
+        <span class="badge bg-primary">{{ room.room_name }}</span>
+      </li> -->
       <div class="card-wrapper card-item" @click="setFilter('all')">
         <img src="../assets/total_reservation.png" alt="icon" class="size-cards" />
         <div class="card-text">
@@ -35,8 +39,8 @@
           type="button" 
           data-bs-toggle="dropdown" 
           aria-expanded="false"
-          data-bs-offset="[0, 10]"
-          style="border-radius: 10px; padding: 10px 20px; color: #4C67EB; font-weight: 600;"
+          data-bs-offset="0, 10"
+          style="border-radius: 10px; padding: 10px 20px; color: #4C67EB; font-weight: 600; font-size: 16px; "
         >
           {{ roomTypeLabels[selectedRoomType] }}
           <i class="fas fa-chevron-down ms-2" style="font-size: 0.8em;"></i>
@@ -44,7 +48,12 @@
 
         <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 animate-slide">
           <li v-for="(label, key) in roomTypeLabels" :key="key">
-            <a class="dropdown-item rounded px-3 py-2" :class="{ 'active-item': selectedRoomType === key }" :style="{ color: selectedRoomType === key ? '' : '#888888' }" href="#" @click.prevent="selectedRoomType = key">
+            <a class="dropdown-item rounded px-3 py-2" 
+              :class="{ 'active-item': selectedRoomType === key }" 
+              :style="{ color: selectedRoomType === key ? '' : '#888888' }" 
+              href="#" 
+              @click.prevent="selectedRoomType = key"
+            >
               {{ label }}
             </a>
           </li>
@@ -55,13 +64,13 @@
 		<div class="reservation-list">
       <div v-for="item in paginatedData" :key="item.id" class="reservation-row">
         <div class="col-icon">
-          <div :class="['icon-bg', item.status.toLowerCase()]">
-             <img :src="getRoomIcon(item.roomType, item.status)" alt="room icon" class="room-icon-img" />
+          <div :class="['icon-bg', item.statusClass]">
+             <img :src="getRoomIcon(item.roomType, item.statusClass)" alt="room icon" class="room-icon-img" />
           </div>
         </div>
 
         <div class="col-title">
-          <div class="title-main">{{ item.subject }}</div>
+          <div class="title-main">{{ item.title }}</div>
           <div class="sub-detail">{{ item.roomName }} • {{ item.roomType }} • {{ item.floor }}</div>
         </div>
 
@@ -70,25 +79,25 @@
           <div class="time">{{ item.time }}</div>
         </div>
 
-				<div class="col-username">
+				<!-- <div class="col-username">
           <div class="date">{{ item.email }}</div>
-        </div>
+        </div> -->
 
         <div class="col-status">
-          <span :class="['status-tag', item.status.toLowerCase()]">
+          <span :class="['status-tag', item.statusClass]">
             ● {{ item.status }}
           </span>
         </div>
 
         <div class="col-actions">
-          <template v-if="item.status === 'Pending'">
+          <template v-if="item.filterCategory === 'Pending'">
             <button class="btn btn-edit">Edit</button>
             <button class="btn btn-cancel">Cancel</button>
           </template>
-          <template v-else-if="item.status === 'Approve'">
+          <template v-else-if="item.filterCategory === 'Approve'">
             <button class="btn btn-cancel">Cancel</button>
           </template>
-          <template v-else-if="item.status === 'Rejected'">
+          <template v-else-if="item.filterCategory === 'Rejected'">
             <button class="btn btn-detail">Detail</button>
           </template>
         </div>
@@ -122,6 +131,13 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import requestList from '@/moc-data/request_list.json';
+import allRoom from '@/moc-data/all_room.json';
+import allUser from '@/moc-data/user_request.json';
+
+const requests = ref(requestList)
+const rooms = ref(allRoom)
+const users = ref(allUser)
 
 // ข้อมูลสรุป
 const stats = ref({ total: 20, pending: 5, approved: 12, rejected: 3 });
@@ -144,51 +160,107 @@ const setFilter = (status) => {
   currentPage.value = 1;
 };
 
-// Mockup Data (ข้อมูลสมมติ)
-const allReservations = ref([
-  { id: 1, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: ' 03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 2, subject: '204212 Modern-App', roomName: 'CSB201', roomType: 'Lecture', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 3, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 4, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 5, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 6, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 7, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 8, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 9, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 10, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 11, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: ' 03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 12, subject: '204212 Modern-App', roomName: 'CSB201', roomType: 'Lecture', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 13, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 14, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 15, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 16, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 17, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 18, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 19, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 20, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 11, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: ' 03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 12, subject: '204212 Modern-App', roomName: 'CSB201', roomType: 'Lecture', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 13, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 14, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 15, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 16, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 17, subject: 'Senior Project Meeting', roomName: 'CSB102', roomType: 'Meeting', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  { id: 18, subject: '204212 Modern-App', roomName: 'CSB301', roomType: 'Laboratory', floor: '3rd floor', date: '03 Jan 2026', time: '11:00 - 17:00', username: 'Nun', email: 'Nun@gmail.com', status: 'Pending' },
-  { id: 19, subject: '204212 Modern-App', roomName: 'CSB202', roomType: 'Studio', floor: '2nd floor', date: '04 Jan 2026', time: '09:00 - 12:00', username: 'Tan', email: 'Tan@gmail.com', status: 'Approve' },
-  { id: 20, subject: 'Senior Project Meeting', roomName: 'CSB202', roomType: 'Studio', floor: '1st floor', date: '05 Jan 2026', time: '13:00 - 15:00', username: 'Nine', email: 'Nine@gmail.com', status: 'Rejected' },
-  
-]);
+// Transform Data
+const allReservations = computed(() => {
+  const sortedRequests = [...requests.value].sort((a, b) => 
+    new Date(a.request_at) - new Date(b.request_at)
+  );
+
+  return sortedRequests.map(req => {
+    // Room Type
+    const room = rooms.value.find(r => r.room_name === req.room_name);
+    const roomType = room ? room.type : 'Unknown';
+    
+    // Floor
+    let floor = "";
+    if (req.room_name && req.room_name.length >= 4) {
+      const floorDigit = req.room_name[3]; 
+      let name_floor = "th";
+      if (floorDigit === "1") { 
+        name_floor = "st"; 
+      } else if (floorDigit === "2") { 
+        name_floor = "nd"; 
+      } else if (floorDigit === "3") {
+        name_floor = "rd";
+      }
+      floor = floorDigit + name_floor + " floor";
+    }
+
+    // Date
+    const dateObj = new Date(req.date);
+    const date = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    
+    // Time
+    const time = `${req.start_time.slice(0, 5)} - ${req.end_time.slice(0, 5)}`;
+    
+    // Status Logic
+    let status = "Pending";
+    let statusClass = "pending";
+    let filterCategory = "Pending";
+    
+    const p = req.professor_approved;
+    const a = req.admin_approved;
+    
+    if (p === 'Pending' && a === 'Pending') {
+        status = "Pending Professor's Approval";
+        statusClass = "pending";
+        filterCategory = "Pending";
+    } else if (p === 'Approved' && a === 'Pending') {
+        status = "Pending Admin's Approval";
+        statusClass = "pending";
+        filterCategory = "Pending";
+    } else if (p === 'Approved' && a === 'Approved') {
+        status = "Approval";
+        statusClass = "approve";
+        filterCategory = "Approve";
+    } else if (p === 'Rejected' || a === 'Rejected') {
+        status = "Reject";
+        statusClass = "rejected";
+        filterCategory = "Rejected";
+    }
+    
+    // Email (request_by)
+    const email = users.value.succeeded_requests && users.value.succeeded_requests.length > 0 
+                  ? users.value.succeeded_requests[0].request_by 
+                  : "Unknown";
+
+    return {
+      id: req.request_id,
+      title: req.title,
+      roomName: req.room_name,
+      roomType: roomType,
+      floor: floor,
+      date: date,
+      time: time,
+      email: email,
+      status: status,
+      statusClass: statusClass,
+      filterCategory: filterCategory
+    };
+  });
+});
 
 // Logic การฟิลเตอร์ข้อมูล
 const filteredReservations = computed(() => {
   return allReservations.value.filter(item => {
-    const statusMatch = currentFilter.value === 'all' || item.status === currentFilter.value;
+    const statusMatch = currentFilter.value === 'all' || item.filterCategory === currentFilter.value;
     const typeMatch = selectedRoomType.value === 'all' || item.roomType === selectedRoomType.value;
     return statusMatch && typeMatch;
   });
 });
 
-// Logic แบ่งหน้า (Pageละ 5 แถว)
+// icon and color
+const getRoomIcon = (type, status) => {
+  let color = 'blue';
+  const s = status.toLowerCase();
+  if (s === 'pending') color = 'yellow';
+  else if (s === 'approve') color = 'green';
+  else if (s === 'rejected') color = 'red';
+
+  return new URL(`../assets/${type}-${color}.png`, import.meta.url).href;
+};
+
+// pagination design
 const paginatedData = computed(() => {
   const start = (currentPage.value - 1) * 5;
   const end = start + 5;
@@ -234,20 +306,9 @@ const displayedPages = computed(() => {
   if (total > 1) {
     pages.push(total);
   }
-
   return pages;
 });
 
-// ฟังก์ชันดึงไอคอนตามประเภทห้อง
-const getRoomIcon = (type, status) => {
-  let color = 'blue';
-  const s = status.toLowerCase();
-  if (s === 'pending') color = 'yellow';
-  else if (s === 'approve') color = 'green';
-  else if (s === 'rejected') color = 'red';
-
-  return new URL(`../assets/${type}-${color}.png`, import.meta.url).href;
-};
 </script>
 
 <style scoped>
@@ -275,7 +336,7 @@ const getRoomIcon = (type, status) => {
   gap: 20px;             
   margin: 0 auto;
 	overflow: visible;      
-  padding-top: 20px;
+  /* padding-top: 10px; */
 	padding-bottom: 20px;
 }
 
@@ -414,7 +475,7 @@ const getRoomIcon = (type, status) => {
   object-fit: contain;
 }
 
-.title-main { font-weight: 600; font-size: 16px; color: #333; }
+.title-main { font-size: 16px; color: #333; }
 .sub-detail { font-size: 13px; color: #999; margin-top: 4px; }
 
 .date { font-weight: 500; color: #444; }
@@ -424,7 +485,7 @@ const getRoomIcon = (type, status) => {
 .status-tag {
   padding: 5px 15px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .status-tag.pending { background: #FFF0C4; color: #c9940f; }
@@ -437,7 +498,7 @@ const getRoomIcon = (type, status) => {
   border-radius: 8px;
   border: none;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   transition: opacity 0.2s;
 }
 
@@ -454,7 +515,7 @@ const getRoomIcon = (type, status) => {
 .btn-detail:hover {
   transform: translateY(-3px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  font-weight: 600;
+  /* font-weight: 600; */
 }
 
 .btn-edit { background: #D6E0FF; color: #4C67EB; }
