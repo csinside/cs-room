@@ -1,105 +1,102 @@
 <template>
   <div id="app">
     <NavAdmin v-if="currentRole === 'admin'" />
+
     <NavTeacher v-else-if="currentRole === 'teacher'" />
+
     <NavUser v-else />
+
     <main>
       <router-view />
     </main>
 
-    <div class="dev-tools">
-      <small
-        >Current Role: <b>{{ currentRole }}</b></small
-      >
-      <div class="btn-group">
-        <button
-          @click="switchRole('user')"
-          :class="{ active: currentRole === 'user' }"
-        >
-          User
-        </button>
-        <button
-          @click="switchRole('teacher')"
-          :class="{ active: currentRole === 'teacher' }"
-        >
-          Teacher
-        </button>
-        <button
-          @click="switchRole('admin')"
-          :class="{ active: currentRole === 'admin' }"
-        >
-          Admin
-        </button>
-        <button @click="switchRole('')" class="clear-btn">Logout</button>
+    <div class="dev-tools-panel">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white py-1 px-3">
+          <small class="fw-bold">🛠 Dev Tools (Role Switcher)</small>
+        </div>
+        <div class="card-body p-2">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <small class="text-muted">Current Role:</small>
+            <span class="badge bg-primary text-uppercase">{{ currentRole || 'GUEST' }}</span>
+          </div>
+          
+          <div class="btn-group w-100 btn-group-sm" role="group">
+            <button 
+              @click="setRole('user')" 
+              class="btn btn-outline-secondary"
+              :class="{ active: currentRole === 'user' }"
+            >User</button>
+            
+            <button 
+              @click="setRole('teacher')" 
+              class="btn btn-outline-secondary"
+              :class="{ active: currentRole === 'teacher' }"
+            >Teacher</button>
+            
+            <button 
+              @click="setRole('admin')" 
+              class="btn btn-outline-primary"
+              :class="{ active: currentRole === 'admin' }"
+            >Admin</button>
+          </div>
+          
+          <button @click="setRole('')" class="btn btn-danger btn-sm w-100 mt-2">
+            <i class="fas fa-sign-out-alt me-1"></i> Logout (Clear)
+          </button>
+        </div>
       </div>
     </div>
+
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
-import { useRoute } from "vue-router";
+// 1. เรียกใช้ Composable ที่เราสร้างไว้
+import { useAuth } from "@/services/useAuth";
+
+// 2. Import Navbar ของแต่ละ Role เข้ามา
 import NavAdmin from "./components/Nav_admin.vue";
-import NavTeacher from "./components/Nav_teacher.vue";
-import NavUser from "./components/Nav_user.vue";
+import NavTeacher from "./components/Nav_teacher.vue"; // สร้างไฟล์นี้หรือยัง? ถ้ายังให้ใช้ NavUser แทนไปก่อน
+import NavUser from "./components/Nav_user.vue";       // หรือชื่อไฟล์ Nav_main.vue แล้วแต่คุณตั้ง
 
-const route = useRoute();
-// ดึง Role จาก LocalStorage ถ้าไม่มีให้เป็นค่าว่าง (Guest)
-const currentRole = ref(localStorage.getItem("userRole") || "");
-
-// คอยดูว่าถ้ามีการ Login/Logout เปลี่ยนหน้า ให้ update role ทันที
-watch(
-  () => route.path,
-  () => {
-    currentRole.value = localStorage.getItem("userRole") || "";
-  },
-);
-
-// 🔥 ฟังก์ชันสำหรับปุ่ม Dev Tools
-const switchRole = (role) => {
-  if (role) {
-    localStorage.setItem("userRole", role);
-  } else {
-    localStorage.removeItem("userRole");
-  }
-  // ต้อง Reload หน้าเว็บเพื่อให้ Navbar เปลี่ยนตาม
-  window.location.reload();
-};
+// 3. ดึงค่า Role และฟังก์ชันเปลี่ยน Role มาใช้
+const { currentRole, setRole } = useAuth();
 </script>
 
 <style scoped>
-/* สไตล์ปุ่มลอยมุมขวาล่าง */
-.dev-tools {
+/* จัดหน้าจอหลัก */
+#app {
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* ตกแต่ง Dev Tools Panel ให้ลอยอยู่มุมขวาล่าง */
+.dev-tools-panel {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: rgba(0, 0, 0, 0.8);
-  padding: 15px;
+  z-index: 9999; /* ให้ลอยทับทุกอย่าง */
+  width: 250px;
+  opacity: 0.9;
+  transition: opacity 0.3s;
+}
+
+.dev-tools-panel:hover {
+  opacity: 1;
+}
+
+.card {
   border-radius: 10px;
-  color: white;
-  z-index: 9999;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  font-family: sans-serif;
+  overflow: hidden;
 }
-.btn-group {
-  display: flex;
-  gap: 5px;
-  margin-top: 5px;
-}
-.dev-tools button {
-  padding: 5px 10px;
-  cursor: pointer;
-  border: 1px solid #555;
-  background: #333;
-  color: #fff;
-  border-radius: 4px;
-}
-.dev-tools button.active {
-  background: #004ee1;
-  border-color: #004ee1;
-  font-weight: bold;
-}
-.dev-tools button.clear-btn {
-  background: #dc3545;
+
+/* ปรับฟอนต์ให้เล็กหน่อยสำหรับ Dev Tools */
+.dev-tools-panel small, 
+.dev-tools-panel .btn {
+  font-size: 0.85rem;
 }
 </style>
