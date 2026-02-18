@@ -4,7 +4,7 @@ from app.db.models import ReservationRequest, User
 from app.db.database import get_db
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import func, select
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
 
@@ -22,9 +22,11 @@ router = APIRouter(tags=["Professor"], prefix="/professor", dependencies=[Depend
 
 class RequestList(BaseModel):
     request_id: int
-    request_by: str
     request_at: datetime
+    is_multiple_request : bool
+    multiple_request_details: dict = {}
     title: str
+    room_name: str
     propose: str
     date: date
     start_time: time
@@ -40,7 +42,7 @@ class ProfessorComment(BaseModel):
 def request_permit(request_id: list[int], action: str, comment: ProfessorComment, db: Session = Depends(get_db)):
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
-        ReservationRequest.professor_approved == "Pending"
+        func.lower(ReservationRequest.professor_approved) == "pending"
     )
     requests = db.execute(statement).scalars().all()
     
@@ -49,8 +51,8 @@ def request_permit(request_id: list[int], action: str, comment: ProfessorComment
 
     success_ids = []
     for req in requests:
-        req.professor_approved = action
-        if comment.reason and action == "Rejected":
+        req.professor_approved = action.capitalize()
+        if comment.reason and action.lower() == "rejected":
             req.rejected_reason = comment.reason
         success_ids.append(req.request_id)
 

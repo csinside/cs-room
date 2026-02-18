@@ -20,14 +20,15 @@ def admin_only(current_user: User = Depends(get_current_user)):
 router = APIRouter(tags=["Admins"], prefix='/admin',dependencies=[Depends(admin_only)])
 class RequestList(BaseModel):
     request_id: int
-    request_by: str
     request_at: datetime
+    is_multiple_request : bool
+    multiple_request_details: dict = {}
     title: str
+    room_name: str
     propose: str
     date: date
     start_time: time
     end_time: time
-    professor_approved: str
     admin_approved: str
 
     model_config = ConfigDict(from_attributes=True)
@@ -99,7 +100,7 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
             ReservationRequest.request_id != id,
             ReservationRequest.start_time < ed,
             ReservationRequest.end_time > st,
-            ReservationRequest.admin_approved == "Pending"
+            func.lower(ReservationRequest.admin_approved) == "pending"
         )
         .values({
             "admin_approved": "Rejected", 
@@ -123,9 +124,10 @@ def add_room(formData: RoomDataForm, db: Session = Depends(get_db)):
     if existing_room:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, 
-            detail=f"Room '{formData.room_name}' already exists."
+            detail=f"Room '{formData.room_name.upper()}' already exists."
         )
 
+    formData.room_name.upper()
     new_room = RoomData(**formData.model_dump())
     
     try:
@@ -147,27 +149,24 @@ def add_room(formData: RoomDataForm, db: Session = Depends(get_db)):
 def request_permit(request_id: list[int], action: str, comment: AdminCommentForm, db: Session = Depends(get_db)):
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
-        ReservationRequest.professor_approved == "Approved",
-        ReservationRequest.admin_approved == "Pending"
+        func.lower(ReservationRequest.professor_approved )== "approved",
+        func.lower(ReservationRequest.admin_approved) == "pending"
     )
-    requests = db.execute(statement).scalars().all()
-    
-
-    success_ids = []
-    if action == "Approved":
-        for request in requests:
-            request.admin_approved = action
+    request = db.execute(statement).scalars().all()
+    if not request:
+        return {"status" : "failed", "message" : f"No request ID: {request_id}"}
+    request = request[0]
+    if action.lower() == "approved":
+        request.admin_approved = action.capitalize()
+        for date in request.multiple_request_details["all_date"]:
             db.add(ReservedData(
                 owner=request.request_by,
-                date=request.date,
+                date=date,
                 room_name=request.room_name,
                 start_time=request.start_time,
                 end_time=request.end_time,
                 propose=request.propose
             ))
-            
-            success_ids.append(request.request_id)
-
             clean_up_invalid_request(
                 date=request.date,
                 st=request.start_time,
@@ -178,7 +177,7 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
             )
         try:
             db.commit()
-            return {"status": "success", "message": f"{action} {success_ids} request(s)"}
+            return {"status": "success", "message": f"{action} {request_id} request(s)"}
         except Exception as e:
             db.rollback()
         raise HTTPException(
@@ -186,7 +185,7 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
     else:
         rejected = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
                 "rejected_reason" : f"{comment.reason}",
-                "admin_approved" : action
+                "admin_approved" : action.capitalize()
             }).execution_options(synchronize_session=False))
         
         try:
