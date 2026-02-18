@@ -21,6 +21,8 @@ class ReservationRequest(Base):
     request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
     request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
     request_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
+    is_multiple_request: so.Mapped[bool] = so.mapped_column(sa.Boolean, default=False)
+    multiple_request_details: so.Mapped[dict] = so.mapped_column(sa.JSON, default={})
     title: so.Mapped[str] = so.mapped_column(sa.String)
     propose: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
     room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name"), index=True)

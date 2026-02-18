@@ -11,6 +11,7 @@ from datetime import time, date, datetime
 from dateutil.relativedelta import relativedelta
 from dateutil.rrule import *
 from dateutil.parser import *
+import calendar
 
 router = APIRouter(
     prefix="/users",
@@ -40,6 +41,7 @@ class ReservationForm(BaseModel):
     days_of_the_months: Optional[list[int]] = None
     months: Optional[list[int]] = None
 
+
 class ReservationConfirm(BaseModel):
     request_at: datetime
     title: str
@@ -48,10 +50,14 @@ class ReservationConfirm(BaseModel):
     date: date
     start_time: time
     end_time: time
-    
+    more_details: dict = {}
+
+
 class RequestList(BaseModel):
     request_id: int
     request_at: datetime
+    is_multiple_request : bool
+    multiple_request_details: dict = {}
     title: str
     room_name: str
     propose: str
@@ -91,11 +97,11 @@ def request_preview(
             detail=f"There is no room: {formData.room_name}"
         )
 
-    repeat = formData.every-1 if (
-        formData.frequency and formData.frequency != "None") else 0
+    repeat = formData.every if (
+        formData.frequency and formData.frequency != "None") else 1
 
     delta_map = {
-        "daily": relativedelta(days=repeat),
+        "daily": relativedelta(days=repeat-1),
         "weekly": relativedelta(weeks=repeat),
         "monthly": relativedelta(months=repeat),
         "yearly": relativedelta(years=repeat),
@@ -103,37 +109,47 @@ def request_preview(
 
     delta = delta_map.get(formData.frequency.lower(), relativedelta(days=0))
     days_map = [SU, MO, TU, WE, TH, FR, SA]
-
-    mapping = {
-        'days_of_the_weeks': 'byweekday',
-        'days_of_the_months': 'bymonthday',
-        'months': 'bymonth'
-    }
-
     current_date = formData.date
     until = current_date + delta
+    
+    print(delta)
 
     params = {'dtstart': current_date, 'until': until}
     freq = DAILY
+    date_condition = ""
+    
+    print(until)
 
-    for field, method in mapping.items():
-        data = getattr(formData, field, None)
-        if data:
-            if method == 'byweekday':
-                params[method] = [days_map[i-1] for i, val in enumerate(data) if val == 1]
-            else:
-                params[method] = [i for i, val in enumerate(data) if val == 1]
-
-            if field == 'months':
-                freq = MONTHLY
-            break
+    if formData.frequency == 'daily':
+        date_condition = f"Request from {current_date} to {until}"
+        
+    elif formData.frequency == 'weekly':
+        params['byweekday'] = [days_map[i-1] for i, val in enumerate(formData.days_of_the_weeks) if val == 1]
+        day_name = [calendar.day_name[i-2] for i, val in enumerate(formData.days_of_the_weeks) if val == 1]
+        date_condition = f"Select {', '.join(day_name)} of each week"
+        
+    elif formData.frequency == 'monthly':
+        params['bymonthday'] = [i for i, val in enumerate(formData.days_of_the_months) if val == 1]
+        date_condition = f"Select day {', '.join(map(str, params['bymonthday']))} of each month"
+        
+    else:
+        params['bymonth'] = [i for i, val in enumerate(formData.months) if val == 1]
+        month_names = [calendar.month_name[m] for m in params['bymonth']]
+        date_condition = f"Select {', '.join(month_names)} of each year"
+        freq = MONTHLY
 
     d_list = list(rrule(freq, **params))
-    for d in d_list:
-        print(d)
-
+    more_details = {
+        "request_size": len(d_list),
+        "frequency": formData.frequency,
+        "every": formData.every,
+        "condition": date_condition,
+        "all_date" : [d.strftime("%Y-%m-%d") for d in d_list]
+    }
+    is_valid = True
     success = []
     failed = []
+    
     for d in d_list:
         temp_form = formData.model_copy(update={"date": d})
         if is_room_available(temp_form, db):
@@ -144,9 +160,11 @@ def request_preview(
                 "room_name": temp_form.room_name,
                 "date": temp_form.date,
                 "start_time": temp_form.start_time,
-                "end_time": temp_form.end_time
+                "end_time": temp_form.end_time,
+                "more_details": more_details
             })
         else:
+            is_valid = False
             failed.append({
                 "date": temp_form.date,
                 "room": temp_form.room_name,
@@ -154,35 +172,38 @@ def request_preview(
             })
 
     return {
-        "succeeded_requests": success,
+        "is_valid": is_valid,
+        "succeeded_requests": success[0] if success else [],
         "failed_requests": failed
     }
 
 
 @router.post("/request_confirm")
 def confirm_request(
-    requests: list[ReservationConfirm],
+    requests: ReservationConfirm,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    for req in requests:
-        new_request = ReservationRequest(
-            request_by=current_user["username"],
-            request_at=req.request_at,
-            title=req.title,
-            propose=req.propose,
-            room_name=req.room_name,
-            date=req.date,
-            start_time=req.start_time,
-            end_time=req.end_time,
-            professor_approved="Pending",
-            admin_approved="Pending"
-        )
-        db.add(new_request)
+    is_multiple_request = requests.more_details["request_size"] != 1
+    new_request = ReservationRequest(
+        request_by=current_user["username"],
+        request_at=requests.request_at,
+        is_multiple_request=is_multiple_request,
+        multiple_request_details=requests.more_details if is_multiple_request else {},
+        title=requests.title,
+        propose=requests.propose,
+        room_name=requests.room_name,
+        date=requests.date,
+        start_time=requests.start_time,
+        end_time=requests.end_time,
+        professor_approved="Pending",
+        admin_approved="Pending"
+    )
+    db.add(new_request)
 
     try:
         db.commit()
-        return {"status": "Success", "message": f"Send {len(requests)} request(s)"}
+        return {"status": "Success", "message": f"Send {requests.more_details["request_size"]} request(s)"}
     except Exception as e:
         db.rollback()
         return {"status": "failed", "message": str(e)}
