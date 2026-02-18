@@ -548,7 +548,7 @@ const confirmRequest = () => {
 }
 
 .list-scroll {
-  max-height: 240px;
+  max-height: 134px;
   overflow-y: auto;
 }
 
