@@ -1,170 +1,528 @@
 <template>
+  <div class="d-flex justify-content-center p-4 bg-light min-vh-100">
+    <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
+      
+      <h4 class="fw-bold mb-3" style="color: #4C67EB">Room {{ room }} Reservation</h4>
 
-  <div class="calendar-app">
-    <div class="settings">
-      <h3>Schedule Settings</h3>
-      <div class="row">
-        <label>Repeat:</label>
-        <select v-model="state.mode">
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-        </select>
+      <div class="mb-2">
+        <label class="form-label fw-semibold">Title</label>
+        <input 
+          v-model="form.title" type="text" 
+          :class="['form-control bg-light py-2', errors.title ? 'border border-danger' : 'border-0']" placeholder="e.g. lecture for 204212" 
+          @input="errors.title = ''">
+        <div v-if="errors.title" class="text-danger small mt-1">{{ errors.title }}</div>
       </div>
 
-      <div v-if="state.mode === 'weekly'" class="weekday-picker">
-        <label>Repeat on:</label>
-        <div class="button-group">
-          <button
-            v-for="(day, index) in dayNames"
-            :key="day"
-            :class="{ active: state.selectedDayBinary[index] === 1 }"
-            @click="toggleDay(index)"
+      <div class="mb-2">
+        <label class="form-label fw-semibold">Purpose of the reservation</label>
+        <textarea 
+          v-model="form.purpose" 
+          :class="['form-control bg-light custom-scroll', isWeekly ? 'purpose-sm' : 'purpose-lg', errors.purpose ? 'border border-danger' : 'border-0']" 
+          placeholder="e.g. lectures for course 204212 every Tuesday and Thursday for 20 weeks."
+          @input="errors.purpose = ''">
+        </textarea>
+        <div v-if="errors.purpose" class="text-danger small mt-1">{{ errors.purpose }}</div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Frequency</label>
+          <div class="position-relative">
+            <button @click.stop="togglePopup('frequency')" class="form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-arrow-repeat" style="color: #4C67EB"></i>
+                <span>{{ form.frequency }}</span>
+              </div>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
+            <div v-if="activePopup === 'frequency'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+              <div class="list-scroll custom-scroll">
+                <div v-for="freq in frequencyOptions" :key="freq" @click.stop="selectFrequency(freq)" :class="['popup-item list-item', form.frequency === freq ? 'active' : '']">{{ freq }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">For</label>
+          <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
+            <input v-model="form.count" type="number" min="1" class="form-control bg-transparent border-0 shadow-none p-1" style="width: 100%;">
+            <span class="text-muted small text-nowrap ms-2">{{ unitLabel }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="isWeekly" class="mb-3">
+        <label class="form-label fw-semibold">Each Day</label>
+        <div class="d-flex justify-content-between gap-1">
+          
+          <button 
+            v-for="(day, index) in days" :key="day"
+            @click="toggleDay(day)"
+            type="button"
+            :class="['btn btn-sm flex-fill rounded-2 border-0', form.week[index + 1] === 1 ? 'btn-primary' : 'bg-light text-muted']"
+            style="font-size: 13px; padding: 8px 0;"
           >
             {{ day }}
           </button>
         </div>
+        <div v-if="errors.week" class="text-danger small mt-1">{{ errors.week }}</div>
       </div>
 
-      <div class="row">
-        <label>End after ({{ state.mode }}s):</label>
-        <input type="number" v-model.number="state.amount" min="1" />
+      <div class="row g-2 mb-3">
+        <div :class="[hasSecondColumn ? 'col-6' : 'col-12']">
+          <label class="form-label fw-semibold">Start Date</label>
+          <VDatePicker v-model="form.date" :min-date="minDate" :masks="{ input: 'YYYY-MM-DD' }" color="blue" :popover="{ class: 'custom-datepicker-popover' }">
+            <template #default="{ inputValue, inputEvents }">
+              <button class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start" v-on="inputEvents">
+                <i class="bi bi-calendar" style="color: #4C67EB"></i>
+                <span style="color: #626067">{{ inputValue || 'Select Date' }}</span>
+              </button>
+            </template>
+          </VDatePicker>
+        </div>
+
+        <div v-if="form.frequency === 'Monthly'" class="col-6 position-relative">
+          <label class="form-label fw-semibold">Each Date</label>
+          <button 
+            @click.stop="togglePopup('date')"
+            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.month ? 'border border-danger' : 'border']"
+          >
+            <span class="text-truncate">{{ monthText }}</span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+
+          <div v-if="activePopup === 'date'" class="custom-popup shadow rounded-3 p-3 bg-white">
+            <div class="d-flex flex-wrap gap-1 justify-content-center">
+              <div v-for="n in 31" :key="n" 
+                   @click.stop="toggleDate(n)"
+                   :class="['popup-item day', form.month[n] === 1 ? 'active' : '']">
+                {{ n }}
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <button @click="clearSelection('date')" class="btn btn-sm btn-light flex-fill text-danger fw-bold">Clear</button>
+              <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
+            </div>
+          </div>
+          <div v-if="errors.month" class="text-danger small mt-1">{{ errors.month }}</div>
+        </div>
+
+        <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
+          <label class="form-label fw-semibold">Each Month</label>
+          <button 
+             @click.stop="togglePopup('month')"
+             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.year ? 'border border-danger' : 'border']"
+          >
+            <span class="text-truncate">
+              {{ yearText }}
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+
+           <div v-if="activePopup === 'month'" class="custom-popup shadow rounded-3 p-3 bg-white" style="width: 280px; right: 0;">
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+              <div v-for="(m, index) in months" :key="m" 
+                   @click.stop="toggleMonth(m)"
+                   :class="['popup-item month', form.year[index + 1] === 1 ? 'active' : '']">
+                {{ m.substring(0, 3) }}
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <button @click="clearSelection('month')" class="btn btn-sm btn-light flex-fill text-danger fw-bold">Clear</button>
+              <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
+            </div>
+          </div>
+          <div v-if="errors.year" class="text-danger small mt-1">{{ errors.year }}</div>
+        </div>
       </div>
-      <div class="row">
-        <label> Separated </label>
-        <input type="number" v-model.number="state.sep" value="0" min="0" />
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Start Time</label>
+          <div class="position-relative">
+            <button @click.stop="togglePopup('start_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.time ? 'border border-danger' : 'border']">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock" style="color: #4C67EB"></i>
+                <span>{{ form.start_time }}</span>
+              </div>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
+            <div v-if="activePopup === 'start_time'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+              <div class="list-scroll custom-scroll">
+                <div v-for="time in timeSlots" :key="time" @click.stop="selectTime('start_time', time)" :class="['popup-item list-item', form.start_time === time ? 'active' : '']">{{ time }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">End Time</label>
+          <div class="position-relative">
+            <button @click.stop="togglePopup('end_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.time ? 'border border-danger' : 'border']">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history" style="color: #4C67EB"></i>
+                <span>{{ form.end_time }}</span>
+              </div>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
+            <div v-if="activePopup === 'end_time'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+              <div class="list-scroll custom-scroll">
+                <div v-for="time in end_timeSlots" :key="time" @click.stop="selectTime('end_time', time)" :class="['popup-item list-item', form.end_time === time ? 'active' : '']">{{ time }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="errors.time" class="col-12 text-danger small mt-1">{{ errors.time }}</div>
       </div>
+
+      <div class="card-footer-action">
+        <button @click="handleRequest" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm border-0">
+          Request Reservation
+        </button>
+      </div>
+
+      <!-- Confirmation Modal -->
+      <div v-if="showConfirmModal" class="modal-overlay">
+        <div class="modal-content">
+          <h5 class="fw-bold mb-3">Confirm Reservation</h5>
+          <p class="text-muted mb-4">Are you sure you want to request this reservation?</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button @click="showConfirmModal = false" class="btn btn-light px-4">Cancel</button>
+            <button @click="confirmRequest" class="btn btn-primary px-4">OK</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
-  <VCalendar :attributes="dynamicAttributes" :columns="1" expanded borderless />
-  <VCalendar
-    :initial-page="{ month: 4, year: 2019 }"
-    :color="selectedColor"
-    :attributes="attrs"
-  />
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed } from 'vue';
+import allRoom from '@/moc-data/all_room.json';
+// Ensure you have: npm install v-calendar
+// In main.js: import VCalendar from 'v-calendar'; app.use(VCalendar, {})
 
-const selectedColor = ref('blue');
-const attrs = ref([
-  {
-    key: 'test',
-    highlight: true,
-    dates: { start: new Date(2019, 3, 15), end: new Date(2019, 3, 19) },
-  }
-]);
+// --- Room --- * TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+const room = allRoom[0]["room_name"]
 
-const today = new Date();
-const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// --- Data ---
+const frequencyOptions = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const state = ref({
-  mode: "daily",
-  amount: 4,
-  sep: 0,
-  selectedDayBinary: [0, 1, 0, 1, 0, 0, 0], // sun -> sat
-  monthlyDays: [1, 15],
+// Generate Time Slots (07:00 - 21:00)
+const timeSlots = [];
+for (let i = 7; i <= 21; i++) {
+  timeSlots.push(`${i.toString().padStart(2, '0')}:00`);
+  if (i < 21) timeSlots.push(`${i.toString().padStart(2, '0')}:30`);
+}
+
+// --- request_by, request_at, room_name --- * TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+// Calculate min date (Today + 3 days)
+const minDate = new Date();
+minDate.setDate(minDate.getDate() + 3);
+
+const form = ref({
+  "title": '',
+  "purpose": '',
+  "frequency": 'Daily',
+  "count": 1,
+  "week": [-1, 0, 0, 0, 0, 0, 0, 0],
+  "date": minDate, 
+  "month": [-1, ...Array(31).fill(0)],
+  "year": [-1, ...Array(12).fill(0)],
+  "start_time": '07:00',
+  "end_time": '21:00'
 });
 
-const toggleDay = (index) => {
-  state.value.selectedDayBinary[index] ^= 1;
-};
+const errors = ref({});
+const activePopup = ref(null); // 'date' or 'month' or null
+const showConfirmModal = ref(false);
 
-const calculateUntil = (mode, amount) => {
-  const d = new Date(today);
-  if (mode === "daily") d.setDate(d.getDate() + amount + 1);
-  if (mode === "weekly") d.setDate(d.getDate() + amount * 7);
-  return d;
-};
+// --- Computed ---
+const isWeekly = computed(() => form.value.frequency === 'Weekly');
 
-const dynamicAttributes = computed(() => {
-  const { mode, amount, sep, selectedDayBinary, monthlyDays } = state.value;
+const hasSecondColumn = computed(() => {
+  return ['Monthly', 'Yearly'].includes(form.value.frequency);
+});
 
-  const attr = {
-    highlight: "blue",
-    dates: {
-      start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
-      repeat: {
-        until: calculateUntil(mode, amount),
-      },
-    },
+const unitLabel = computed(() => {
+  const map = {
+    Daily: 'days',
+    Weekly: 'weeks',
+    Monthly: 'months',
+    Yearly: 'years'
   };
-
-  //Daily
-  if (mode === "daily") {
-    attr.dates.repeat.every = [sep + 1, "days"];
-  }
-  // Weekly
-  else if (mode === "weekly") {
-    attr.dates.repeat.every = [sep + 1, "weeks"];
-    attr.dates.repeat.weekdays = selectedDayBinary
-      .map((val, i) => (val === 1 ? i + 1 : null))
-      .filter((v) => v !== null);
-  }
-
-  return [attr];
+  const unit = map[form.value.frequency] || 'units';
+  return form.value.count > 1 ? unit : unit.slice(0, -1); // simple pluralization logic
 });
+
+const monthText = computed(() => {
+  const dates = form.value.month
+    .map((val, index) => val === 1 ? index : null)
+    .filter(val => val !== null);
+  return dates.length ? dates.join(', ') : 'Select...';
+});
+
+const yearText = computed(() => {
+  const count = form.value.year.filter(v => v === 1).length;
+  return count ? count + ' Selected' : 'Select...';
+});
+
+const end_timeSlots = computed(() => {
+  const startIndex = timeSlots.indexOf(form.value.start_time);
+  if (startIndex === -1) return timeSlots;
+  return timeSlots.slice(startIndex + 1);
+});
+
+// --- Methods ---
+const togglePopup = (type) => {
+  activePopup.value = activePopup.value === type ? null : type;
+};
+
+const toggleDay = (day) => {
+  const index = days.indexOf(day) + 1;
+  form.value.week[index] = form.value.week[index] === 1 ? 0 : 1;
+  if (form.value.week.includes(1)) errors.value.week = '';
+};
+
+const toggleDate = (date) => {
+  // date is 1..31
+  form.value.month[date] = form.value.month[date] === 1 ? 0 : 1;
+  if (form.value.month.includes(1)) errors.value.month = '';
+};
+
+const toggleMonth = (month) => {
+  const index = months.indexOf(month) + 1;
+  form.value.year[index] = form.value.year[index] === 1 ? 0 : 1;
+  if (form.value.year.includes(1)) errors.value.year = '';
+};
+
+const selectFrequency = (freq) => {
+  form.value.frequency = freq;
+  activePopup.value = null;
+};
+
+const selectTime = (field, time) => {
+  form.value[field] = time;
+  activePopup.value = null;
+  errors.value.time = '';
+
+  if (field === 'start_time') {
+    const startIdx = timeSlots.indexOf(time);
+    const endIdx = timeSlots.indexOf(form.value.end_time);
+    
+    // If new start time is >= current end time, push end time forward
+    if (endIdx <= startIdx && startIdx + 1 < timeSlots.length) {
+      form.value.end_time = timeSlots[startIdx + 1];
+    }
+  }
+};
+
+const clearSelection = (type) => {
+  if (type === 'date') form.value.month = [-1, ...Array(31).fill(0)];
+  if (type === 'month') form.value.year = [-1, ...Array(12).fill(0)];
+};
+
+const validateForm = () => {
+  errors.value = {};
+  let isValid = true;
+
+  if (!form.value.title.trim()) {
+    errors.value.title = 'Title is required';
+    isValid = false;
+  }
+  if (!form.value.purpose.trim()) {
+    errors.value.purpose = 'Purpose is required';
+    isValid = false;
+  }
+  if (form.value.frequency === 'Weekly' && !form.value.week.includes(1)) {
+    errors.value.week = 'Please select at least one day';
+    isValid = false;
+  }
+  if (form.value.frequency === 'Monthly' && !form.value.month.includes(1)) {
+    errors.value.month = 'Please select at least one date';
+    isValid = false;
+  }
+  if (form.value.frequency === 'Yearly' && !form.value.year.includes(1)) {
+    errors.value.year = 'Please select at least one month';
+    isValid = false;
+  }
+
+  const start = parseInt(form.value.start_time.replace(':', ''));
+  const end = parseInt(form.value.end_time.replace(':', ''));
+  if (start >= end) {
+    errors.value.time = 'End time must be after start time';
+    isValid = false;
+  }
+
+  return isValid;
+};
+
+const handleRequest = () => {
+  if (!validateForm()) return;
+  showConfirmModal.value = true;
+};
+
+const confirmRequest = () => {
+  console.log("Sending data to moc-data/from_test.json");
+  console.log(JSON.stringify(form.value, null, 2));
+  showConfirmModal.value = false;
+};
 </script>
 
 <style scoped>
-.calendar-app {
-  max-width: 450px;
-  margin: auto;
-  padding: 20px;
-}
-.settings {
-  background: #f9f9f9;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-.row {
-  margin-bottom: 15px;
+/* Card Structure */
+.reservation-card {
+  width: 420px;
+  /* Fixed height ensures no jumping */
+  height: 680px; 
+  border: 1px solid #f0f0f0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
 }
-.button-group {
-  display: flex;
-  gap: 5px;
-  margin-top: 5px;
+
+/* Typography & Inputs */
+.form-label {
+  font-size: 13px;
+  color: #626067;
+  margin-bottom: 4px;
+  font-size: 16px;
 }
-button {
-  padding: 10px;
+
+.form-control, .form-select {
+  font-size: 15px;
+  border-radius: 8px;
+  color: #626067;
+
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #4C67EB !important;
+  box-shadow: 0 0 0 3px rgba(76, 103, 235, 0.1);
+}
+
+/* Change Placeholder Color */
+::placeholder {
+  color: #adb5bd; /* Replace with your desired color code */
+  opacity: 1;
+  font-size: 15px;
+}
+
+/* Custom Scrollbars for Textarea & Selects */
+.custom-scroll {
+  resize: none; /* Prevent manual resize */
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 10px;
+}
+
+/* Dynamic Purpose Height */
+.purpose-lg {
+  height: 170px; /* Taller when not weekly */
+}
+.purpose-sm {
+  height: 90px; /* Shorter to make room for days */
+}
+
+/* Absolute Positioned Popups (Do not affect layout flow) */
+.custom-popup {
+  position: absolute;
+  top: 105%; /* Just below input */
+  left: 0;
+  width: 240px;
+  z-index: 1000;
+  border: 1px solid #eee;
+}
+
+.popup-item {
   cursor: pointer;
-  border: 1px solid #ccc;
-  background: white;
-  border-radius: 4px;
-  flex: 1;
-}
-button.active {
-  background: #3182ce;
-  color: white;
-  border-color: #3182ce;
-}
-input,
-select {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-h3 {
-  margin-top: 0;
-  color: #333;
-}
-
-.calendar-wrapper {
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  font-size: 12px;
   display: flex;
-  justify-content: center; /* Centers horizontally */
-  align-items: center; /* Centers vertically if parent has height */
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.popup-item:hover {
+  background-color: #e2e6ea;
+}
+
+.popup-item.active {
+  background-color: #4C67EB;
+  color: white;
+}
+
+.popup-item.day {
+  width: 30px;
+  height: 30px;
+}
+
+.popup-item.month {
+  width: 55px;
+  height: 30px;
+}
+
+.list-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.list-item {
   width: 100%;
-  padding: 20px 0;
+  padding: 8px 12px;
+  border-radius: 0;
+  background-color: transparent;
+  justify-content: flex-start;
 }
 
-.calendar-container {
-  min-width: 1200px;
-  max-width: 100%;
+/* Button Fixed at Bottom */
+.card-footer-action {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
 }
 
+.btn-primary {
+  background-color: #4C67EB;
+}
 
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  width: 320px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+</style>
+
+<style>
+/* Global style for VCalendar popover to override colors */
+.custom-datepicker-popover {
+  --vc-blue-600: #4C67EB;
+  --vc-blue-500: #4C67EB;
+  --vc-blue-700: #3b52c0;
+}
 </style>

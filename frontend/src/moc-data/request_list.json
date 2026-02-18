@@ -32,7 +32,7 @@
         "date": "05-02-2026",
         "start_time": "08:30:00",
         "end_time": "11:30:00",
-        "professor_approved": "Rejected",
+        "professor_approved": "Approved",
         "admin_approved": "Pending"
     },
     {

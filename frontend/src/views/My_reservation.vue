@@ -139,10 +139,7 @@ const requests = ref(requestList)
 const rooms = ref(allRoom)
 const users = ref(allUser)
 
-// ข้อมูลสรุป
-const stats = ref({ total: 20, pending: 5, approved: 12, rejected: 3 });
-
-// สถานะการฟิลเตอร์
+// filter
 const currentFilter = ref('all'); // กรองตามการ์ด (Status)
 const selectedRoomType = ref('all'); // กรองตาม Dropdown
 const currentPage = ref(1);
@@ -238,6 +235,17 @@ const allReservations = computed(() => {
       filterCategory: filterCategory
     };
   });
+});
+
+// state count
+const stats = computed(() => {
+  const data = allReservations.value;
+  return {
+    total: data.length,
+    pending: data.filter(item => item.filterCategory === 'Pending').length,
+    approved: data.filter(item => item.filterCategory === 'Approve').length,
+    rejected: data.filter(item => item.filterCategory === 'Rejected').length
+  };
 });
 
 // Logic การฟิลเตอร์ข้อมูล

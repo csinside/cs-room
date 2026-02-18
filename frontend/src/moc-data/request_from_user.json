@@ -1,0 +1,66 @@
+[
+    {
+        "request_by": "student_cmu_01",
+        "request_at": "2026-02-14T14:30:00.000000Z",
+
+        "room_name": "CSB301",
+        "title": "Machine Learning Workshop",
+        "propose": "Hands-on session for deep learning models",
+
+        "frequency": "Daily",
+        "every": 1,
+        "unit": "month",
+
+        "date": "01-02-2026",
+        "start_time": "09:00:00",
+        "end_time": "12:00:00"
+    },
+    {
+        "request_at": "2026-02-14T14:30:00.000000Z",
+
+        
+        "room_name": "CSB301",
+        "title": "Machine Learning Workshop",
+        "propose": "Hands-on session for deep learning models",
+
+        "frequency": "Weekly",
+        "every": 1,
+        "week":[-1, 0, 1, 0, 0, 1, 0, 0],
+
+        "date": "01-02-2026",
+        "start_time": "09:00:00",
+        "end_time": "12:00:00"
+    },
+    {
+        "request_at": "2026-02-14T14:30:00.000000Z",
+
+        
+        "room_name": "CSB301",
+        "title": "Machine Learning Workshop",
+        "propose": "Hands-on session for deep learning models",
+
+        "frequency": "Monthly",
+        "every": 1,
+        "Month": [-1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0],
+
+        "date": "01-02-2026",
+        "start_time": "09:00:00",
+        "end_time": "12:00:00"
+    },
+    {
+        "request_at": "2026-02-14T14:30:00.000000Z",
+
+        
+        "room_name": "CSB301",
+        "title": "Machine Learning Workshop",
+        "propose": "Hands-on session for deep learning models",
+
+        "frequency": "Yearly",
+        "every": 1,
+        "year":[-1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+
+        "date": "01-02-2026",
+        "start_time": "09:00:00",
+        "end_time": "12:00:00"
+    }
+]
