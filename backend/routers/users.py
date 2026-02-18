@@ -9,15 +9,19 @@ from app.db.database import get_db
 from sqlalchemy.orm import Session
 from datetime import time, date, datetime
 from dateutil.relativedelta import relativedelta
+from dateutil.rrule import *
+from dateutil.parser import *
 
 router = APIRouter(
     prefix="/users",
     tags=["Users"]
 )
 
+
 class EditReservationTime(BaseModel):
     new_start_time: time
     new_end_time:   time
+
 
 class ReservationForm(BaseModel):
     request_id: int
@@ -31,6 +35,20 @@ class ReservationForm(BaseModel):
     end_time: time
     frequency: Optional[str] = None
     every: Optional[int] = None
+
+    days_of_the_weeks: Optional[list[int]] = None
+    days_of_the_months: Optional[list[int]] = None
+    months: Optional[list[int]] = None
+
+class ReservationConfirm(BaseModel):
+    request_at: datetime
+    title: str
+    propose: str
+    room_name: str
+    date: date
+    start_time: time
+    end_time: time
+    
 class RequestList(BaseModel):
     request_id: int
     request_at: datetime
@@ -73,32 +91,67 @@ def request_preview(
             detail=f"There is no room: {formData.room_name}"
         )
 
+    repeat = formData.every-1 if (
+        formData.frequency and formData.frequency != "None") else 0
+
     delta_map = {
-        "daily": relativedelta(days=1),
-        "weekly": relativedelta(weeks=1),
-        "monthly": relativedelta(months=1),
-        "yearly": relativedelta(years=1),
+        "daily": relativedelta(days=repeat),
+        "weekly": relativedelta(weeks=repeat),
+        "monthly": relativedelta(months=repeat),
+        "yearly": relativedelta(years=repeat),
     }
 
-    delta = delta_map.get(formData.frequency, relativedelta(days=0))
-    repeat = formData.every if (
-        formData.frequency and formData.frequency != "None") else 1
+    delta = delta_map.get(formData.frequency.lower(), relativedelta(days=0))
+    days_map = [SU, MO, TU, WE, TH, FR, SA]
+
+    mapping = {
+        'days_of_the_weeks': 'byweekday',
+        'days_of_the_months': 'bymonthday',
+        'months': 'bymonth'
+    }
+
+    current_date = formData.date
+    until = current_date + delta
+
+    params = {'dtstart': current_date, 'until': until}
+    freq = DAILY
+
+    for field, method in mapping.items():
+        data = getattr(formData, field, None)
+        if data:
+            if method == 'byweekday':
+                params[method] = [days_map[i-1] for i, val in enumerate(data) if val == 1]
+            else:
+                params[method] = [i for i, val in enumerate(data) if val == 1]
+
+            if field == 'months':
+                freq = MONTHLY
+            break
+
+    d_list = list(rrule(freq, **params))
+    for d in d_list:
+        print(d)
+
     success = []
     failed = []
-    current_date = formData.date
-
-    for _ in range(repeat):
-        temp_form = formData.model_copy(update={"date": current_date})
+    for d in d_list:
+        temp_form = formData.model_copy(update={"date": d})
         if is_room_available(temp_form, db):
-            success.append(temp_form)
+            success.append({
+                "request_at": temp_form.request_at,
+                "title": temp_form.title,
+                "propose": temp_form.propose,
+                "room_name": temp_form.room_name,
+                "date": temp_form.date,
+                "start_time": temp_form.start_time,
+                "end_time": temp_form.end_time
+            })
         else:
             failed.append({
-                "date": current_date.isoformat(),
-                "room": formData.room_name,
-                "time": f"{formData.start_time.strftime('%H:%M')} - {formData.end_time.strftime('%H:%M')}"
+                "date": temp_form.date,
+                "room": temp_form.room_name,
+                "time": f"{temp_form.start_time.strftime('%H:%M')} - {temp_form.end_time.strftime('%H:%M')}"
             })
-
-        current_date += delta
 
     return {
         "succeeded_requests": success,
@@ -108,13 +161,14 @@ def request_preview(
 
 @router.post("/request_confirm")
 def confirm_request(
-    requests: list[ReservationForm],
+    requests: list[ReservationConfirm],
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     for req in requests:
         new_request = ReservationRequest(
             request_by=current_user["username"],
+            request_at=req.request_at,
             title=req.title,
             propose=req.propose,
             room_name=req.room_name,
@@ -134,7 +188,6 @@ def confirm_request(
         return {"status": "failed", "message": str(e)}
 
 
-
 @router.post("/edit/{request_id}")
 def edit_request(
     request_id: int,
@@ -151,7 +204,7 @@ def edit_request(
 
     if not request:
         raise HTTPException(
-            status_code=404, 
+            status_code=404,
             detail="Request not found, already processed, or unauthorized"
         )
 
@@ -165,14 +218,16 @@ def edit_request(
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail="Could not update request")
-    
+
+
 @router.get('/my_request_list', response_model=list[RequestList])
 def get_your_request_list(
-    db: Session = Depends(get_db), 
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     filter_by: Optional[str] = Query(None),
 ):
-    statement = select(ReservationRequest).where(ReservationRequest.request_by == user["username"])
+    statement = select(ReservationRequest).where(
+        ReservationRequest.request_by == user["username"])
 
     if filter_by == "Pending":
         statement = statement.where(
@@ -186,7 +241,8 @@ def get_your_request_list(
             )
         )
     elif filter_by == "Approved":
-        statement = statement.where(ReservationRequest.admin_approved == "Approved")
+        statement = statement.where(
+            ReservationRequest.admin_approved == "Approved")
     elif filter_by == "Rejected":
         statement = statement.where(
             or_(
@@ -195,32 +251,35 @@ def get_your_request_list(
             )
         )
 
-    result = db.execute(statement.order_by(ReservationRequest.request_at.desc()))
+    result = db.execute(statement.order_by(
+        ReservationRequest.request_at.desc()))
     return result.scalars().all()
+
 
 @router.delete('/request_delete')
 def cancel_request(
-    db:Session = Depends(get_db),
+    db: Session = Depends(get_db),
     request_id: int = 0
 ):
     target = (delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         ReservationRequest.admin_approved == "Pending"))
-    
+
     try:
         res = db.execute(target)
         if res.rowcount == 0:
-                    raise HTTPException(
-                        status_code=404, 
-                        detail="Request not found or already processed by admin"
-                    )
+            raise HTTPException(
+                status_code=404,
+                detail="Request not found or already processed by admin"
+            )
         db.commit()
         return {"status": "success", "message": "Request delete successfully"}
     except Exception as e:
         db.rollback()
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
-    
+
+
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
     return current_user
