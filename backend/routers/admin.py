@@ -208,9 +208,9 @@ def edit_room(
     if not room:
         return {"status": "failed", "message": "No Room Found"}
 
-    room.room_name = formData.room_name
+    room.room_name = formData.room_name.upper()
     room.capacity = formData.capacity
-    room.type = formData.type 
+    room.type = formData.type.capitalize()
     room.description = formData.description
 
     try:
@@ -220,108 +220,6 @@ def edit_room(
         db.rollback()
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
-
-
-@router.post("/reservation/request")
-def admin_request_preview(formData: ReservationForm, db: Session = Depends(get_db)):
-    delta_map = {
-        "daily": relativedelta(days=1),
-        "weekly": relativedelta(weeks=1),
-        "monthly": relativedelta(months=1),
-        "yearly": relativedelta(years=1)
-    }
-    
-    delta = delta_map.get(formData.frequency, relativedelta(days=0))
-    repeat = formData.every if (formData.frequency and formData.frequency != "None") else 1
-    to_be_created = []
-    to_be_overridden = []
-    failed_to_be_created = [] #
-    current_date = formData.date 
-    
-    for _ in range(repeat):
-        conflicts = db.execute(select(ReservationRequest).where(
-            ReservationRequest.date == current_date,
-            ReservationRequest.room_name == formData.room_name,
-            ReservationRequest.admin_approved.in_(["Pending", "Approved"]),
-            ReservationRequest.start_time < formData.end_time,
-            ReservationRequest.end_time > formData.start_time
-        )).scalars().all()
-        
-        admin_conflict = next((c for c in conflicts if "[BY ADMIN]" in c.title), None)
-        temp_data = formData.model_dump()
-        temp_data["date"] = current_date
-
-        if admin_conflict:
-            failed_to_be_created.append({
-                "date": current_date,
-                "room_name": formData.room_name,
-                "reason": f"Conflict with another Admin: {admin_conflict.request_by}",
-                "conflicting_title": admin_conflict.title
-            })
-        else:
-            to_be_created.append(temp_data)
-            for c in conflicts:
-                to_be_overridden.append({
-                    "date": current_date.strftime("%d-%m-%Y"),
-                    "target_user": c.request_by,
-                    "target_title": c.title,
-                    "target_propose": c.propose,
-                    "target_start_time": c.start_time,
-                    "target_end_time": c.end_time,
-                    "status": c.admin_approved
-                })
-
-        current_date += delta
-
-    return {
-        "to_be_created": to_be_created,
-        "conflicts_to_reject": to_be_overridden,
-        "failed_to_be_created": failed_to_be_created
-    }
-
-@router.post("/reservation/confirm")
-def admin_confirm_request(
-    requests: list[ReservationForm],
-    current_admin: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    try:
-        for req in requests:
-            new_admin_req = ReservationRequest(
-                request_by=current_admin["username"], 
-                title=f"[BY ADMIN] {req.title}",
-                propose=req.propose,
-                room_name=req.room_name,
-                date=req.date,
-                start_time=req.start_time,
-                end_time=req.end_time,
-                professor_approved="Approved",
-                admin_approved="Approved",
-                rejected_reason=""
-            )
-            db.add(new_admin_req)
-            db.flush() 
-
-            clean_up_form = req.model_copy(update={"request_by": str(new_admin_req.request_id)})
-            clean_up_overlapping_request(clean_up_form, db)
-
-            db.add(ReservedData(
-                owner=new_admin_req.request_by,
-                date=req.date,
-                room_name=req.room_name,
-                start_time=req.start_time,
-                end_time=req.end_time,
-                propose=req.propose
-            ))
-
-        db.commit()
-        return {"status": "Success", "message": "Successfully created Reservation"}
-
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(
-            status_code=500, detail=f"Database error: {str(e)}")
-
 
 @router.delete('/{room_name}')
 def delete_room(
