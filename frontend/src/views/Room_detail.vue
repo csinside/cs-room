@@ -45,7 +45,7 @@
         <div class="col-6">
           <label class="form-label fw-semibold">For</label>
           <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
-            <input v-model="form.count" type="number" min="1" class="form-control bg-transparent border-0 shadow-none p-1" style="width: 100%;">
+            <input v-model="form.every" type="number" min="1" class="form-control bg-transparent border-0 shadow-none p-1" style="width: 100%;">
             <span class="text-muted small text-nowrap ms-2">{{ unitLabel }}</span>
           </div>
         </div>
@@ -180,14 +180,58 @@
         </button>
       </div>
 
-      <!-- Confirmation Modal -->
       <div v-if="showConfirmModal" class="modal-overlay">
         <div class="modal-content">
-          <h5 class="fw-bold mb-3">Confirm Reservation</h5>
-          <p class="text-muted mb-4">Are you sure you want to request this reservation?</p>
+          <h5 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm Reservation</h5>
+          <div v-if="form.frequency === 'Daily'">
+            <div class="text-muted mb-4">
+              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+            </div>
+          </div>
+          <div v-if="form.frequency === 'Weekly'">
+            <div class="text-muted mb-4">
+              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <div class="d-flex align-items-start">
+                <span class="fw-bold text-black text-nowrap me-2">Each Day:</span>
+                <span style="line-height: 1.6;">{{ selectedDaysText }}</span>
+              </div>
+              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+            </div>
+          </div>
+          <div v-if="form.frequency === 'Monthly'">
+            <div class="text-muted mb-4">
+              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <div class="d-flex align-items-start">
+                <span class="fw-bold text-black text-nowrap me-2">Each Date:</span>
+                <span style="line-height: 1.6;">{{ monthText }}</span>
+              </div>
+              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+            </div>
+          </div>
+          <div v-if="form.frequency === 'Yearly'">
+            <div class="text-muted mb-4">
+              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <div class="d-flex align-items-start">
+                <span class="fw-bold text-black text-nowrap me-2">Each Month:</span>
+                <span style="line-height: 1.6;">{{ selectedMonthsText }}</span>
+              </div>
+              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+            </div>
+          </div>
+          
+          <p class="text-center text-dark">Would you like to proceed with this reservation?</p>
           <div class="d-flex justify-content-center gap-2">
-            <button @click="showConfirmModal = false" class="btn btn-light px-4">Cancel</button>
-            <button @click="confirmRequest" class="btn btn-primary px-4">OK</button>
+            <button @click="showConfirmModal = false" class="btn btn-light px-5">Cancel</button>
+            <button @click="confirmRequest" class="btn btn-primary px-5">Confirm</button>
           </div>
         </div>
       </div>
@@ -199,10 +243,11 @@
 <script setup>
 import { ref, computed } from 'vue';
 import allRoom from '@/moc-data/all_room.json';
-// Ensure you have: npm install v-calendar
-// In main.js: import VCalendar from 'v-calendar'; app.use(VCalendar, {})
 
-// --- Room --- * TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+// --- request_by, room_name --- 
+// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+const req_by = 'Aom'
+const req_at = new Date()
 const room = allRoom[0]["room_name"]
 
 // --- Data ---
@@ -217,16 +262,19 @@ for (let i = 7; i <= 21; i++) {
   if (i < 21) timeSlots.push(`${i.toString().padStart(2, '0')}:30`);
 }
 
-// --- request_by, request_at, room_name --- * TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
 // Calculate min date (Today + 3 days)
 const minDate = new Date();
 minDate.setDate(minDate.getDate() + 3);
 
 const form = ref({
+  "request_by": req_by,
+  "request_at": req_at,
+  "room_name": room,
   "title": '',
   "purpose": '',
   "frequency": 'Daily',
-  "count": 1,
+  "every": 1,
   "week": [-1, 0, 0, 0, 0, 0, 0, 0],
   "date": minDate, 
   "month": [-1, ...Array(31).fill(0)],
@@ -254,7 +302,7 @@ const unitLabel = computed(() => {
     Yearly: 'years'
   };
   const unit = map[form.value.frequency] || 'units';
-  return form.value.count > 1 ? unit : unit.slice(0, -1); // simple pluralization logic
+  return form.value.every > 1 ? unit : unit.slice(0, -1); // simple pluralization logic
 });
 
 const monthText = computed(() => {
@@ -267,6 +315,36 @@ const monthText = computed(() => {
 const yearText = computed(() => {
   const count = form.value.year.filter(v => v === 1).length;
   return count ? count + ' Selected' : 'Select...';
+});
+
+const selectedDaysText = computed(() => {
+  const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const selected = [];
+  for (let i = 1; i <= 7; i++) {
+    if (form.value.week[i] === 1) {
+      selected.push(fullDays[i - 1]);
+    }
+  }
+  return selected.length ? selected.join(', ') : 'None';
+});
+
+const selectedMonthsText = computed(() => {
+  const selected = [];
+  for (let i = 1; i <= 12; i++) {
+    if (form.value.year[i] === 1) {
+      selected.push(months[i - 1]);
+    }
+  }
+  return selected.length ? selected.join(', ') : 'None';
+});
+
+const formattedStartDate = computed(() => {
+  if (!form.value.date) return '';
+  return form.value.date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
 });
 
 const end_timeSlots = computed(() => {
@@ -510,12 +588,13 @@ const confirmRequest = () => {
 
 .modal-content {
   background: white;
-  padding: 24px;
+  padding: 53px;
   border-radius: 16px;
-  width: 320px;
-  text-align: center;
+  width: 450px;
+  /* text-align: center; */
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
 }
+
 </style>
 
 <style>
