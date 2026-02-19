@@ -58,5 +58,17 @@
         "end_time": "14:30:00",
         "professor_approved": "Approved",
         "admin_approved": "Approved"
+    },
+    {
+        "request_id": 1,
+        "request_at": "2026-02-10T08:45:00.000000Z",
+        "title": "Calculus Tutoring",
+        "propose": "Peer-to-peer tutoring for freshmen",
+        "room_name": "CSB201",
+        "date": "12-03-2026",
+        "start_time": "13:00:00",
+        "end_time": "14:30:00",
+        "professor_approved": "Approved",
+        "admin_approved": "Approved"
     }
 ]

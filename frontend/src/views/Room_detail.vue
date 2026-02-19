@@ -182,7 +182,7 @@
 
       <div v-if="showConfirmModal" class="modal-overlay">
         <div class="modal-content">
-          <h5 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm Reservation</h5>
+          <h5 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h5>
           <div v-if="form.frequency === 'Daily'">
             <div class="text-muted mb-4">
               <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>

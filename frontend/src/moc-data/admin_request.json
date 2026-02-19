@@ -39,6 +39,12 @@
       "room_name": "CSB202",
       "reason": "Conflict with another Admin: registrar_dept [ADMIN]",
       "conflicting_title": "Pre-enrollment Setup"
+    },
+    {
+      "date": "08-02-2026",
+      "room_name": "CSB100",
+      "reason": "Conflict with another Admin: registrar_dept [ADMIN]",
+      "conflicting_title": "Pre-enrollment Setup"
     }
   ]
 }

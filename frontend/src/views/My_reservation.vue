@@ -5,25 +5,25 @@
         {{ room.room_name }}
         <span class="badge bg-primary">{{ room.room_name }}</span>
       </li> -->
-      <div class="card-wrapper card-item" @click="setFilter('all')">
+      <div class="card-wrapper card-item" :class="{ 'dimmed': currentFilter !== 'all' }" @click="setFilter('all')">
         <img src="../assets/total_reservation.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-total-reservation">{{ stats.total }}</h2>
         </div>
       </div>
-      <div class="card-wrapper card-item" @click="setFilter('Pending')">
+      <div class="card-wrapper card-item" :class="{ 'dimmed': currentFilter !== 'Pending' }" @click="setFilter('Pending')">
         <img src="../assets/pending.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-pending">{{ stats.pending }}</h2>
         </div>
       </div>
-			<div class="card-wrapper card-item" @click="setFilter('Approve')">
+			<div class="card-wrapper card-item" :class="{ 'dimmed': currentFilter !== 'Approve' }" @click="setFilter('Approve')">
         <img src="../assets/approved.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-approved">{{ stats.approved }}</h2>
         </div>
       </div>
-			<div class="card-wrapper card-item" @click="setFilter('Rejected')">
+			<div class="card-wrapper card-item" :class="{ 'dimmed': currentFilter !== 'Rejected' }" @click="setFilter('Rejected')">
         <img src="../assets/rejected.png" alt="icon" class="size-cards" />
         <div class="card-text">
           <h2 class="number-rejected">{{ stats.rejected }}</h2>
@@ -61,7 +61,7 @@
       </div>
     </div>
 
-		<div class="reservation-list">
+		<div class="reservation-list" v-if="paginatedData.length > 0">
       <div v-for="item in paginatedData" :key="item.id" class="reservation-row">
         <div class="col-icon">
           <div :class="['icon-bg', item.statusClass]">
@@ -98,13 +98,21 @@
             <button class="btn btn-cancel">Cancel</button>
           </template>
           <template v-else-if="item.filterCategory === 'Rejected'">
-            <button class="btn btn-detail">Detail</button>
+            <button class="btn btn-detail" @click="openDetailModal(item)">Detail</button>
           </template>
         </div>
       </div>
     </div>
 
-    <div class="pagination">
+    <div v-else class="text-center py-5 not-found-wrapper">
+      <i class="fas fa-box-open text-muted mb-3" style="font-size: 40px"></i>
+      <h5 class="text-muted fw-bold">No Rooms Available</h5>
+      <p class="text-secondary">
+        There are currently no rooms available for reservation in the system.
+      </p>
+    </div>
+
+    <div class="pagination" v-if="paginatedData.length > 0">
       <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">&lt;</button>
       <div class="page-numbers">
         <button 
@@ -116,7 +124,18 @@
       <button @click="currentPage++" :disabled="currentPage >= totalPages" class="page-nav">&gt;</button>
     </div>
 
+    <div v-if="showDetailModal" class="custom-modal-overlay" @click.self="closeDetailModal">
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper">
+          <i class="fas fa-times"></i>
+        </div>
+        <h2 class="modal-title">Rejected!</h2>
+        <p class="modal-description">{{ detailReason }}</p>
+        <button @click="closeDetailModal" class="btn-modal-action">CLOSE</button>
+      </div>
+    </div>
   </div>
+
 </template>
 
 <!-- <script setup>
@@ -134,10 +153,12 @@ import { ref, computed } from 'vue';
 import requestList from '@/moc-data/request_list.json';
 import allRoom from '@/moc-data/all_room.json';
 import allUser from '@/moc-data/user_request.json';
+import adminRequest from '@/moc-data/admin_request.json';
 
 const requests = ref(requestList)
 const rooms = ref(allRoom)
 const users = ref(allUser)
+const failedRequests = ref(adminRequest.failed_to_be_created)
 
 // filter
 const currentFilter = ref('all'); // กรองตามการ์ด (Status)
@@ -185,7 +206,7 @@ const allReservations = computed(() => {
 
     // Date
     const dateObj = new Date(req.date);
-    const date = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const date = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
     
     // Time
     const time = `${req.start_time.slice(0, 5)} - ${req.end_time.slice(0, 5)}`;
@@ -229,6 +250,7 @@ const allReservations = computed(() => {
       floor: floor,
       date: date,
       time: time,
+      rawDate: req.date,
       email: email,
       status: status,
       statusClass: statusClass,
@@ -317,6 +339,23 @@ const displayedPages = computed(() => {
   return pages;
 });
 
+// Modal Logic
+const showDetailModal = ref(false);
+const detailReason = ref('');
+
+const openDetailModal = (item) => {
+  const match = failedRequests.value.find(
+    (f) => f.date === item.rawDate && f.room_name === item.roomName
+  );
+  detailReason.value = match ? match.reason : 'No specific reason provided.';
+  showDetailModal.value = true;
+};
+
+const closeDetailModal = () => {
+  showDetailModal.value = false;
+  detailReason.value = '';
+};
+
 </script>
 
 <style scoped>
@@ -400,12 +439,17 @@ const displayedPages = computed(() => {
 
 .card-item {
   cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+}
+
+.card-item.dimmed {
+  opacity: 0.6;
 }
 
 .card-item:hover {
   transform: translateY(-10px) scale(1.05);
   z-index: 50;
+  opacity: 1;
 }
 
 .recent {
@@ -587,4 +631,121 @@ const displayedPages = computed(() => {
   cursor: default;
 }
 
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.not-found-wrapper {
+  margin: 50px 0;
+}
+
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); /* Darker background like the image */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+/* Modal Card */
+.custom-modal-content {
+  background: white;
+  width: 90%;
+  max-width: 350px; /* Narrow card like the image */
+  padding: 60px 30px 30px 30px; /* Top padding creates space for the text below the icon */
+  border-radius: 20px;
+  position: relative; /* Crucial for positioning the icon */
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  overflow: visible; /* Crucial: lets the icon hang outside the box */
+}
+
+/* Floating Red Icon */
+.modal-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  background-color: #E63946; /* Red color */
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: -40px; /* Moves it up by half its height */
+  left: 50%;
+  transform: translateX(-50%); /* Centers it horizontally */
+  /* box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3); */
+  color: white;
+  font-size: 40px;
+}
+
+/* Typography */
+.modal-title {
+  font-weight: 800;
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.modal-description {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+/* Action Button */
+.btn-modal-action {
+  background-color: #E63946;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 40px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 14px;
+  /* box-shadow: 0 4px 6px rgba(230, 57, 70, 0.2); */
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-modal-action:hover {
+  background-color: #d62839;
+  transform: translateY(-2px);
+}
+
+.btn-modal-action:active {
+  transform: translateY(0);
+}
+
+/* Animation */
+.animate-pop {
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
 </style>
