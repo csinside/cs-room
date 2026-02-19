@@ -18,7 +18,7 @@
         <textarea 
           v-model="form.purpose" 
           :class="['form-control bg-light custom-scroll', isWeekly ? 'purpose-sm' : 'purpose-lg', errors.purpose ? 'border border-danger' : 'border-0']" 
-          placeholder="e.g. lectures for course 204212 every Tuesday and Thursday for 20 weeks."
+          placeholder="e.g. lectures for course 204212 every Tuesday and Friday for 20 weeks."
           @input="errors.purpose = ''">
         </textarea>
         <div v-if="errors.purpose" class="text-danger small mt-1">{{ errors.purpose }}</div>
@@ -71,10 +71,10 @@
       <div class="row g-2 mb-3">
         <div :class="[hasSecondColumn ? 'col-6' : 'col-12']">
           <label class="form-label fw-semibold">Start Date</label>
-          <VDatePicker v-model="form.date" :min-date="minDate" :masks="{ input: 'YYYY-MM-DD' }" color="blue" :popover="{ class: 'custom-datepicker-popover' }">
+          <VDatePicker v-model="form.date" :min-date="minDate" :masks="{ input: 'DD MMM YYYY' }" color="blue" :popover="{ class: 'custom-datepicker-popover' }">
             <template #default="{ inputValue, inputEvents }">
               <button class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start" v-on="inputEvents">
-                <i class="bi bi-calendar" style="color: #4C67EB"></i>
+                 <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i>
                 <span style="color: #626067">{{ inputValue || 'Select Date' }}</span>
               </button>
             </template>
@@ -85,7 +85,8 @@
           <label class="form-label fw-semibold">Each Date</label>
           <button 
             @click.stop="togglePopup('date')"
-            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.days_of_the_months ? 'border border-danger' : 'border']"
+            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+            errors.days_of_the_months ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">{{ monthText }}</span>
             <i class="bi bi-chevron-down small"></i>
@@ -100,8 +101,8 @@
               </div>
             </div>
             <div class="d-flex gap-2 mt-2">
-              <button @click="clearSelection('date')" class="btn btn-sm btn-light flex-fill text-danger fw-bold">Clear</button>
-              <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
+              <button @click="clearSelection('date')" class="btn btn-sm btn-light flex-fill text-mute fw-bold">Clear</button>
+              <button @click="activePopup = null" class="btn btn-sm btn-primary flex-fill fw-bold">Done</button>
             </div>
           </div>
           <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div>
@@ -166,7 +167,9 @@
             </button>
             <div v-if="activePopup === 'end_time'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
-                <div v-for="time in end_timeSlots" :key="time" @click.stop="selectTime('end_time', time)" :class="['popup-item list-item', form.end_time === time ? 'active' : '']">{{ time }}</div>
+                <div v-for="time in end_timeSlots" 
+                  :key="time" @click.stop="selectTime('end_time', time)" 
+                  :class="['popup-item list-item', form.end_time === time ? 'active' : '']">{{ time }}</div>
               </div>
             </div>
           </div>
@@ -182,7 +185,7 @@
 
       <div v-if="showConfirmModal" class="modal-overlay">
         <div class="modal-content">
-          <h5 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h5>
+          <h4 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h4>
           <div v-if="form.frequency === 'Daily'">
             <div class="text-muted mb-4">
               <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
@@ -205,33 +208,33 @@
           </div>
           <div v-if="form.frequency === 'Monthly'">
             <div class="text-muted mb-4">
-              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <span class="fw-bold text-black"> Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black"> Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
               <div class="d-flex align-items-start">
                 <span class="fw-bold text-black text-nowrap me-2">Each Date:</span>
                 <span style="line-height: 1.6;">{{ monthText }}</span>
               </div>
-              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+              <span class="fw-bold text-black"> Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black"> Time:</span> {{ form.start_time }} - {{ form.end_time }}
             </div>
           </div>
           <div v-if="form.frequency === 'Yearly'">
             <div class="text-muted mb-4">
-              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+              <span class="fw-bold text-black"> Title:</span> {{ form.title }}<br>
+              <span class="fw-bold text-black"> Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
               <div class="d-flex align-items-start">
                 <span class="fw-bold text-black text-nowrap me-2">Each Month:</span>
                 <span style="line-height: 1.6;">{{ selectedMonthsText }}</span>
               </div>
-              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+              <span class="fw-bold text-black"> Start Date:</span> {{ formattedStartDate }}<br>
+              <span class="fw-bold text-black"> Time:</span> {{ form.start_time }} - {{ form.end_time }}
             </div>
           </div>
           
           <p class="text-center text-dark">Would you like to proceed with this reservation?</p>
           <div class="d-flex justify-content-center gap-2">
-            <button @click="showConfirmModal = false" class="btn btn-light px-5">Cancel</button>
-            <button @click="confirmRequest" class="btn btn-primary px-5">Confirm</button>
+            <button @click="showConfirmModal = false" class="fw-bold btn btn-light px-5">Cancel</button>
+            <button @click="confirmRequest" class="fw-bold  btn btn-primary px-5">Confirm</button>
           </div>
         </div>
       </div>
@@ -343,9 +346,9 @@ const selectedMonthsText = computed(() => {
 const formattedStartDate = computed(() => {
   if (!form.value.date) return '';
   return form.value.date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    month: 'numeric'
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
   });
 });
 

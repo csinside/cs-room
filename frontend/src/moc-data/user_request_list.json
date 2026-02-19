@@ -5,7 +5,7 @@
     "is_multiple_request": true,
     "multiple_request_details": {
       "request_size": 5,
-      "frequency": "daily",
+      "frequency": "Daily",
       "every": 5,
       "condition": "Request from 2026-02-18 to 2026-02-22",
       "all_date": [
@@ -20,8 +20,8 @@
     "propose": "Hands-on session for deep learning models",
     "room_name": "CSB301",
     "date": "2026-02-18",
-    "start_time": "10:01:21.732000",
-    "end_time": "10:01:21.732000",
+    "start_time": "09:00:00",
+    "end_time": "12:00:00",
     "professor_approved": "Pending",
     "admin_approved": "Pending"
   },
@@ -31,7 +31,7 @@
     "is_multiple_request": true,
     "multiple_request_details": {
       "request_size": 4,
-      "frequency": "weekly",
+      "frequency": "Weekly",
       "every": 5,
       "condition": "Select [SU] of each week",
       "all_date": [
@@ -45,8 +45,8 @@
     "propose": "Monthly sync-up for project leads",
     "room_name": "CSB207",
     "date": "2026-02-22",
-    "start_time": "10:01:21.732000",
-    "end_time": "10:01:21.732000",
+    "start_time": "16:00:00",
+    "end_time": "18:00:00",
     "professor_approved": "Approved",
     "admin_approved": "Approved"
   },
@@ -59,8 +59,8 @@
     "propose": "Thermodynamics experiment group 4",
     "room_name": "CSB201",
     "date": "2026-02-22",
-    "start_time": "10:01:21.732000",
-    "end_time": "10:01:21.732000",
+    "start_time": "08:30:00",
+    "end_time": "11:30:00",
     "professor_approved": "Approved",
     "admin_approved": "Pending"
   },
@@ -70,7 +70,7 @@
     "is_multiple_request": true,
     "multiple_request_details": {
       "request_size": 8,
-      "frequency": "monthly",
+      "frequency": "Monthly",
       "every": 3,
       "condition": "Select day [1, 2, 3, 4] of each month",
       "all_date": [
@@ -88,8 +88,8 @@
     "propose": "Practice session for upcoming tournament",
     "room_name": "CSB100",
     "date": "2026-03-01",
-    "start_time": "10:01:21.732000",
-    "end_time": "10:01:21.732000",
+    "start_time": "17:00:00",
+    "end_time": "19:00:00",
     "professor_approved": "Approved",
     "admin_approved": "Rejected"
   },
@@ -99,7 +99,7 @@
     "is_multiple_request": true,
     "multiple_request_details": {
       "request_size": 9,
-      "frequency": "yearly",
+      "frequency": "Yearly",
       "every": 3,
       "condition": "Select [1, 2, 3, 7] of each year",
       "all_date": [
@@ -118,8 +118,8 @@
     "propose": "Peer-to-peer tutoring for freshmen",
     "room_name": "CSB201",
     "date": "2026-02-18",
-    "start_time": "10:01:21.732000",
-    "end_time": "10:01:21.732000",
+    "start_time": "13:00:00",
+    "end_time": "14:30:00",
     "professor_approved": "Approved",
     "admin_approved": "Approved"
   }

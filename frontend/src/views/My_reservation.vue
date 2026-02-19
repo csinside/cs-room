@@ -60,56 +60,82 @@
         </ul>
       </div>
     </div>
-
+<!-- <div class="col-username">
+          <div class="date">{{ item.email }}</div>
+        </div> -->
 		<div class="reservation-list" v-if="paginatedData.length > 0">
-      <div v-for="item in paginatedData" :key="item.id" class="reservation-row">
+      <div v-for="item in paginatedData" :key="item.id" 
+          class="reservation-row position-relative" 
+          @click="openMultipleModal(item)"
+          style="cursor: pointer;">
         <div class="col-icon">
-          <div :class="['icon-bg', item.statusClass]">
-             <img :src="getRoomIcon(item.roomType, item.statusClass)" alt="room icon" class="room-icon-img" />
+          <div :class="['icon-bg', item.admin_approved]">
+            <img :src="getRoomIcon(item.room_type, item.admin_approved)" alt="room icon" class="room-icon-img" />
           </div>
         </div>
-
         <div class="col-title">
           <div class="title-main">{{ item.title }}</div>
-          <div class="sub-detail">{{ item.roomName }} • {{ item.roomType }} • {{ item.floor }}</div>
+          <div class="sub-detail">{{ item.room_name }} • {{ item.room_type }} • {{ item.floor }}</div>
         </div>
-
         <div class="col-datetime">
           <div class="date">{{ item.date }}</div>
           <div class="time">{{ item.time }}</div>
         </div>
-
-				<!-- <div class="col-username">
-          <div class="date">{{ item.email }}</div>
-        </div> -->
-
+        <div class="col-request-size">
+          <span v-if="item.is_multiple_request" class="status-tag request-gray">
+            ● {{ item.multiple_request_details.all_date.length }} Requests for {{ item.room_name }}
+          </span>
+        </div>
         <div class="col-status">
-          <span :class="['status-tag', item.statusClass]">
-            ● {{ item.status }}
+          <span :class="['status-tag', item.admin_approved]">
+            ● {{ item.professor_approved }}
           </span>
         </div>
 
         <div class="col-actions">
           <template v-if="item.filterCategory === 'Pending'">
-            <button class="btn btn-edit">Edit</button>
-            <button class="btn btn-cancel">Cancel</button>
+            <button class="btn btn-edit" @click.stop>Edit</button>
+            <button class="btn btn-cancel" @click.stop>Cancel</button>
           </template>
           <template v-else-if="item.filterCategory === 'Approve'">
-            <button class="btn btn-cancel">Cancel</button>
+            <button class="btn btn-cancel" @click.stop>Cancel</button>
           </template>
           <template v-else-if="item.filterCategory === 'Rejected'">
-            <button class="btn btn-detail" @click="openDetailModal(item)">Detail</button>
+            <button class="btn btn-detail" @click.stop="openDetailModal(item)">Detail</button>
           </template>
         </div>
       </div>
     </div>
-
+    
     <div v-else class="text-center py-5 not-found-wrapper">
       <i class="fas fa-box-open text-muted mb-3" style="font-size: 40px"></i>
       <h5 class="text-muted fw-bold">No Rooms Available</h5>
       <p class="text-secondary">
         There are currently no rooms available for reservation in the system.
       </p>
+    </div>
+
+    <div v-if="showMultipleModal" class="custom-modal-overlay" @click.self="closeMultipleModal">
+      <div class="custom-modal-content animate-pop" style="max-width: 450px; padding: 40px 30px;">
+        <h4 class="fw-bold mb-4 text-center" style="color: #4C67EB;">Multiple Request for {{ selected_room_name }}</h4>
+        <div v-if="selected_multiple_request" class="text-start mb-4">
+          <div class="mb-2">
+            <span class="fw-bold text-dark">Frequency:</span> 
+            <span class="text-muted">{{ selected_multiple_request.frequency }} for {{ selected_multiple_request.every }} {{ unit }}</span>
+          </div>
+          <div class="mb-2">
+            <span class="fw-bold text-dark">Condition:</span> 
+            <span class="text-muted">{{ selected_multiple_request.condition }}</span>
+          </div>
+          <p class="fw-bold text-dark mb-2">{{ selected_multiple_request.request_size }} Requested Dates :</p>
+          <div class="date-scroll-box border rounded-3 p-3 bg-light">
+            <div v-for="(date, index) in selected_multiple_request.all_date" :key="index" class="py-1 text-muted border-bottom last-border-0">
+              <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i> {{ formatDate(date) }}
+            </div>
+          </div>
+        </div>
+        <button @click="closeMultipleModal" class="btn btn-primary w-100 rounded-3 py-2 fw-bold">Close</button>
+      </div>
     </div>
 
     <div class="pagination" v-if="paginatedData.length > 0">
@@ -131,22 +157,12 @@
         </div>
         <h2 class="modal-title">Rejected!</h2>
         <p class="modal-description">{{ detailReason }}</p>
-        <button @click="closeDetailModal" class="btn-modal-action">CLOSE</button>
+        <button @click="closeDetailModal" class="btn-modal-action">Close</button>
       </div>
     </div>
   </div>
 
 </template>
-
-<!-- <script setup>
-	import { ref } from 'vue';
-	const stats = ref({
-		total: 20,
-		pending: 21,
-		approved: 22,
-		rejected: 23
-	});
-</script> -->
 
 <script setup>
 import { ref, computed } from 'vue';
@@ -180,9 +196,15 @@ const setFilter = (status) => {
 
 // Transform Data
 const allReservations = computed(() => {
-  const sortedRequests = [...requests.value].sort((a, b) => 
-    new Date(a.request_at) - new Date(b.request_at)
-  );
+  const sortedRequests = [...requests.value].sort((a, b) => {
+    const isAPending = a.professor_approved !== 'Rejected' && a.admin_approved === 'Pending';
+    const isBPending = b.professor_approved !== 'Rejected' && b.admin_approved === 'Pending';
+
+    if (isAPending && !isBPending) return -1;
+    if (!isAPending && isBPending) return 1;
+
+    return new Date(a.date) - new Date(b.date);
+  });
 
   return sortedRequests.map(req => {
     // Room Type
@@ -243,21 +265,60 @@ const allReservations = computed(() => {
                   : "Unknown";
 
     return {
-      id: req.request_id,
-      title: req.title,
-      roomName: req.room_name,
-      roomType: roomType,
-      floor: floor,
-      date: date,
-      time: time,
-      rawDate: req.date,
-      email: email,
-      status: status,
-      statusClass: statusClass,
-      filterCategory: filterCategory
+      // "id": req.request_id,
+      "title": req.title,
+      "room_name": req.room_name,
+      "room_type": roomType,
+      "floor": floor,
+      "date": date,
+      "time": time,
+      "rawDate": req.date,
+      "email": email,
+      "professor_approved": status,
+      "admin_approved": statusClass,
+      "filterCategory": filterCategory,
+      "is_multiple_request": req.is_multiple_request,
+      "multiple_request_details": req.multiple_request_details
     };
   });
 });
+
+const showMultipleModal = ref(false);
+const selected_multiple_request = ref(null);
+const selected_room_name = ref('');
+
+const openMultipleModal = (item) => {
+  // only Modal only Multiple Request 
+  if (item.is_multiple_request && item.multiple_request_details) {
+    selected_multiple_request.value = item.multiple_request_details;
+    selected_room_name.value = item.room_name;
+    showMultipleModal.value = true;
+  }
+};
+
+const closeMultipleModal = () => {
+  showMultipleModal.value = false;
+  selected_multiple_request.value = null;
+  selected_room_name.value = '';
+};
+
+const unit = computed(() => {
+  if (!selected_multiple_request.value) return '';
+  const details = selected_multiple_request.value;
+  const map = {
+    Daily: 'days',
+    Weekly: 'weeks',
+    Monthly: 'months',
+    Yearly: 'years'
+  };
+  const unit = map[details.frequency] || 'units';
+  return details.every > 1 ? unit : unit.slice(0, -1);
+});
+
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+};
 
 // state count
 const stats = computed(() => {
@@ -274,7 +335,7 @@ const stats = computed(() => {
 const filteredReservations = computed(() => {
   return allReservations.value.filter(item => {
     const statusMatch = currentFilter.value === 'all' || item.filterCategory === currentFilter.value;
-    const typeMatch = selectedRoomType.value === 'all' || item.roomType === selectedRoomType.value;
+    const typeMatch = selectedRoomType.value === 'all' || item.room_type === selectedRoomType.value;
     return statusMatch && typeMatch;
   });
 });
@@ -345,7 +406,7 @@ const detailReason = ref('');
 
 const openDetailModal = (item) => {
   const match = failedRequests.value.find(
-    (f) => f.date === item.rawDate && f.room_name === item.roomName
+    (f) => f.date === item.rawDate && f.room_name === item.room_name
   );
   detailReason.value = match ? match.reason : 'No specific reason provided.';
   showDetailModal.value = true;
@@ -495,7 +556,7 @@ const closeDetailModal = () => {
   display: flex;
   align-items: center;
   background-color: white;
-  padding: 15px 25px;
+  padding: 20px 20px;
   border-radius: 15px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.03);
   transition: transform 0.2s;
@@ -505,13 +566,14 @@ const closeDetailModal = () => {
 .col-icon { flex: 0.5; }
 .col-title { flex: 1.5; }
 .col-datetime { flex: 1.5; display: flex; flex-direction: column; align-items: center; }
-.col-username { flex: 1.5; text-align: center; }
+/* .col-username { flex: 1.5; text-align: center; } */
+.col-request-size { flex: 1.5; text-align: center; }
 .col-status { flex: 1.5; text-align: center; }
 .col-actions { flex: 1.5; display: flex; gap: 10px; justify-content: flex-end; }
 
 .icon-bg {
-  width: 50px;
-  height: 50px;
+  width: 45px;
+  height: 45px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -522,16 +584,16 @@ const closeDetailModal = () => {
 .icon-bg.rejected { background-color: #FFD6D6; }
 
 .room-icon-img {
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
   object-fit: contain;
 }
 
 .title-main { font-size: 16px; color: #333; }
-.sub-detail { font-size: 13px; color: #999; margin-top: 4px; }
+.sub-detail { font-size: 14px; color: #999; margin-top: 4px; }
 
-.date { font-weight: 500; color: #444; }
-.time { font-size: 13px; color: #AAA; }
+.date { font-weight: 450; color: #444; }
+.time { font-size: 14px; color: #AAA; }
 
 /* Status Tags */
 .status-tag {
@@ -543,6 +605,7 @@ const closeDetailModal = () => {
 .status-tag.pending { background: #FFF0C4; color: #c9940f; }
 .status-tag.approve { background: #D6FFE4; color: #008A3E; }
 .status-tag.rejected { background: #FFD6D6; color: #C40000; }
+.status-tag.request-gray { background: #ededed; color: #8e909b; }
 
 /* Buttons */
 .btn {
@@ -726,6 +789,8 @@ const closeDetailModal = () => {
   font-weight: 700;
   text-transform: uppercase;
   font-size: 14px;
+  height: 45px;
+  width: 280px;
   /* box-shadow: 0 4px 6px rgba(230, 57, 70, 0.2); */
   transition: transform 0.2s, background-color 0.2s;
 }
@@ -747,5 +812,23 @@ const closeDetailModal = () => {
 @keyframes popIn {
   0% { transform: scale(0.8); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+.reservation-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+  transition: all 0.2s ease-in-out;
+}
+
+.date-scroll-box {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.last-border-0:last-child {
+  border-bottom: none !important;
+}
+
+.btn-primary {
+  background-color: #4C67EB;
 }
 </style>
