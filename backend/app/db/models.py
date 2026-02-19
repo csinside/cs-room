@@ -41,6 +41,9 @@ class ReservedData(Base):
     __tablename__ = "reserved_data"
 
     id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
+    reserved_id: so.Mapped[int] = so.mapped_column(
+        sa.ForeignKey("request_data.request_id", ondelete="CASCADE")
+    )
     owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
     date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
     room_name: so.Mapped[str] = so.mapped_column(sa.String)
