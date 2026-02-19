@@ -13,10 +13,10 @@ class User(Base):
     cmu_email: so.Mapped[Optional[str]] = so.mapped_column(sa.String(100), unique=True)
     role: so.Mapped[str] = so.mapped_column(sa.String)
 
-    user_requests: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="requester")
+    request_data: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="requester")
 
 class ReservationRequest(Base):
-    __tablename__ = "user_requests"
+    __tablename__ = "request_data"
 
     request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
     request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
@@ -34,7 +34,7 @@ class ReservationRequest(Base):
     rejected_reason: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
 
     # Relationships
-    requester: so.Mapped["User"] = so.relationship(back_populates="user_requests")
+    requester: so.Mapped["User"] = so.relationship(back_populates="request_data")
     room: so.Mapped["RoomData"] = so.relationship(back_populates="requests")
 
 class ReservedData(Base):
@@ -47,6 +47,7 @@ class ReservedData(Base):
     start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     propose: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
+    title: so.Mapped[Optional[str]] = so.mapped_column(sa.String)
 
 class RoomData(Base):
     __tablename__ = "rooms_data"

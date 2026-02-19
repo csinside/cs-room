@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from app.db.models import RoomData, ReservationRequest, User, ReservedData
+from app.db.models import RoomData, ReservationRequest, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from sqlalchemy.orm import Session

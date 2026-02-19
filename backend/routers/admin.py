@@ -7,7 +7,6 @@ from app.db.database import get_db
 from app.db.models import ReservationRequest, ReservedData, RoomData, User
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
-from dateutil.relativedelta import relativedelta
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user["role"] != "admin":
@@ -165,7 +164,8 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
                 room_name=request.room_name,
                 start_time=request.start_time,
                 end_time=request.end_time,
-                propose=request.propose
+                propose=request.propose,
+                title=request.title
             ))
             clean_up_invalid_request(
                 date=request.date,
