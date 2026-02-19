@@ -8,6 +8,7 @@ from app.db.models import ReservationRequest, ReservedData, RoomData, User
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
 
+
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user["role"] != "admin":
         raise HTTPException(
@@ -16,11 +17,15 @@ def admin_only(current_user: User = Depends(get_current_user)):
         )
     return current_user
 
-router = APIRouter(tags=["Admins"], prefix='/admin',dependencies=[Depends(admin_only)])
+
+router = APIRouter(tags=["Admins"], prefix='/admin',
+                   dependencies=[Depends(admin_only)])
+
+
 class RequestList(BaseModel):
     request_id: int
     request_at: datetime
-    is_multiple_request : bool
+    is_multiple_request: bool
     multiple_request_details: dict = {}
     title: str
     room_name: str
@@ -57,39 +62,7 @@ class ReservationForm(BaseModel):
     every: int | None
 
 
-def clean_up_overlapping_request(req: ReservationForm, db: Session):
-    target_statuses = ["Approved", "Pending"]
-
-    overlapping_query = (update(ReservationRequest).where(
-        ReservationRequest.date == req.date,
-        ReservationRequest.room_name == req.room_name,
-        ReservationRequest.request_id != req.request_by,
-        ReservationRequest.start_time < req.end_time,
-        ReservationRequest.end_time > req.start_time,
-        ReservationRequest.admin_approved.in_(target_statuses)
-    )).values({
-        "admin_approved": "Rejected",
-        "rejected_reason": f"Emergency: Room no longer available. Reason: {req.propose}"
-    }).execution_options(synchronize_session=False)
-
-    overlapping_reserved_data = (delete(ReservedData).where(
-        ReservedData.date == req.date,
-        ReservedData.room_name == req.room_name,
-        ReservedData.start_time < req.end_time,
-        ReservedData.end_time > req.start_time,
-    ))
-
-    try:
-        db.execute(overlapping_query)
-        res = db.execute(overlapping_reserved_data)
-        db.commit()
-        return {
-            "status": "success",
-            "message": f"Emergency cleanup successful. {res.rowcount} request(s) were rejected."
-        }   
-    except Exception as e:
-        db.rollback()
-        return {"status": "error", "message": f"Database error: {str(e)}"}
+"""Auto reject request that invalid due to previous approved request"""
 
 
 def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int, db: Session = Depends(get_db)):
@@ -100,12 +73,12 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
             ReservationRequest.start_time < ed,
             ReservationRequest.end_time > st,
             func.lower(ReservationRequest.admin_approved) == "pending"
-        )
-        .values({
-            "admin_approved": "Rejected", 
-            "rejected_reason": "Auto rejected due to time overlapping with previous approved request"
-        }).execution_options(synchronize_session=False)
-    )
+            )
+            .values({
+                "admin_approved": "Rejected",
+                "rejected_reason": "Auto rejected due to time overlapping with previous approved request"
+            }).execution_options(synchronize_session=False)
+            )
 
     try:
         db.execute(stmt)
@@ -115,50 +88,60 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
 
 
 @router.post('/add_room')
-def add_room(formData: RoomDataForm, db: Session = Depends(get_db)):
+def add_room(
+    formData: RoomDataForm,
+    db: Session = Depends(get_db)
+):
+    
     existing_room = db.execute(
         select(RoomData).where(func.lower(RoomData.room_name) == formData.room_name.lower())
     ).scalars().first()
-    
+
     if existing_room:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, 
+            status_code=status.HTTP_409_CONFLICT,
             detail=f"Room '{formData.room_name.upper()}' already exists."
         )
 
-    formData.room_name.upper()
+    formData.room_name = formData.room_name.upper()
     new_room = RoomData(**formData.model_dump())
-    
+
     try:
         db.add(new_room)
         db.commit()
-        db.refresh(new_room) 
+        db.refresh(new_room)
         return {
-            "status": "Success", 
+            "status": "Success",
             "message": f"Room {new_room.room_name} created successfully",
-            }
-        
+        }
+
     except Exception as e:
         db.rollback()
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
 
 
-@router.post('/approved')
-def request_permit(request_id: list[int], action: str, comment: AdminCommentForm, db: Session = Depends(get_db)):
+@router.post('/approval')
+def request_permit(
+    request_id: list[int],
+    action: str, comment: AdminCommentForm,
+    db: Session = Depends(get_db)
+):
+    
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
-        func.lower(ReservationRequest.professor_approved )== "approved",
+        func.lower(ReservationRequest.professor_approved) == "approved",
         func.lower(ReservationRequest.admin_approved) == "pending"
     )
     request = db.execute(statement).scalars().all()
     if not request:
-        return {"status" : "failed", "message" : f"No request ID: {request_id}"}
+        return {"status": "failed", "message": f"No request ID: {request_id}"}
     request = request[0]
     if action.lower() == "approved":
         request.admin_approved = action.capitalize()
         for date in request.multiple_request_details["all_date"]:
             db.add(ReservedData(
+                reserved_id=request.request_id,
                 owner=request.request_by,
                 date=date,
                 room_name=request.room_name,
@@ -184,10 +167,10 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
             status_code=500, detail=f"Database error: {str(e)}")
     else:
         rejected = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
-                "rejected_reason" : f"{comment.reason}",
-                "admin_approved" : action.capitalize()
-            }).execution_options(synchronize_session=False))
-        
+            "rejected_reason": f"{comment.reason}",
+            "admin_approved": action.capitalize()
+        }).execution_options(synchronize_session=False))
+
         try:
             db.commit()
             return {"status": "success", "message": f"{action} {rejected.rowcount} request(s)"}
@@ -196,15 +179,17 @@ def request_permit(request_id: list[int], action: str, comment: AdminCommentForm
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
 
+
 @router.post('/edit/{room_name}')
 def edit_room(
-    room_name: str, 
-    formData: RoomDataForm, 
+    room_name: str,
+    formData: RoomDataForm,
     db: Session = Depends(get_db)
 ):
+    
     statement = select(RoomData).where(RoomData.room_name == room_name)
     room = db.execute(statement).scalars().first()
-    
+
     if not room:
         return {"status": "failed", "message": "No Room Found"}
 
@@ -221,11 +206,13 @@ def edit_room(
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
 
+
 @router.delete('/{room_name}')
 def delete_room(
     room_name: str,
     db: Session = Depends(get_db)
 ):
+    
     check_stmt = select(ReservationRequest).where(
         ReservationRequest.room_name == room_name)
     existing_request = db.execute(check_stmt).scalars().first()
@@ -252,8 +239,13 @@ def delete_room(
 
 
 @router.get('/request_list', response_model=list[RequestList])
-def get_admin_request_list(filter_by: Optional[str] = None, db: Session = Depends(get_db)):
-    query = select(ReservationRequest).where(ReservationRequest.professor_approved == "Approved")
+def get_admin_request_list(
+    filter_by: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    
+    query = select(ReservationRequest).where(
+        ReservationRequest.professor_approved == "Approved")
     if filter_by:
         query = query.where(ReservationRequest.admin_approved == filter_by)
     statement = query.order_by(ReservationRequest.request_at.desc())
