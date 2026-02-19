@@ -150,7 +150,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import requestList from '@/moc-data/request_list.json';
+import requestList from '@/moc-data/user_request_list.json';
 import allRoom from '@/moc-data/all_room.json';
 import allUser from '@/moc-data/user_request.json';
 import adminRequest from '@/moc-data/admin_request.json';
@@ -206,7 +206,7 @@ const allReservations = computed(() => {
 
     // Date
     const dateObj = new Date(req.date);
-    const date = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    const date = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     
     // Time
     const time = `${req.start_time.slice(0, 5)} - ${req.end_time.slice(0, 5)}`;

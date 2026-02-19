@@ -1,0 +1,126 @@
+[
+  {
+    "request_id": 1,
+    "request_at": "2026-02-18T10:01:21.732000Z",
+    "is_multiple_request": true,
+    "multiple_request_details": {
+      "request_size": 5,
+      "frequency": "daily",
+      "every": 5,
+      "condition": "Request from 2026-02-18 to 2026-02-22",
+      "all_date": [
+        "2026-02-18",
+        "2026-02-19",
+        "2026-02-20",
+        "2026-02-21",
+        "2026-02-22"
+      ]
+    },
+    "title": "Machine Learning Workshop",
+    "propose": "Hands-on session for deep learning models",
+    "room_name": "CSB301",
+    "date": "2026-02-18",
+    "start_time": "10:01:21.732000",
+    "end_time": "10:01:21.732000",
+    "professor_approved": "Pending",
+    "admin_approved": "Pending"
+  },
+  {
+    "request_id": 2,
+    "request_at": "2026-02-20T10:01:21.732000Z",
+    "is_multiple_request": true,
+    "multiple_request_details": {
+      "request_size": 4,
+      "frequency": "weekly",
+      "every": 5,
+      "condition": "Select [SU] of each week",
+      "all_date": [
+        "2026-02-22",
+        "2026-03-01",
+        "2026-03-08",
+        "2026-03-15"
+      ]
+    },
+    "title": "Data Science Club Meeting",
+    "propose": "Monthly sync-up for project leads",
+    "room_name": "CSB207",
+    "date": "2026-02-22",
+    "start_time": "10:01:21.732000",
+    "end_time": "10:01:21.732000",
+    "professor_approved": "Approved",
+    "admin_approved": "Approved"
+  },
+  {
+    "request_id": 3,
+    "request_at": "2026-02-01T10:01:21.732000Z",
+    "is_multiple_request": false,
+    "multiple_request_details": {},
+    "title": "Physics Lab A",
+    "propose": "Thermodynamics experiment group 4",
+    "room_name": "CSB201",
+    "date": "2026-02-22",
+    "start_time": "10:01:21.732000",
+    "end_time": "10:01:21.732000",
+    "professor_approved": "Approved",
+    "admin_approved": "Pending"
+  },
+  {
+    "request_id": 4,
+    "request_at": "2026-02-07T10:01:21.732000Z",
+    "is_multiple_request": true,
+    "multiple_request_details": {
+      "request_size": 8,
+      "frequency": "monthly",
+      "every": 3,
+      "condition": "Select day [1, 2, 3, 4] of each month",
+      "all_date": [
+        "2026-03-01",
+        "2026-03-02",
+        "2026-03-03",
+        "2026-03-04",
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+        "2026-04-04"
+      ]
+    },
+    "title": "English Debate Club",
+    "propose": "Practice session for upcoming tournament",
+    "room_name": "CSB100",
+    "date": "2026-03-01",
+    "start_time": "10:01:21.732000",
+    "end_time": "10:01:21.732000",
+    "professor_approved": "Approved",
+    "admin_approved": "Rejected"
+  },
+  {
+    "request_id": 5,
+    "request_at": "2026-02-02T10:01:21.732000Z",
+    "is_multiple_request": true,
+    "multiple_request_details": {
+      "request_size": 9,
+      "frequency": "yearly",
+      "every": 3,
+      "condition": "Select [1, 2, 3, 7] of each year",
+      "all_date": [
+        "2026-02-18",
+        "2026-03-18",
+        "2026-07-18",
+        "2027-01-18",
+        "2027-02-18",
+        "2027-03-18",
+        "2027-07-18",
+        "2028-01-18",
+        "2028-02-18"
+      ]
+    },
+    "title": "Calculus Tutoring",
+    "propose": "Peer-to-peer tutoring for freshmen",
+    "room_name": "CSB201",
+    "date": "2026-02-18",
+    "start_time": "10:01:21.732000",
+    "end_time": "10:01:21.732000",
+    "professor_approved": "Approved",
+    "admin_approved": "Approved"
+  }
+]

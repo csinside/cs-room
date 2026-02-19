@@ -59,13 +59,13 @@
             v-for="(day, index) in days" :key="day"
             @click="toggleDay(day)"
             type="button"
-            :class="['btn btn-sm flex-fill rounded-2 border-0', form.week[index + 1] === 1 ? 'btn-primary' : 'bg-light text-muted']"
+            :class="['btn btn-sm flex-fill rounded-2 border-0', form.days_of_the_weeks[index + 1] === 1 ? 'btn-primary' : 'bg-light text-muted']"
             style="font-size: 13px; padding: 8px 0;"
           >
             {{ day }}
           </button>
         </div>
-        <div v-if="errors.week" class="text-danger small mt-1">{{ errors.week }}</div>
+        <div v-if="errors.days_of_the_weeks" class="text-danger small mt-1">{{ errors.days_of_the_weeks }}</div>
       </div>
 
       <div class="row g-2 mb-3">
@@ -85,7 +85,7 @@
           <label class="form-label fw-semibold">Each Date</label>
           <button 
             @click.stop="togglePopup('date')"
-            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.month ? 'border border-danger' : 'border']"
+            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.days_of_the_months ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">{{ monthText }}</span>
             <i class="bi bi-chevron-down small"></i>
@@ -95,7 +95,7 @@
             <div class="d-flex flex-wrap gap-1 justify-content-center">
               <div v-for="n in 31" :key="n" 
                    @click.stop="toggleDate(n)"
-                   :class="['popup-item day', form.month[n] === 1 ? 'active' : '']">
+                   :class="['popup-item day', form.days_of_the_months[n] === 1 ? 'active' : '']">
                 {{ n }}
               </div>
             </div>
@@ -104,14 +104,14 @@
               <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
             </div>
           </div>
-          <div v-if="errors.month" class="text-danger small mt-1">{{ errors.month }}</div>
+          <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div>
         </div>
 
         <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
           <label class="form-label fw-semibold">Each Month</label>
           <button 
              @click.stop="togglePopup('month')"
-             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.year ? 'border border-danger' : 'border']"
+             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.month ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">
               {{ yearText }}
@@ -123,7 +123,7 @@
             <div class="d-flex flex-wrap gap-2 justify-content-center">
               <div v-for="(m, index) in months" :key="m" 
                    @click.stop="toggleMonth(m)"
-                   :class="['popup-item month', form.year[index + 1] === 1 ? 'active' : '']">
+                   :class="['popup-item month', form.month[index + 1] === 1 ? 'active' : '']">
                 {{ m.substring(0, 3) }}
               </div>
             </div>
@@ -132,7 +132,7 @@
               <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
             </div>
           </div>
-          <div v-if="errors.year" class="text-danger small mt-1">{{ errors.year }}</div>
+          <div v-if="errors.month" class="text-danger small mt-1">{{ errors.month }}</div>
         </div>
       </div>
 
@@ -244,9 +244,10 @@
 import { ref, computed } from 'vue';
 import allRoom from '@/moc-data/all_room.json';
 
-// --- request_by, room_name --- 
+
 // TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
-const req_by = 'Aom'
+// NOTE: Nine --- room_name 
+const req_by = ''
 const req_at = new Date()
 const room = allRoom[0]["room_name"]
 
@@ -262,11 +263,12 @@ for (let i = 7; i <= 21; i++) {
   if (i < 21) timeSlots.push(`${i.toString().padStart(2, '0')}:30`);
 }
 
-// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
 // Calculate min date (Today + 3 days)
 const minDate = new Date();
 minDate.setDate(minDate.getDate() + 3);
 
+// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
+// NOTE: Tan --- merge - request form - and redirect to My_reservation.vue
 const form = ref({
   "request_by": req_by,
   "request_at": req_at,
@@ -275,10 +277,10 @@ const form = ref({
   "purpose": '',
   "frequency": 'Daily',
   "every": 1,
-  "week": [-1, 0, 0, 0, 0, 0, 0, 0],
   "date": minDate, 
-  "month": [-1, ...Array(31).fill(0)],
-  "year": [-1, ...Array(12).fill(0)],
+  "days_of_the_weeks": [-1, 0, 0, 0, 0, 0, 0, 0],
+  "days_of_the_months": [-1, ...Array(31).fill(0)],
+  "month": [-1, ...Array(12).fill(0)],
   "start_time": '07:00',
   "end_time": '21:00'
 });
@@ -306,14 +308,14 @@ const unitLabel = computed(() => {
 });
 
 const monthText = computed(() => {
-  const dates = form.value.month
+  const dates = form.value.days_of_the_months
     .map((val, index) => val === 1 ? index : null)
     .filter(val => val !== null);
   return dates.length ? dates.join(', ') : 'Select...';
 });
 
 const yearText = computed(() => {
-  const count = form.value.year.filter(v => v === 1).length;
+  const count = form.value.month.filter(v => v === 1).length;
   return count ? count + ' Selected' : 'Select...';
 });
 
@@ -321,7 +323,7 @@ const selectedDaysText = computed(() => {
   const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const selected = [];
   for (let i = 1; i <= 7; i++) {
-    if (form.value.week[i] === 1) {
+    if (form.value.days_of_the_weeks[i] === 1) {
       selected.push(fullDays[i - 1]);
     }
   }
@@ -331,7 +333,7 @@ const selectedDaysText = computed(() => {
 const selectedMonthsText = computed(() => {
   const selected = [];
   for (let i = 1; i <= 12; i++) {
-    if (form.value.year[i] === 1) {
+    if (form.value.month[i] === 1) {
       selected.push(months[i - 1]);
     }
   }
@@ -343,7 +345,7 @@ const formattedStartDate = computed(() => {
   return form.value.date.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    month: 'numeric'
   });
 });
 
@@ -360,20 +362,20 @@ const togglePopup = (type) => {
 
 const toggleDay = (day) => {
   const index = days.indexOf(day) + 1;
-  form.value.week[index] = form.value.week[index] === 1 ? 0 : 1;
-  if (form.value.week.includes(1)) errors.value.week = '';
+  form.value.days_of_the_weeks[index] = form.value.days_of_the_weeks[index] === 1 ? 0 : 1;
+  if (form.value.days_of_the_weeks.includes(1)) errors.value.days_of_the_weeks = '';
 };
 
 const toggleDate = (date) => {
   // date is 1..31
-  form.value.month[date] = form.value.month[date] === 1 ? 0 : 1;
-  if (form.value.month.includes(1)) errors.value.month = '';
+  form.value.days_of_the_months[date] = form.value.days_of_the_months[date] === 1 ? 0 : 1;
+  if (form.value.days_of_the_months.includes(1)) errors.value.days_of_the_months = '';
 };
 
-const toggleMonth = (month) => {
-  const index = months.indexOf(month) + 1;
-  form.value.year[index] = form.value.year[index] === 1 ? 0 : 1;
-  if (form.value.year.includes(1)) errors.value.year = '';
+const toggleMonth = (days_of_the_months) => {
+  const index = months.indexOf(days_of_the_months) + 1;
+  form.value.month[index] = form.value.month[index] === 1 ? 0 : 1;
+  if (form.value.month.includes(1)) errors.value.month = '';
 };
 
 const selectFrequency = (freq) => {
@@ -398,8 +400,8 @@ const selectTime = (field, time) => {
 };
 
 const clearSelection = (type) => {
-  if (type === 'date') form.value.month = [-1, ...Array(31).fill(0)];
-  if (type === 'month') form.value.year = [-1, ...Array(12).fill(0)];
+  if (type === 'date') form.value.days_of_the_months = [-1, ...Array(31).fill(0)];
+  if (type === 'month') form.value.month = [-1, ...Array(12).fill(0)];
 };
 
 const validateForm = () => {
@@ -414,16 +416,16 @@ const validateForm = () => {
     errors.value.purpose = 'Purpose is required';
     isValid = false;
   }
-  if (form.value.frequency === 'Weekly' && !form.value.week.includes(1)) {
-    errors.value.week = 'Please select at least one day';
+  if (form.value.frequency === 'Weekly' && !form.value.days_of_the_weeks.includes(1)) {
+    errors.value.days_of_the_weeks = 'Please select at least one day';
     isValid = false;
   }
-  if (form.value.frequency === 'Monthly' && !form.value.month.includes(1)) {
-    errors.value.month = 'Please select at least one date';
+  if (form.value.frequency === 'Monthly' && !form.value.days_of_the_months.includes(1)) {
+    errors.value.days_of_the_months = 'Please select at least one date';
     isValid = false;
   }
-  if (form.value.frequency === 'Yearly' && !form.value.year.includes(1)) {
-    errors.value.year = 'Please select at least one month';
+  if (form.value.frequency === 'Yearly' && !form.value.month.includes(1)) {
+    errors.value.month = 'Please select at least one month';
     isValid = false;
   }
 
