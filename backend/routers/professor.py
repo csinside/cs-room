@@ -39,7 +39,12 @@ class ProfessorComment(BaseModel):
     reason: Optional[str] = None
 
 @router.post('/approved')
-def request_permit(request_id: list[int], action: str, comment: ProfessorComment, db: Session = Depends(get_db)):
+def request_permit(
+    request_id: list[int],
+    action: str, comment: ProfessorComment,
+    db: Session = Depends(get_db)
+):
+    
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
         func.lower(ReservationRequest.professor_approved) == "pending"

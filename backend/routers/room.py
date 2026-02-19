@@ -34,7 +34,12 @@ def get_all_room_data(
 
 
 @router.get('/{room_name}/reservation')
-def get_reservation_data(room_name: str, date: date, db: Session = Depends(get_db)):
+def get_reservation_data(
+    room_name: str,
+    date: date,
+    db: Session = Depends(get_db)
+):
+    
     statement = (
         select(ReservedData)
         .where(
