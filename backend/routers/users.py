@@ -1,9 +1,9 @@
-from sqlalchemy import delete, or_, select, and_
+from sqlalchemy import delete, func, or_, select, and_
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from app.db.models import RoomData, ReservationRequest, User
+from app.db.models import ReservedData, ReservationRequest, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from sqlalchemy.orm import Session
@@ -109,13 +109,18 @@ def cancel_request(
     db: Session = Depends(get_db),
     request_id: int = 0
 ):
-    target = (delete(ReservationRequest).where(
+    delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
-        ReservationRequest.admin_approved == "Pending"))
+        func.lower(ReservationRequest.admin_approved).in_(["pending", "approved"]))
+
+    delete_reserved = delete(ReservedData).where(
+        ReservedData.reserved_id == request_id
+    )
 
     try:
-        res = db.execute(target)
-        if res.rowcount == 0:
+        confirm_delete = db.execute(delete_request)
+        db.execute(delete_reserved)
+        if confirm_delete.rowcount.rowcount == 0:
             raise HTTPException(
                 status_code=404,
                 detail="Request not found or already processed by admin"
