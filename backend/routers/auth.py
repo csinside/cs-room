@@ -46,13 +46,14 @@ github_sso = GithubSSO(
 class CreateUser(BaseModel):
     username: str
     password: str
+    role: str #ชั่วคราว
 
 @router.post("/register")
 def register(user: CreateUser, db: Session = Depends(get_db)):
     if db.query(User).filter(User.username == user.username).first():
         raise HTTPException(status_code=400, detail="User already exists")
     hashed = get_password_hash(user.password)
-    new_user = User(username=user.username, hashed_password=hashed)
+    new_user = User(username=user.username, hashed_password=hashed, role=user.role)
     db.add(new_user)
     db.commit()
     return {"message": "User created successfully"}

@@ -1,72 +1,138 @@
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-import datetime
-from app.db.models import UserRequest, User, ReservedData
+from sqlalchemy import delete, func, or_, select, and_
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from app.db.models import ReservedData, ReservationRequest, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from sqlalchemy.orm import Session
+from datetime import time, date, datetime
+from dateutil.rrule import *
+from dateutil.parser import *
 
 router = APIRouter(
     prefix="/users",
     tags=["Users"]
 )
 
-@router.get("/me")
-async def read_user_me(current_user: User = Depends(get_current_user)):
-    return current_user
+class EditReservationTime(BaseModel):
+    new_start_time: time
+    new_end_time:   time
 
-class ReservationForm(BaseModel):
-    request_id : int
-    request_by : str
-    title : str
-    activities : list[str] | None
-    propose : str
-    room_name : str
-    date : datetime.date
-    start_time : datetime.time
-    end_time : datetime.time
+class RequestList(BaseModel):
+    request_id: int
+    request_at: datetime
+    is_multiple_request : bool
+    multiple_request_details: dict = {}
+    title: str
+    room_name: str
+    propose: str
+    date: date
+    start_time: time
+    end_time: time
+    professor_approved: str
+    admin_approved: str
 
-def is_room_available(formData: ReservationForm, db: Session = Depends(get_db)):
-    reserved_data = db.query(ReservedData).filter(
-        ReservedData.date == formData.date,
-        ReservedData.start_time < formData.end_time,
-        ReservedData.end_time < formData.start_time,
-        ReservedData.owner != formData.request_by,
-    ).first()
-    
-    if reserved_data:
-        return False
-    return True
+    model_config = ConfigDict(from_attributes=True)
 
-# POST method for user to request a room reservation
-@router.post('/request')
-def reserve_room(
-        formData: ReservationForm,
-        current_user: any = Depends(get_current_user),
-        db: Session = Depends(get_db)):
+@router.post("/edit/{request_id}")
+def edit_request(
+    request_id: int,
+    formData: EditReservationTime,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    statement = select(ReservationRequest).where(
+        ReservationRequest.request_id == request_id,
+        ReservationRequest.request_by == user["username"],
+        ReservationRequest.admin_approved == "Pending"
+    )
+    request = db.execute(statement).scalars().first()
 
-    if not is_room_available(formData, db):
-        return {"status": "Failed", "message": "Room not available"}
-    
-    user = db.query(User).filter(User.username == current_user["username"]).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found, already processed, or unauthorized"
+        )
 
-    result = UserRequest(
-        request_by=user.username,
-        title=formData.title,
-        activities=formData.activities,
-        propose=formData.propose,
-        room_name=formData.room_name,
-        date=formData.date,
-        start_time=formData.start_time,
-        end_time=formData.end_time,
-        professor_approved="Pending",
-        admin_approved="Pending",
-        reason=""
+    request.start_time = formData.new_start_time
+    request.end_time = formData.new_end_time
+    request.request_at = datetime.now()
+
+    try:
+        db.commit()
+        return {"status": "success", "message": "Request updated successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Could not update request")
+
+
+@router.get('/my_request_list', response_model=list[RequestList])
+def get_your_request_list(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    filter_by: Optional[str] = Query(None),
+):
+    statement = select(ReservationRequest).where(
+        ReservationRequest.request_by == user["username"])
+
+    if filter_by == "Pending":
+        statement = statement.where(
+            and_(
+                or_(
+                    ReservationRequest.professor_approved == "Pending",
+                    ReservationRequest.admin_approved == "Pending"
+                ),
+                ReservationRequest.professor_approved != "Rejected",
+                ReservationRequest.admin_approved != "Rejected"
+            )
+        )
+    elif filter_by == "Approved":
+        statement = statement.where(
+            ReservationRequest.admin_approved == "Approved")
+    elif filter_by == "Rejected":
+        statement = statement.where(
+            or_(
+                ReservationRequest.professor_approved == "Rejected",
+                ReservationRequest.admin_approved == "Rejected"
+            )
+        )
+
+    result = db.execute(statement.order_by(
+        ReservationRequest.request_at.desc()))
+    return result.scalars().all()
+
+
+@router.delete('/request_delete')
+def cancel_request(
+    db: Session = Depends(get_db),
+    request_id: int = 0
+):
+    delete_request = delete(ReservationRequest).where(
+        ReservationRequest.request_id == request_id,
+        func.lower(ReservationRequest.admin_approved).in_(["pending", "approved"]))
+
+    delete_reserved = delete(ReservedData).where(
+        ReservedData.reserved_id == request_id
     )
 
-    db.add(result)
-    db.commit()
-    db.refresh(result)
-    return {"status": "Success", "id": result.request_id}
+    try:
+        confirm_delete = db.execute(delete_request)
+        db.execute(delete_reserved)
+        if confirm_delete.rowcount.rowcount == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Request not found or already processed by admin"
+            )
+        db.commit()
+        return {"status": "success", "message": "Request delete successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
+
+
+@router.get("/profile")
+def read_user_me(current_user: User = Depends(get_current_user)):
+    return current_user

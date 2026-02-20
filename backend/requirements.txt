@@ -69,6 +69,7 @@ mdurl==0.1.2                # URL utilities for markdown
 pyyaml==6.0.3               # Support for YAML configuration files
 watchfiles==1.1.1           # Auto-reloads code when files change
 rignore==0.7.6              # Handles .gitignore-style file ignoring
+python-dateutil==2.9.0      # Handles date and time
 
 # ==========================================
 # MONITORING & EXTRAS
@@ -77,5 +78,4 @@ sentry-sdk==2.49.0          # Error tracking and performance monitoring
 fastapi-cloud-cli==0.11.0   # Cloud deployment helpers
 fastar==0.8.0               # High performance async utilities
 annotated-doc==0.0.4        # Documentation helpers
-
 fastapi-sso==0.20.0

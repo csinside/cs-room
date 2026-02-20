@@ -1,48 +1,78 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException
-from app.db.models import UserRequest
-from app.db.database import get_db 
-from sqlalchemy.orm.attributes import flag_modified
+from fastapi import APIRouter, Depends, HTTPException, status
+from app.db.models import ReservationRequest, User
+from app.db.database import get_db
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
-from datetime import date, time
+from sqlalchemy import func, select
+from datetime import date, time, datetime
+from app.authentication.users_handler import get_current_user
 
-router = APIRouter(tags=["Professor"], prefix="/professor")
+
+def professor_only(user: User = Depends(get_current_user)):
+    role = user["role"]
+    if role.lower() != "professor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission. Professor only."
+        )
+    return user
+
+router = APIRouter(tags=["Professor"], prefix="/professor", dependencies=[Depends(professor_only)])
 
 class RequestList(BaseModel):
     request_id: int
-    request_by: str
+    request_at: datetime
+    is_multiple_request : bool
+    multiple_request_details: dict = {}
     title: str
-    activities: list[str] | None
+    room_name: str
     propose: str
     date: date
     start_time: time
     end_time: time
-    status: str
+    professor_approved: str
 
     model_config = ConfigDict(from_attributes=True)
-    
+
 class ProfessorComment(BaseModel):
     reason: Optional[str] = None
 
-@router.get('/request_list')
-def get_request_list(db : Session = Depends(get_db), response_model=list[RequestList]):
-    requests = db.query(UserRequest).all()
+@router.post('/approved')
+def request_permit(
+    request_id: list[int],
+    action: str, comment: ProfessorComment,
+    db: Session = Depends(get_db)
+):
+    
+    statement = select(ReservationRequest).where(
+        ReservationRequest.request_id.in_(request_id),
+        func.lower(ReservationRequest.professor_approved) == "pending"
+    )
+    requests = db.execute(statement).scalars().all()
+    
     if not requests:
-        return {"message": "No Request"}
-    return requests
+        return {"status": "failed", "message": "No pending requests found for these IDs"}
 
-@router.post('/request_list/{request_id}/{action}')
-def request_permit(request_id: int, action: str, comment: ProfessorComment ,db: Session = Depends(get_db)):
-    request = db.query(UserRequest).filter(
-        UserRequest.request_id == request_id,
-        UserRequest.professor_approved == "Pending").first()
-    if not request:
-        raise HTTPException(status_code=404, detail="Request Not Found")
-    request.professor_approved = action
-    request.reason = comment
-    flag_modified(request, 'professor_approved')
-    db.commit()
-    
-    return {"status": "success", "message": f"Request {request_id} has been {request.professor_approved}"}
-    
+    success_ids = []
+    for req in requests:
+        req.professor_approved = action.capitalize()
+        if comment.reason and action.lower() == "rejected":
+            req.rejected_reason = comment.reason
+        success_ids.append(req.request_id)
+
+    try:
+        db.commit()
+        return {"status": "success", "message": f"Requests {success_ids} set to {action}"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get('/request_list', response_model=list[RequestList])
+def get_request_list(db: Session = Depends(get_db)):
+    statement = select(ReservationRequest).order_by(ReservationRequest.request_at.desc())
+    requests = db.execute(statement).scalars().all()
+    if not requests:
+        return []         
+    return requests
