@@ -46,23 +46,32 @@ github_sso = GithubSSO(
 class CreateUser(BaseModel):
     username: str
     password: str
-    role: str #ชั่วคราว
+    #role: str #ชั่วคราว
 
-@router.post("/register")
+@router.post("/signup")
 def register(user: CreateUser, db: Session = Depends(get_db)):
     if db.query(User).filter(User.username == user.username).first():
-        raise HTTPException(status_code=400, detail="User already exists")
+        raise HTTPException(status_code=400, detail="Email already exists")
     hashed = get_password_hash(user.password)
-    new_user = User(username=user.username, hashed_password=hashed, role=user.role)
+
+    # TODO solve cmu_email & role null
+    new_user = User(
+            username=user.username, 
+            hashed_password=hashed, 
+            #cmu_email="none", 
+            role="unverified")
     db.add(new_user)
     db.commit()
-    return {"message": "User created successfully"}
 
-@router.post("/login")
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    access_token = create_access_token(data={"sub": user.username})
+    return {"access_token": access_token, "token_type": "bearer", "message": "User created successfully"}
+
+@router.post("/signin")
+#def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(form_data: CreateUser, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == form_data.username).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(status_code=401, detail="Incorrect username or password")
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
     
     access_token = create_access_token(data={"sub": user.username})
     return {"access_token": access_token, "token_type": "bearer"}
@@ -83,18 +92,19 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
     # Check if this user already exists in your DB (using email as username)
-    user = db.query(User).filter(User.username == google_user.display_name).first()
+    user = db.query(User).filter(User.username == google_user.email).first()
 
     if not user:
         # Auto-register the user if they don't exist
         # set a dummy password since they use SSO
         random_password = get_password_hash(''.join(secrets.choice(string.ascii_uppercase + string.digits) for i in range(16)))
         new_user = User(
-            username=google_user.display_name, 
-            hashed_password=random_password
-            # Add other fields like full_name or picture if your model has them
-            # full_name=google_user.display_name 
+            username=google_user.email, 
+            hashed_password=random_password,
+            #cmu_email="none",
+            role="unverified"
         )
+
         db.add(new_user)
         db.commit()
         db.refresh(new_user)
@@ -103,7 +113,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
     # Create your JWT token for the user
     access_token = create_access_token(data={"sub": user.username})
 
-    return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}?token={access_token}")
+    return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/signin?token={access_token}")
 
 @router.get("/github/login")
 async def github_login():
@@ -119,15 +129,18 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-    username_identifier = github_user.display_name
+    username_identifier = github_user.email
     user = db.query(User).filter(User.username == username_identifier).first()
 
     if not user:
         random_password = get_password_hash(''.join(secrets.choice(string.ascii_letters + string.digits) for i in range(16)))
+
         new_user = User(
-                username=github_user.display_name, 
-                hashed_password=random_password
-                )
+            username=github_user.email, 
+            hashed_password=random_password,
+            #cmu_email="none",
+            role="unverified"
+        )
         db.add(new_user)
         db.commit()
         db.refresh(new_user)
@@ -136,4 +149,4 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
     access_token = create_access_token(data={"sub": user.username})
     
     # Redirect back to Vue frontend
-    return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/login?token={access_token}")
+    return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/signin?token={access_token}")

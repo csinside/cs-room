@@ -81,10 +81,18 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
 const isLoggedIn = ref(true); // Teacher เข้ามาหน้านี้แปลว่าต้อง Login แล้ว
 const userName = ref("Teacher1"); // Default Mock name
+const { logout:authLogOut } = useAuth();
+
+// ฟังก์ชัน Logout ที่ถูกต้อง
+//const handleLogout = () => {
+//  setRole(""); // ล้างค่า Role ใน Global State และ LocalStorage
+//  router.push("/signin"); // เด้งไปหน้า Login
+//};
 
 onMounted(() => {
   // เช็คเพื่อความชัวร์ (เผื่ออนาคตมีการเปลี่ยน Logic)
@@ -96,7 +104,7 @@ onMounted(() => {
 
 const logout = () => {
   isLoggedIn.value = false;
-  localStorage.removeItem("userRole");
+  authLogOut();
   router.push("/signin");
 };
 </script>

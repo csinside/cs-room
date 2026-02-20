@@ -90,12 +90,18 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth"; // เรียกใช้ Composable
 
 const router = useRouter();
-const { currentRole, setRole } = useAuth(); // ดึง state และ function มาใช้
+const { logout:authLogOut } = useAuth();
 
 // ฟังก์ชัน Logout ที่ถูกต้อง
+//const handleLogout = () => {
+//  setRole(""); // ล้างค่า Role ใน Global State และ LocalStorage
+//  router.push("/signin"); // เด้งไปหน้า Login
+//};
+
 const handleLogout = () => {
-  setRole(""); // ล้างค่า Role ใน Global State และ LocalStorage
-  router.push("/signin"); // เด้งไปหน้า Login
+  isLoggedIn.value = false;
+  authLogOut();
+  router.push("/signin");
 };
 </script>
 

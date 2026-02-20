@@ -1,16 +1,18 @@
 <script setup>
-import { ref, reactive } from "vue";
+import { ref, reactive, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 import Iridescence from "@/components/Iridescence.vue";
 
 const router = useRouter();
 const loading = ref(false);
 const error_message = ref("");
+const { fetchProfile } = useAuth();
 
 // ใช้ reactive object ตามต้นแบบ logic
 const form_data = reactive({
-  email: "",
+  username: "",
   password: "",
 });
 
@@ -21,20 +23,24 @@ const handle_signup = async () => {
 
   try {
     // เตรียมข้อมูลแบบ x-www-form-urlencoded ตามโค้ดต้นฉบับ
-    const params = new URLSearchParams();
-    params.append("email", form_data.email);
-    params.append("password", form_data.password);
+    //const params = new URLSearchParams();
+    //params.append("email", form_data.email);
+    //params.append("password", form_data.password);
 
-    const response = await api.post("/signup", params, {
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-    });
+    const response = await api.post("/signup", {
+        "username":form_data.email,
+        "password":form_data.password,
+      },{
+        headers: {"Content-Type": "application/json",}
+      });
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
-    local_storage.setItem("user_token", token);
-    router.push("/home");
+    localStorage.setItem("user_token", token);
+    fetchProfile();
+    window.location.href = "/dashboard";
+    //router.push("/dashboard");
+
   } catch (error) {
     console.error("Sign Up Error:", error.response?.data);
     error_message.value = error.response?.data?.detail || "Invalid credentials";
@@ -45,11 +51,23 @@ const handle_signup = async () => {
 
 const sign_in_with_google = () => {
   console.log("Sign in with Google");
+  window.location.href = `${api.defaults.baseURL}/google/login`;
 };
 
 const sign_in_with_github = () => {
   console.log("Sign in with GitHub");
+  window.location.href = `${api.defaults.baseURL}/github/login`;
 };
+
+
+onMounted(() => {
+    //fetchProfile();
+    if(localStorage.getItem('user_token')) {
+        router.push('/dashboard');
+        return;
+        //window.location.href = "/dashboard"; // force to go to this url
+    }
+});
 </script>
 
 <template>
@@ -87,7 +105,8 @@ const sign_in_with_github = () => {
 
           <div class="input-group">
             <input
-              type="text"
+              type="email"
+              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
               v-model="form_data.email"
               required
               placeholder="Email"

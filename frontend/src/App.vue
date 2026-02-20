@@ -41,7 +41,7 @@
             >Admin</button>
           </div>
           
-          <button @click="setRole('')" class="btn btn-danger btn-sm w-100 mt-2">
+          <button @click="logout()" class="btn btn-danger btn-sm w-100 mt-2">
             <i class="fas fa-sign-out-alt me-1"></i> Logout (Clear)
           </button>
         </div>
@@ -61,7 +61,7 @@ import NavTeacher from "./components/Nav_teacher.vue"; // สร้างไฟ�
 import NavUser from "./components/Nav_user.vue";       // หรือชื่อไฟล์ Nav_main.vue แล้วแต่คุณตั้ง
 
 // 3. ดึงค่า Role และฟังก์ชันเปลี่ยน Role มาใช้
-const { currentRole, setRole } = useAuth();
+const { currentRole, setRole, logout } = useAuth();
 </script>
 
 <style scoped>

@@ -82,34 +82,59 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
+import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
-const isLoggedIn = ref(false);
-const userName = ref("");
+const { currentRole, currentUser, logout:authLogOut } = useAuth();
 
-onMounted(() => {
-  const role = localStorage.getItem("userRole");
-
-  if (role) {
-    isLoggedIn.value = true;
-    if (role === 'user') {
-      userName.value = "Student1";
-    } else if (role === 'teacher') {
-      userName.value = "Teacher1";
-    } else if (role === 'admin') {
-      userName.value = "Admin1";
-    }
-  } else {
-    isLoggedIn.value = false;
-    userName.value = "";
-  }
+// computed is a vue reactive function
+const isLoggedIn = computed(() => {
+  return localStorage.getItem("userRole") && currentRole.value !== 'guest';
 });
+
+// This is reactive! As soon as fetchProfile() finishes, 
+// this name updates instantly in the UI.
+const userName = computed(() => {
+  // If we have the actual username from the API, use it
+  //return localStorage.getItem("userName");
+    
+  // Fallback labels based on role if email isn't loaded yet
+  const labels = {
+    'admin': 'Admin',
+    'teacher': 'Teacher',
+    'unverified': 'Unverified',
+    'user': 'Student'
+  };
+  return localStorage.getItem("userName") + " " + labels[currentRole.value] || "Guest";
+});
+
+//const userName = ref("");
+//onMounted(() => {
+//  const role = localStorage.getItem("userRole");
+//  const role = currentRole.value;
+//
+//  if (role) {
+//    isLoggedIn.value = true;
+//    if (role === 'user') {
+//      userName.value = "Student1";
+//    } else if (role === 'teacher') {
+//      userName.value = "Teacher1";
+//    } else if (role === 'admin') {
+//      userName.value = "Admin1";
+//    } else if (role === 'unverified'){
+//      userName.value = currentUser.value + "Unverified1";
+//    }
+//  } else {
+//    isLoggedIn.value = false;
+//    userName.value = "";
+//  }
+//});
 
 const logout = () => {
   isLoggedIn.value = false;
-  localStorage.removeItem("userRole");
+  authLogOut();
   router.push("/signin");
 };
 </script>

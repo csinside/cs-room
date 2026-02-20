@@ -8,7 +8,7 @@ from app.db.models import User
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/signin")
 
 def get_password_hash(password: str) -> str:
     pwd_bytes = password.encode('utf-8')
@@ -35,7 +35,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = De
             raise HTTPException(status_code=404, detail="User not found")
         user_data = {
             "username" : user.username,
-            "email" : user.email,
+            #"email" : user.email,
             "role" : user.role,
         }
         return user_data

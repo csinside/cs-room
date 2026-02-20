@@ -1,13 +1,15 @@
 <script setup>
-import { ref, reactive } from "vue";
-import { useRouter } from "vue-router";
+import { ref, reactive, onMounted } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 import Iridescence from "@/components/Iridescence.vue";
-// import '@/assets/css/navbar.css'
 
 const router = useRouter();
+const route = useRoute();
 const loading = ref(false);
 const error_message = ref("");
+const { fetchProfile } = useAuth();
 
 // ใช้ reactive object ตามต้นแบบ logic
 const form_data = reactive({
@@ -22,20 +24,24 @@ const handle_signin = async () => {
 
   try {
     // เตรียมข้อมูลแบบ x-www-form-urlencoded ตามโค้ดต้นฉบับ
-    const params = new URLSearchParams();
-    params.append("username", form_data.username);
-    params.append("password", form_data.password);
+    //const params = new URLSearchParams();
+    //params.append("email", form_data.email);
+    //params.append("password", form_data.password);
 
-    const response = await api.post("/signin", params, {
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-    });
+    const response = await api.post("/signin", {
+        "username":form_data.email,
+        "password":form_data.password,
+      },{
+        headers: {"Content-Type": "application/json",}
+      });
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
-    local_storage.setItem("user_token", token);
-    router.push("/home");
+    localStorage.setItem("user_token", token);
+    fetchProfile();
+    window.location.href = "/dashboard"; // force to go to this url
+    // await router.push("/dashboard"); // it didn't cathc up with fetchProfile 
+
   } catch (error) {
     console.error("Sign In Error:", error.response?.data);
     error_message.value = error.response?.data?.detail || "Invalid credentials";
@@ -46,11 +52,36 @@ const handle_signin = async () => {
 
 const sign_in_with_google = () => {
   console.log("Sign in with Google");
+  window.location.href = `${api.defaults.baseURL}/google/login`;
 };
 
 const sign_in_with_github = () => {
   console.log("Sign in with GitHub");
+  window.location.href = `${api.defaults.baseURL}/github/login`;
 };
+
+// SSO Token from url & backward prevent
+onMounted( async () => {
+    //fetchProfile();
+    // prevent already login 
+    if(localStorage.getItem('user_token')) {
+        router.push('/dashboard');
+        return;
+    }
+
+    // If the URL looks like: /login?token=eyJhbG...
+    const urlToken = route.query.token;
+
+    if (urlToken) {
+        // Perform the exact same steps as handleLogin success
+        localStorage.setItem('user_token', urlToken);
+        await fetchProfile();
+        
+        // Optional: Clean the URL so the token doesn't linger
+        window.history.replaceState({}, document.title, window.location.pathname);
+        window.location.href = "/dashboard"; // force to go to this url
+    }
+});
 
 // สมมติว่านี่คือฟังก์ชันตอนกดปุ่ม Login
 const loginAsAdmin = () => {
@@ -98,8 +129,9 @@ const loginAsTeacher = () => {
         <form @submit.prevent="handle_signin" class="signin-form">
           <div class="input-group">
             <input
-              type="text"
-              v-model="form_data.username"
+              type="email"
+              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+              v-model="form_data.email"
               required
               placeholder="Email"
             />
