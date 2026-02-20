@@ -1,0 +1,599 @@
+<template>
+  <div class="page-container pt-5">
+    <div class="dashboard-card w-100">
+      <div class="search-room">
+        <div class="row align-items-center g-4">
+          <div
+            class="col-12 col-lg-6 mb-3 mb-lg-0 d-flex justify-content-center align-items-center"
+          >
+            <img src="@/assets/search_duck.png" alt="Duck" class="duck-image" />
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div
+              class="content-wrapper d-flex flex-column justify-content-center"
+            >
+              <h4 class="text-center text-lg-start mb-3 fw-bold title-text">
+                FIND YOUR ROOM
+              </h4>
+
+              <div class="input-group mb-3 custom-search-group w-100">
+                <span class="input-group-text bg-white border-end-0 ps-3">
+                  <i class="fas fa-search text-muted"></i>
+                </span>
+                <input
+                  type="text"
+                  v-model="searchQuery"
+                  class="form-control border-start-0 ps-0 shadow-none equal-height"
+                  placeholder="Search Room..."
+                />
+                <button class="btn btn-primary custom-search-btn equal-height">
+                  Search
+                </button>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <div class="dropdown">
+                    <button
+                      class="form-select custom-input text-start d-flex align-items-center justify-content-between equal-height w-100"
+                      type="button"
+                      data-bs-toggle="dropdown"
+                      data-bs-auto-close="outside"
+                      aria-expanded="false"
+                    >
+                      <span
+                        :class="selectedTypes.length === 0 ? 'text-muted' : ''"
+                        class="text-truncate pe-2"
+                      >
+                        {{
+                          selectedTypes.length === 0
+                            ? "Type"
+                            : selectedTypes.join(", ")
+                        }}
+                      </span>
+                    </button>
+                    <ul
+                      class="dropdown-menu w-100 border-0 shadow p-2"
+                      style="border-radius: 20px"
+                    >
+                      <li
+                        v-for="option in [
+                          'Laboratory',
+                          'Lecture',
+                          'Meeting',
+                          'Studio',
+                        ]"
+                        :key="option"
+                      >
+                        <div class="dropdown-item rounded">
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              :value="option"
+                              :id="`type-${option}`"
+                              v-model="selectedTypes"
+                            />
+                            <label
+                              class="form-check-label w-100 cursor-pointer"
+                              :for="`type-${option}`"
+                            >
+                              {{ option }}
+                            </label>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <input
+                    type="number"
+                    v-model="capacity"
+                    placeholder="Capacity"
+                    class="form-control custom-input equal-height w-100 text-start ps-3"
+                    min="0"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="room-list-container mt-4">
+        <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
+          <template v-if="!isSelectionMode">
+            <button
+              class="btn custom-btn-green px-4 shadow-sm"
+              @click="createRoom"
+            >
+              Create
+            </button>
+            <button
+              class="btn custom-btn-blue px-4 shadow-sm"
+              @click="startSelection"
+            >
+              Select
+            </button>
+          </template>
+
+          <template v-else>
+            <button
+              class="btn custom-btn-blue px-4 shadow-sm"
+              @click="toggleSelectAll"
+            >
+              {{ isAllSelected ? "Deselect All" : "Select All" }}
+            </button>
+            <button
+              class="btn btn-danger px-4 shadow-sm button-size"
+              :disabled="selectedRoomIds.length === 0"
+              @click="deleteSelected"
+            >
+              Delete ({{ selectedRoomIds.length }})
+            </button>
+            <button
+              class="btn btn-secondary px-4 shadow-sm button-size"
+              @click="cancelSelection"
+            >
+              Cancel
+            </button>
+          </template>
+        </div>
+
+        <div class="row g-3" v-if="filteredRooms.length > 0">
+          <div
+            class="col-12 col-lg-6"
+            v-for="room in filteredRooms"
+            :key="room.id"
+          >
+            <div
+              class="card room-card border-0 shadow-sm h-100 position-relative"
+              @click="handleCardClick(room.id)"
+            >
+              <div class="row g-0 h-100">
+                <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
+                  <div class="img-wrapper h-100">
+                    <img :src="room.image" :alt="room.name" class="room-img" />
+                  </div>
+
+                  <div v-if="isSelectionMode" class="selection-overlay">
+                    <div
+                      class="selection-circle"
+                      :class="{ active: selectedRoomIds.includes(room.id) }"
+                    >
+                      <i
+                        class="fas fa-check text-white"
+                        v-if="selectedRoomIds.includes(room.id)"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-5">
+                  <div
+                    class="card-body d-flex flex-column justify-content-center h-100 py-3 px-3 px-sm-2 px-md-4 position-relative"
+                  >
+                    <div
+                      class="position-absolute top-0 end-0 mt-3 me-3"
+                      v-if="!isSelectionMode && isAdmin"
+                    >
+                      <div class="dropdown">
+                        <i
+                          class="fas fa-ellipsis text-muted cursor-pointer"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          @click.stop
+                        ></i>
+
+                        <ul
+                          class="dropdown-menu dropdown-menu-end border-0 shadow custom-dropdown-menu"
+                        >
+                          <li>
+                            <a
+                              class="dropdown-item d-flex align-items-center py-2"
+                              href="#"
+                              @click.stop="editRoom(room.id)"
+                            >
+                              <i class="fas fa-pen me-3"></i> Edit
+                            </a>
+                          </li>
+                          <li>
+                            <a
+                              class="dropdown-item d-flex align-items-center py-2"
+                              href="#"
+                              @click.stop="deleteSingle(room.id)"
+                            >
+                              <i class="fas fa-trash me-3"></i> Delete
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <h5 class="room-title mb-2 mb-md-3">{{ room.name }}</h5>
+
+                    <div class="room-info">
+                      <div
+                        class="d-flex align-items-center mb-2 text-secondary"
+                      >
+                        <img
+                          :src="`../src/assets/${room.type}-blue.png`"
+                          @error="
+                            $event.target.src =
+                              'https://cdn-icons-png.flaticon.com/512/2995/2995456.png'
+                          "
+                          alt="Type"
+                          class="me-2 icon-img"
+                        />
+                        <span class="small-text">{{ room.type }}</span>
+                      </div>
+                      <div
+                        class="d-flex align-items-center mb-2 text-secondary"
+                      >
+                        <img
+                          src="../assets/capacity-blue.png"
+                          @error="
+                            $event.target.src =
+                              'https://cdn-icons-png.flaticon.com/512/11502/11502334.png'
+                          "
+                          alt="Capacity"
+                          class="me-2 icon-img"
+                        />
+                        <span class="small-text"
+                          >{{ room.capacity }} People</span
+                        >
+                      </div>
+                      <div class="d-flex align-items-center text-secondary">
+                        <img
+                          src="../assets/floor-blue.png"
+                          @error="
+                            $event.target.src =
+                              'https://cdn-icons-png.flaticon.com/512/2554/2554936.png'
+                          "
+                          alt="Floor"
+                          class="me-2 icon-img"
+                        />
+                        <span class="small-text">{{ room.floor }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="text-center py-5 not-found-wrapper">
+          <i
+            class="fas fa-box-open text-muted mb-3"
+            style="font-size: 40px"
+          ></i>
+          <h5 class="text-muted fw-bold">No Room Found</h5>
+          <p class="text-secondary">
+            Please try adjusting your search criteria.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { useAuth } from "@/services/useAuth"; 
+
+const router = useRouter();
+const { currentRole } = useAuth(); 
+
+// --- Reactive State ---
+const searchQuery = ref("");
+const selectedTypes = ref([]);
+const capacity = ref("");
+const isSelectionMode = ref(false);
+const selectedRoomIds = ref([]);
+
+// Mock Data
+const rooms = ref([
+  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
+  { id: 2, name: "LAB202", type: "Laboratory", capacity: 40, floor: "2nd floor", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
+  { id: 3, name: "MTG301", type: "Meeting", capacity: 10, floor: "3rd floor", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
+  { id: 4, name: "STD404", type: "Studio", capacity: 20, floor: "4th floor", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" },
+]);
+
+// --- Computed Properties ---
+const isAdmin = computed(() => currentRole.value === "admin");
+
+const filteredRooms = computed(() => {
+  return rooms.value.filter((room) => {
+    const matchName = searchQuery.value ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase()) : true;
+    const matchType = selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
+    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
+    return matchName && matchType && matchCapacity;
+  });
+});
+
+const isAllSelected = computed(() => {
+  return filteredRooms.value.length > 0 && selectedRoomIds.value.length === filteredRooms.value.length;
+});
+
+// --- Action Functions ---
+
+// 1. ไปหน้า Create Room
+const createRoom = () => {
+  router.push({ name: 'CreateRoom' });
+};
+
+// 2. ไปหน้า Edit Room (รับ ID มาด้วย)
+const editRoom = (id) => {
+  router.push({ name: 'EditRoom', params: { id: id } });
+};
+
+// 3. คลิกที่การ์ด (ไปหน้า Detail หรือ เลือกการ์ด)
+const handleCardClick = (id) => {
+  if (isSelectionMode.value) {
+    const index = selectedRoomIds.value.indexOf(id);
+    if (index === -1) selectedRoomIds.value.push(id);
+    else selectedRoomIds.value.splice(index, 1);
+  } else {
+    // ไปหน้า Detail (ใช้ name: 'RoomDetail' ตามที่ตั้งใน router)
+    router.push({ name: 'RoomDetail', params: { id: id } });
+  }
+};
+
+const startSelection = () => {
+  isSelectionMode.value = true;
+  selectedRoomIds.value = [];
+};
+
+const cancelSelection = () => {
+  isSelectionMode.value = false;
+  selectedRoomIds.value = [];
+};
+
+const toggleSelectAll = () => {
+  if (isAllSelected.value) {
+    selectedRoomIds.value = [];
+  } else {
+    selectedRoomIds.value = filteredRooms.value.map((r) => r.id);
+  }
+};
+
+const deleteSelected = () => {
+  if (confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) {
+    rooms.value = rooms.value.filter((r) => !selectedRoomIds.value.includes(r.id));
+    cancelSelection();
+  }
+};
+
+const deleteSingle = (id) => {
+  if (confirm("Delete this room?")) {
+    rooms.value = rooms.value.filter((r) => r.id !== id);
+  }
+};
+</script>
+
+<style scoped>
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600;700&display=swap");
+
+/* === Layout === */
+.page-container {
+  font-family: "Inter", sans-serif;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: center;
+}
+@media (min-width: 992px) {
+  .page-container {
+    padding-top: 80px;
+    padding-left: 50px;
+    padding-right: 50px;
+  }
+}
+.dashboard-card {
+  max-width: 1069px;
+  margin: 0 auto;
+}
+
+/* === Search Section === */
+.search-room {
+  background-color: #4c81e7;
+  border-radius: 30px;
+  padding: 30px 20px;
+  min-height: 330px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 992px) {
+  .search-room {
+    padding: 16px 80px;
+  }
+}
+.duck-image {
+  max-height: 180px;
+  object-fit: contain;
+}
+@media (min-width: 992px) {
+  .duck-image {
+    max-height: 260px;
+  }
+}
+.title-text {
+  font-size: 32px;
+  color: white;
+}
+
+/* === Inputs === */
+.custom-search-group {
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+.custom-search-btn {
+  background-color: #f36f45;
+  border: none;
+  color: white;
+  font-weight: 600;
+}
+.custom-search-btn:hover {
+  background-color: #e05d35;
+}
+.custom-input {
+  border-radius: 50px;
+  border: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+.equal-height {
+  height: 45px;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* === Room Cards === */
+.room-card {
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  background: white;
+}
+.room-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  cursor: pointer;
+}
+.room-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 200px;
+}
+@media (max-width: 576px) {
+  .room-img {
+    height: 200px;
+  }
+}
+.room-title {
+  color: #4c81e7;
+  font-weight: 700;
+  font-size: 24px;
+}
+.small-text {
+  font-size: 16px;
+}
+.icon-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.not-found-wrapper {
+  margin: 100px 0;
+}
+
+/* === Admin & Selection Styles === */
+.custom-btn-green {
+  width: 125px;
+  height: 62px;
+  background-color: #55c02b;
+  color: white;
+  border: none;
+  font-weight: 600;
+  border-radius: 13px;
+}
+.custom-btn-green:hover {
+  background-color: #46a322;
+  color: white;
+}
+
+.custom-btn-blue {
+  background-color: #3b6bdc;
+  color: white;
+  border: none;
+  font-weight: 600;
+  border-radius: 13px;
+  width: 125px;
+  height: 62px;
+}
+.custom-btn-blue:hover {
+  background-color: #3158b8;
+  color: white;
+}
+
+/* Selection Circle */
+.selection-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+.selection-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.selection-circle.active {
+  background-color: #4c81e7;
+  border-color: #4c81e7;
+}
+.selection-circle i {
+  font-size: 14px;
+}
+
+/* Three Dots */
+.fa-ellipsis {
+  font-size: 1.5rem;
+  transition: color 0.2s;
+}
+.fa-ellipsis:hover {
+  color: #4c81e7 !important;
+}
+.button-size {
+  border: none;
+  font-weight: 600;
+  border-radius: 13px;
+  width: 125px;
+  height: 62px;
+}
+
+/* เพิ่ม CSS ใหม่สำหรับ Dropdown */
+.custom-dropdown-menu {
+  border-radius: 16px !important; /* ความโค้งของกล่อง */
+  padding: 8px !important;
+  min-width: 160px;
+  margin-top: 10px !important; /* เว้นระยะห่างจากจุด 3 จุด */
+}
+
+.dropdown-item {
+  color: #64748b; /* สีเทาตามรูป */
+  font-weight: 500;
+  border-radius: 8px; /* ความโค้งของแถบเลือก */
+  font-size: 15px;
+  transition: all 0.2s;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f5f9; /* สีพื้นหลังตอนเอาเมาส์ชี้ */
+  color: #4c81e7; /* เปลี่ยนสีตัวอักษรเป็นสีธีม */
+}
+
+.dropdown-item i {
+  font-size: 14px;
+  width: 20px; /* จัดไอคอนให้ตรงกันแนวตั้ง */
+  text-align: center;
+}
+</style>

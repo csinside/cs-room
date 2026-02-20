@@ -1,0 +1,44 @@
+[
+    {
+        "room_name": "CSB100",
+        "type": "Lecture",
+        "capacity": 250,
+        "description": "Main auditorium for 1st-year major courses, equipped with dual projectors."
+    },
+    {
+        "room_name": "CSB201",
+        "type": "Laboratory",
+        "capacity": 50,
+        "description": "Network and Cybersecurity Lab with server access and specialized hardware."
+    },
+    {
+        "room_name": "CSB202",
+        "type": "Laboratory",
+        "capacity": 50,
+        "description": "Software Engineering Lab with group-work stations and whiteboards."
+    },
+    {
+        "room_name": "CSB207",
+        "type": "Meeting",
+        "capacity": 15,
+        "description": "Small discussion room for senior project groups and staff meetings."
+    },
+    {
+        "room_name": "CSB301",
+        "type": "Laboratory",
+        "capacity": 45,
+        "description": "Artificial Intelligence and Data Science Lab with GPU-accelerated machines."
+    },
+    {
+        "room_name": "CSB310",
+        "type": "Lecture",
+        "capacity": 80,
+        "description": "Medium-sized lecture hall for elective courses and seminars."
+    },
+    {
+        "room_name": "CSB401",
+        "type": "Meeting",
+        "capacity": 10,
+        "description": "Private meeting room for graduate research and thesis defense."
+    }
+]

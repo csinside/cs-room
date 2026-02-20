@@ -1,0 +1,446 @@
+<script setup>
+import { ref, reactive } from "vue";
+import { useRouter } from "vue-router";
+import api from "@/services/api";
+import Iridescence from "@/components/Iridescence.vue";
+
+const router = useRouter();
+const loading = ref(false);
+const error_message = ref("");
+
+// ใช้ reactive object ตามต้นแบบ logic
+const form_data = reactive({
+  email: "",
+  password: "",
+});
+
+// ฟังก์ชัน Sign Up ที่มี Logic การเชื่อมต่อ API
+const handle_signup = async () => {
+  loading.value = true;
+  error_message.value = "";
+
+  try {
+    // เตรียมข้อมูลแบบ x-www-form-urlencoded ตามโค้ดต้นฉบับ
+    const params = new URLSearchParams();
+    params.append("email", form_data.email);
+    params.append("password", form_data.password);
+
+    const response = await api.post("/signup", params, {
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+    });
+
+    // เก็บ Token และ Redirect
+    const token = response.data.access_token;
+    local_storage.setItem("user_token", token);
+    router.push("/home");
+  } catch (error) {
+    console.error("Sign Up Error:", error.response?.data);
+    error_message.value = error.response?.data?.detail || "Invalid credentials";
+  } finally {
+    loading.value = false;
+  }
+};
+
+const sign_in_with_google = () => {
+  console.log("Sign in with Google");
+};
+
+const sign_in_with_github = () => {
+  console.log("Sign in with GitHub");
+};
+</script>
+
+<template>
+  <div class="page-container">
+    <div class="iridescence-background">
+      <Iridescence 
+      :color="[0, 0.6, 0.8]"
+      :speed="0.5"
+      :amplitude="0.1"
+      :mouseReact="false"
+    />
+    </div>
+    <div class="content-wrapper">
+      <div class="text-section">
+        <div class="title-group">
+          <div class="top-row">
+            <h1 class="cs-text">CS</h1>
+            <h2 class="subtitle">ROOM</h2>
+          </div>
+          <div class="bottom-row">
+            <h2 class="subtitle">RESERVATION</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="signup-card">
+        <h3 class="card-title">Sign Up</h3>
+        <p class="card-subtitle">Create your account</p>
+
+        <div v-if="error_message" class="error-message">
+          {{ error_message }}
+        </div>
+
+        <form @submit.prevent="handle_signup" class="signup-form">
+
+          <div class="input-group">
+            <input
+              type="text"
+              v-model="form_data.email"
+              required
+              placeholder="Email"
+            />
+          </div>
+
+          <div class="input-group">
+            <input
+              type="password"
+              v-model="form_data.password"
+              required
+              placeholder="Password"
+            />
+          </div>
+
+          <button type="submit" class="btn-signup btn-text" :disabled="loading">
+            {{ loading ? "Signing up..." : "Sign Up" }}
+          </button>
+
+          <p class="signup-text">
+            Already have an account? <a href="/signin">Sign In</a>
+          </p>
+
+          <div class="divider">
+            <span>OR</span>
+          </div>
+
+          <button
+            type="button"
+            class="btn-social btn-text"
+            @click="sign_in_with_google"
+          >
+            <img src="@/assets/google_logo.png" alt="Google" width="20" />
+            Sign in with Google
+          </button>
+
+          <button
+            type="button"
+            class="btn-social btn-text"
+            @click="sign_in_with_github"
+          >
+            <img src="@/assets/GitHub_logo.png" alt="GitHub" width="20" />
+            Sign in with GitHub
+          </button>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style>
+#app {
+  font-family: "Inter", sans-serif !important;
+  padding: 0 !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+</style>
+
+<style scoped>
+/* Reset & Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+.page-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+
+  background: url("@/assets/bg-image.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 170px 150px;
+  overflow-y: auto;
+
+  font-family: "Inter", sans-serif;
+}
+
+.iridescence-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Layout --- */
+.content-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+
+  width: fit-content;
+  max-width: 100%;
+  padding: 0px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 86px;
+}
+
+/* --- Left Side Typography --- */
+.text-section {
+  flex: none;
+  width: max-content;
+
+  min-width: 300px;
+  color: white;
+  text-align: left;
+}
+
+.title-group {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-row {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+}
+
+.cs-text {
+  font-family: "Anton", sans-serif;
+  font-size: 15rem;
+  color: #ffef77;
+  margin: 0;
+  line-height: 1;
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+  letter-spacing: 7px;
+  padding-top: 0;
+}
+
+.subtitle {
+  font-family: "Anton", sans-serif;
+  font-size: 6rem;
+  color: white;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 1px;
+  font-weight: 300;
+}
+
+.signup-card {
+  width: 390px;
+  min-height: 478px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 38px;
+  border-radius: 40px;
+
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(30px);
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  color: white;
+  text-align: center;
+}
+
+.card-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: white;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.card-subtitle {
+  font-size: 1rem;
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+/* --- Error Message Style --- */
+.error-message {
+  color: #ff6b6b; /* สีแดงสว่าง */
+  background: rgba(255, 255, 255, 0.9);
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid #ff6b6b;
+}
+
+/* --- Form Elements --- */
+.input-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 5px;
+  opacity: 0.9;
+}
+
+.input-group input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid white;
+  padding: 8px 0;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.input-group input:focus {
+  border-bottom-color: #ffef77bf; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
+}
+
+.input-group input::placeholder {
+  color: white;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* ปุ่ม Login */
+.btn-text {
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: "Inter", sans-serif;
+  color: #3a87d4;
+}
+
+.btn-signup {
+  width: 100%;
+  justify-content: center;
+  padding: 7px 0px;
+  margin-top: 0;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: none;
+  background: white;
+  transition: background 0.2s;
+}
+
+.btn-signup:hover:not(:disabled) {
+  cursor: pointer;
+  transform: scale(1.02);
+  background: #f0f0f0;
+}
+
+/* ปุ่มตอน Loading */
+.btn-signup:disabled {
+  background: rgba(255, 255, 255, 0.6);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.signup-text {
+  font-size: 1rem;
+  margin-bottom: 16px;
+  margin-top: 0;
+  font-weight: 500;
+}
+
+.signup-text a {
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+}
+.signup-text a:hover {
+  text-decoration: underline;
+}
+
+/* Divider OR */
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 16px;
+  /* opacity: 0.6; */
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid white;
+}
+.divider span {
+  padding: 0 5px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* Social Buttons */
+.btn-social {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px;
+  margin-top: 0;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: none;
+  background: white;
+  transition: background 0.2s;
+}
+
+.btn-social:hover {
+  cursor: pointer;
+  transform: scale(1.02);
+  background: #f0f0f0;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+  .page-container {
+    padding: 80px 50px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 40px 20px;
+    height: auto;
+  }
+
+  .signup-card {
+    width: 100%;
+    max-width: 390px;
+    height: auto;
+    min-height: auto;
+  }
+
+  .content-wrapper {
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+  }
+}
+</style>

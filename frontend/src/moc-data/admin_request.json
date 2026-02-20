@@ -1,0 +1,50 @@
+{
+  "to_be_created": [
+    {
+      "request_id": 0,
+      "request_by": "central_office [ADMIN]",
+      "title": "Network Maintenance",
+      "propose": "Switch replacement in CSB building",
+      "room_name": "CSB202",
+      "date": "10-03-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 3
+    },
+    {
+      "request_id": 0,
+      "request_by": "central_office [ADMIN]",
+      "title": "Network Maintenance",
+      "propose": "Switch replacement in CSB building",
+      "room_name": "CSB202",
+      "date": "11-03-2026",
+      "start_time": "09:00:00",
+      "end_time": "12:00:00",
+      "frequency": "daily",
+      "every": 3
+    }
+  ],
+  "conflicts_to_reject": [
+    {
+      "date": "11-03-2026",
+      "target_user": "student_cmu_05",
+      "target_title": "Group Project Meeting",
+      "status": "Approved"
+    }
+  ],
+  "failed_to_be_created": [
+    {
+      "date": "12-03-2026",
+      "room_name": "CSB202",
+      "reason": "Conflict with another Admin: registrar_dept [ADMIN]",
+      "conflicting_title": "Pre-enrollment Setup"
+    },
+    {
+      "date": "08-02-2026",
+      "room_name": "CSB100",
+      "reason": "Conflict with another Admin: registrar_dept [ADMIN]",
+      "conflicting_title": "Pre-enrollment Setup"
+    }
+  ]
+}

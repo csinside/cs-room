@@ -1,35 +1,102 @@
 <template>
   <div id="app">
-    <nav class="main-nav" v-if="['/login', '/register'].includes(route.path)">
-      <router-link to="/login">Login</router-link> |
-      <router-link to="/register">Register</router-link>
-    </nav>
+    <NavAdmin v-if="currentRole === 'admin'" />
 
-    <router-view />
+    <NavTeacher v-else-if="currentRole === 'teacher'" />
+
+    <NavUser v-else />
+
+    <main>
+      <router-view />
+    </main>
+
+    <div class="dev-tools-panel">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white py-1 px-3">
+          <small class="fw-bold">🛠 Dev Tools (Role Switcher)</small>
+        </div>
+        <div class="card-body p-2">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <small class="text-muted">Current Role:</small>
+            <span class="badge bg-primary text-uppercase">{{ currentRole || 'GUEST' }}</span>
+          </div>
+          
+          <div class="btn-group w-100 btn-group-sm" role="group">
+            <button 
+              @click="setRole('user')" 
+              class="btn btn-outline-secondary"
+              :class="{ active: currentRole === 'user' }"
+            >User</button>
+            
+            <button 
+              @click="setRole('teacher')" 
+              class="btn btn-outline-secondary"
+              :class="{ active: currentRole === 'teacher' }"
+            >Teacher</button>
+            
+            <button 
+              @click="setRole('admin')" 
+              class="btn btn-outline-primary"
+              :class="{ active: currentRole === 'admin' }"
+            >Admin</button>
+          </div>
+          
+          <button @click="setRole('')" class="btn btn-danger btn-sm w-100 mt-2">
+            <i class="fas fa-sign-out-alt me-1"></i> Logout (Clear)
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router';
-const route = useRoute(); 
+// 1. เรียกใช้ Composable ที่เราสร้างไว้
+import { useAuth } from "@/services/useAuth";
+
+// 2. Import Navbar ของแต่ละ Role เข้ามา
+import NavAdmin from "./components/Nav_admin.vue";
+import NavTeacher from "./components/Nav_teacher.vue"; // สร้างไฟล์นี้หรือยัง? ถ้ายังให้ใช้ NavUser แทนไปก่อน
+import NavUser from "./components/Nav_user.vue";       // หรือชื่อไฟล์ Nav_main.vue แล้วแต่คุณตั้ง
+
+// 3. ดึงค่า Role และฟังก์ชันเปลี่ยน Role มาใช้
+const { currentRole, setRole } = useAuth();
 </script>
 
-<style>
-.main-nav {
-  padding: 20px;
-  text-align: center;
-  background: #f4f4f4;
+<style scoped>
+/* จัดหน้าจอหลัก */
+#app {
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  background-color: #f5f5f5;
 }
 
-.main-nav a {
-  margin: 0 10px;
-  color: #42b983;
-  text-decoration: none;
-  font-weight: bold;
+/* ตกแต่ง Dev Tools Panel ให้ลอยอยู่มุมขวาล่าง */
+.dev-tools-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999; /* ให้ลอยทับทุกอย่าง */
+  width: 250px;
+  opacity: 0.9;
+  transition: opacity 0.3s;
 }
 
-.main-nav a.router-link-active {
-  text-underline-offset: 5px;
-  text-decoration: underline;
+.dev-tools-panel:hover {
+  opacity: 1;
+}
+
+.card {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* ปรับฟอนต์ให้เล็กหน่อยสำหรับ Dev Tools */
+.dev-tools-panel small, 
+.dev-tools-panel .btn {
+  font-size: 0.85rem;
 }
 </style>

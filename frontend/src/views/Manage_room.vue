@@ -1,0 +1,411 @@
+<template>
+  <div
+    class="page-container d-flex flex-column justify-content-start align-items-center"
+  >
+    <div>
+      <h3 class="fw-bold text-primary mb-4">
+        {{ isEditMode ? "Edit Room" : "Create New Room" }}
+      </h3>
+
+      <div class="card main-card border-0 shadow-sm p-4 p-md-5">
+        <div class="row g-5">
+          <div class="col-12 col-lg-5">
+            <h5 class="section-title mb-3">
+              <i class="fas fa-folder-plus me-2"></i>Upload room photo
+            </h5>
+
+            <div
+              class="upload-zone d-flex flex-column justify-content-center align-items-center mb-3"
+            >
+              <div class="icon-circle mb-3">
+                <i class="fas fa-cloud-upload-alt text-white"></i>
+              </div>
+              <h6 class="fw-bold mb-1">Click or drag images to upload</h6>
+              <small class="text-muted"
+                >PNG, JPG or JPEG (Max. 10MB per file)</small
+              >
+              <input type="file" class="file-input" multiple />
+            </div>
+
+            <div class="file-list d-flex flex-column gap-2">
+              <div
+                v-for="(file, index) in uploadedFiles"
+                :key="index"
+                class="file-item d-flex align-items-center px-3 py-2"
+              >
+                <button
+                  class="btn delete-file-btn me-3"
+                  @click="removeFile(index)"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+
+                <span class="text-secondary text-truncate">{{
+                  file.name
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-7">
+            <h5 class="section-title mb-3">
+              <i class="fas fa-edit me-2"></i>Room details
+            </h5>
+
+            <form @submit.prevent="handleSubmit">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Room Name</label>
+                  <input
+                    type="text"
+                    class="form-control custom-input"
+                    placeholder="E.g. CSB100"
+                    v-model="form.name"
+                    required
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Room Type</label>
+                  <select
+                    class="form-select custom-input text-muted select-dropdown"
+                    v-model="form.type"
+                    required
+                  >
+                    <option value="" disabled selected>Type</option>
+                    <option value="Lecture">Lecture</option>
+                    <option value="Laboratory">Laboratory</option>
+                    <option value="Meeting">Meeting</option>
+                    <option value="Studio">Studio</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Room Capacity</label>
+                  <input
+                    type="number"
+                    class="form-control custom-input"
+                    placeholder="50"
+                    v-model="form.capacity"
+                    required
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Room Floor</label>
+                  <select
+                    class="form-select custom-input text-muted select-dropdown"
+                    v-model="form.floor"
+                    required
+                  >
+                    <option value="" disabled selected>Select Floor</option>
+                    <option value="1st floor">1st floor</option>
+                    <option value="2nd floor">2nd floor</option>
+                    <option value="3rd floor">3rd floor</option>
+                    <option value="4th floor">4th floor</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Room Details</label>
+                  <textarea
+                    class="form-control custom-input"
+                    rows="5"
+                    v-model="form.details"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 mt-4">
+                <button
+                  type="submit"
+                  class="btn btn-primary custom-btn-primary flex-grow-0 px-4"
+                >
+                  {{ isEditMode ? "Update Room" : "Create Room" }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary custom-btn-secondary flex-grow-1"
+                  @click="goBack"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+
+const route = useRoute();
+const router = useRouter();
+
+// Mock Data (จำลองฐานข้อมูล)
+const mockDatabase = [
+  {
+    id: 1,
+    name: "CSB100",
+    type: "Lecture",
+    capacity: 200,
+    floor: "1st floor",
+    details: "Projector included",
+  },
+  {
+    id: 2,
+    name: "LAB202",
+    type: "Laboratory",
+    capacity: 40,
+    floor: "2nd floor",
+    details: "Mac computers",
+  },
+  {
+    id: 3,
+    name: "MTG301",
+    type: "Meeting",
+    capacity: 10,
+    floor: "3rd floor",
+    details: "Whiteboard available",
+  },
+];
+
+const uploadedFiles = ref([]);
+const form = ref({
+  name: "",
+  type: "",
+  capacity: "",
+  floor: "",
+  details: "",
+});
+
+// ตรวจสอบว่ามี ID ส่งมาหรือไม่ (ถ้ามี = Edit Mode)
+const isEditMode = computed(() => !!route.params.id);
+
+// เมื่อเข้าหน้านี้ ให้เช็คข้อมูล
+onMounted(() => {
+  if (isEditMode.value) {
+    const roomId = Number(route.params.id);
+    // หาข้อมูลจาก Mock DB (ของจริงคือยิง API ตรงนี้)
+    const roomData = mockDatabase.find((r) => r.id === roomId);
+
+    if (roomData) {
+      // เอาข้อมูลเก่ามาใส่ฟอร์ม
+      form.value = { ...roomData };
+
+      // (Optional) จำลองรูปภาพเก่าถ้ามี
+      uploadedFiles.value = [
+        { name: `${roomData.name}-image-1.png` },
+        { name: `${roomData.name}-image-2.png` },
+      ];
+    }
+  }
+});
+
+const removeFile = (index) => {
+  uploadedFiles.value.splice(index, 1);
+};
+
+const clearAll = () => {
+  form.value = {
+    name: "",
+    type: "",
+    capacity: "",
+    floor: "",
+    details: "",
+  };
+  uploadedFiles.value = [];
+};
+
+const goBack = () => {
+  router.push("/dashboard"); // หรือ router.back()
+};
+
+const handleSubmit = () => {
+  if (isEditMode.value) {
+    // Logic การอัปเดต (PUT)
+    console.log("UPDATING Room ID:", route.params.id);
+    console.log("Data:", form.value);
+    alert(`Update Room ${form.value.name} Success!`);
+  } else {
+    // Logic การสร้างใหม่ (POST)
+    console.log("CREATING New Room");
+    console.log("Data:", form.value);
+    alert(`Create Room ${form.value.name} Success!`);
+  }
+
+  // กลับไปหน้า Dashboard
+  router.push("/dashboard");
+};
+</script>
+
+<style scoped>
+/* Font Setup */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+.page-container {
+  font-family: "Inter", sans-serif;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: center;
+}
+
+/* Tablet & Desktop Layout */
+@media (min-width: 992px) {
+  .page-container {
+    padding-top: 80px;
+    padding-left: 50px;
+    padding-right: 50px;
+  }
+}
+
+.main-card {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* Typography Colors */
+.text-primary {
+  color: #4361ee !important; /* สีน้ำเงินหัวข้อ */
+}
+
+.section-title {
+  color: #4361ee;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* Upload Zone Styles */
+.upload-zone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.upload-zone:hover {
+  background-color: #eff6ff;
+  border-color: #4361ee;
+}
+
+.icon-circle {
+  width: 50px;
+  height: 50px;
+  background-color: #dbeafe; /* สีฟ้าอ่อน */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-circle i {
+  color: #3b82f6 !important; /* ไอคอนสีฟ้าเข้ม */
+  font-size: 24px;
+}
+
+.file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* File List Styles */
+.file-item {
+  background-color: #f1f5f9;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+/* Form Input Styles */
+.form-label {
+  font-weight: 500;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.custom-input {
+  background-color: #f1f5f9; /* สีพื้นหลัง input เทาอมฟ้า */
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 10px 15px;
+  color: #334155;
+}
+
+.select-dropdown:hover {
+  cursor: pointer;
+}
+
+.custom-input:focus {
+  background-color: #fff;
+  border-color: #4361ee;
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+}
+
+.custom-input::placeholder {
+  color: #94a3b8;
+}
+
+/* Button Styles */
+.custom-btn-primary {
+  background-color: #4361ee;
+  border-color: #4361ee;
+  padding: 10px 24px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.custom-btn-primary:hover {
+  background-color: #3a56d4;
+}
+
+.custom-btn-secondary {
+  background-color: #cbd5e1;
+  border-color: #cbd5e1;
+  color: #475569;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.custom-btn-secondary:hover {
+  background-color: #94a3b8;
+  border-color: #94a3b8;
+  color: #fff;
+}
+
+.delete-file-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #ff4d4f;
+  color: white;
+  border: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  transition: all 0.2s ease;
+  font-size: 12px; /* ขนาดของกากบาท */
+}
+
+.delete-file-btn:hover {
+  transform: scale(1.1);
+}
+</style>

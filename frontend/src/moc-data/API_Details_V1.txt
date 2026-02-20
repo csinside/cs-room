@@ -1,0 +1,302 @@
+============
+=== USER ===
+============
+
+=== POST METHOD ===
+
+--- /users/request ---
+    - Input - dict
+    {
+        "request_id": INT, 
+        "request_by": STR,
+        "request_at": DATETIME,
+        "title": STRING,
+        "propose": STRING,
+        "room_name": STRING,
+        "date": DATE (DD-MM-YYYY),
+        "start_time": TIME,
+        "end_time": "TIME,
+        "frequency": STRING [Optional],
+        "every": INT [Optional]
+    }
+
+    - Output - dict
+    {
+        "succeeded_requests": 
+        [
+            {
+                "request_id": INT, 
+                "request_by": STR,
+                "request_at": DATETIME,
+                "title": STRING,
+                "propose": STRING,
+                "room_name": STRING,
+                "date": DATE (DD-MM-YYYY),
+                "start_time": TIME,
+                "end_time": "TIME,
+                "frequency": STRING [Optional],
+                "every": INT [Optional]
+            }
+        ],
+        "failed_requests": 
+        [
+            {
+            "date": DATE (DD-MM-YYYY),
+            "room_name" STRING,
+            "time": STR 
+                example: " 12:00 - 13:00 "
+            }
+        ]
+    }
+
+--- /users/request_confirm ---
+    - Input - List[dict] 
+    [
+        {
+            "request_id": INT, 
+            "request_by": STR,
+            "request_at": DATETIME,
+            "title": STRING,
+            "propose": STRING,
+            "room_name": STRING,
+            "date": DATE (DD-MM-YYYY),
+            "start_time": TIME,
+            "end_time": "TIME,
+            "frequency": STRING [Optional],
+            "every": INT [Optional]
+        } ,
+        .
+        .
+        .
+    ]
+
+    - Output - dict
+    {"status": "Success", "message": "Successfully Sent 'n' request(s)"}
+
+    <อธิบายเพิ่มเติม>
+    User กรอกฟอร์มที่กำหนด ส่งผ่านAPI[users/request] Output นำมาแสดงผลว่าRequestไหนผ่านไม่ผ่าน ("succeeded_requests", "failed_requests") 
+    หากUserกดConfirm Request เรียกAPI[users/request_confirm] เพื่อส่งOutputก่อนหน้าไปหลังบ้าน
+
+--- /users/edit/{request_id} ---
+    - Input
+        request_id: INT
+        new_start_time: TIME  
+        new_end_time: TIME
+
+    - Output
+        {"status": "success", "message": "Request updated successfully"}
+
+
+=== GET METHOD ===
+--- /users/my_request_list ---
+    - Input
+        filter_by: STR [Optional] (If input == None; Get all request)
+            - "Approved"
+            - "Rejected"
+            - "Pending"
+
+    - Output - List[dict] sort by new to old
+    [
+        {
+            "request_id": 3,
+            "request_at": "2026-02-13T16:50:23.396398Z",
+            "title": "Sci-week",
+            "propose": "Event for Sci-week",
+            "date": "2026-02-14",
+            "start_time": "08:00:00",
+            "end_time": "20:00:00",
+            "professor_approved": "Approved",
+            "admin_approved": "Approved"
+        },
+        {
+            "request_id": 2,
+            "request_at": "2026-02-13T16:06:20.516067Z",
+            "title": "Sci-week",
+            "propose": "Event for Sci-week",
+            "date": "2026-02-13",
+            "start_time": "08:00:00",
+            "end_time": "10:00:00",
+            "professor_approved": "Pending",
+            "admin_approved": "Pending"
+        },
+    ]
+
+--- /users/profile ---
+    - Output
+        {
+            "cmu_email": EMAIL,
+            "email": EMAIL,
+            "role": STR
+        }
+
+===DELETE METHOD===
+
+--- /users/request_delete ---
+    input 
+        - request_id : INT
+    Output
+        - {"status": "success", "message": "Request delete successfully"}
+        
+-----------------------------------------------------------------------------------------
+
+============
+=== Room ===
+============
+
+=== GET METHOD ===
+
+--- /room ---
+    - Input
+        - room_name: STR [Optional],
+        - room_type: List[STR] [Optional],
+        - capacity: INT [Optional],
+
+    - Output - List[dict]
+        [
+            {
+                "room_name": "CSB100",
+                "type": "Lecture",
+                "capacity": 250,
+                "description": "..."
+            },
+
+            .
+            .
+            .
+        ]
+
+---------------------------------------------------------------------------------------------------------
+
+=============
+=== ADMIN ===
+=============
+
+=== POST METHOD ===
+
+--- /admin/add_room ---
+    - Input - dict
+    {
+        "room_name": STR,
+        "capacity": INT,
+        "type": STR,
+        "description": STR
+    }
+
+    - Output - dict
+    {"status": "Success", "message": "Room 'room_name' created successfully"}
+
+
+--- /admin/approved ---
+    - Input 
+        request_id: List[INT]
+        action: STR ("Approved" or "Rejected")
+        comment: STR [Optional]
+
+    - Output - dict
+    {"status": "success", "message": "Processed 'n' approvals."}
+
+    <อธิบายเพิ่มเติม>
+    เมื่อ Admin กด Approve คำขอที่ผ่าน Professor มาแล้ว ระบบจะทำการย้ายข้อมูลลง 
+    ReservedData และทำการ "Auto-Reject" คำขออื่นๆ ที่เป็น Pending ในช่วงเวลาเดียวกันทันที
+    เช่น A จองเวลาทับกับ B หาก Admin กดยอมรับA BจะโดนReject อัตโนมัติ
+
+
+--- /admin/edit/{room_name} ---
+    - Input
+        room_name: STR (Current Name)
+        formData: dict
+        {
+            "room_name": STR (New Name),
+            "capacity": INT,
+            "type": STR,
+            "description": STR
+        }
+
+    - Output - dict
+        {"status": "success", "message": "Room updated"}
+
+
+
+--- /admin/reservation/request ---
+    - Input - dict
+    {
+        "request_id": INT, 
+        "request_by": STR,
+        "title": STRING,
+        "propose": STRING,
+        "room_name": STRING,
+        "date": DATE (DD-MM-YYYY),
+        "start_time": TIME,
+        "end_time": TIME,
+        "frequency": STRING ("daily", "weekly", "monthly", "yearly", "None") [Optional],
+        "every": INT [Optional]
+    }
+
+    - Output - dict
+    {
+        "to_be_created": [List of Request Dates],
+        
+        "conflicts_to_reject": [
+            {
+                "date": DATE,
+                "target_user": STR,
+                "target_title": STR,
+                "status": STR
+            }
+        ]
+        "failed_to_be_created": [
+            "date": DATETIME,
+            "room_name": STR,
+            "reason": f"Conflict with another Admin: {admin_conflict.request_by}",
+            "conflicting_title": admin_conflict.title
+        ]
+    }
+
+    <อธิบายเพิ่มเติม>
+    สำหรับกรณที่Adminอยากได้ห้องในกิจกรรมต่างๆ โดยหากขอจะได้ห้องทันที และมีสิทธิ์ทับกับการจองของคนอื่นได้ แต่ไม่สามารถทับAdminด้วยกันเอง
+
+    ใช้สำหรับ Admin Preview ก่อนทำการ Override ห้อง หากมีคำขอของ User อื่นอยู่ 
+    ระบบจะแสดงรายชื่อคนที่จะโดน Reject ออกมาให้ดูใน "conflicts_to_reject"
+
+
+--- /admin/reservation/confirm ---
+    - Input - List[dict] (จาก Output ของ preview)
+        [ { ...request_details... }, ... ]
+
+    - Output - dict
+        {"status": "Success", "message": "Successfully created Reservation"}
+
+    <อธิบายเพิ่มเติม>
+    เหมือนระบบการจองปกติเลย
+
+=== GET METHOD ===
+
+--- /admin/request_list ---
+    - Output - List[dict] sort by new to old
+    [
+        {
+            "request_id": INT,
+            "request_by": STR,
+            "request_at": DATETIME,
+            "title": STR,
+            "propose": STR,
+            "date": DATE,
+            "start_time": TIME,
+            "end_time": TIME,
+            "professor_approved": "Approved",
+            "admin_approved": "Pending"
+        }
+    ]
+
+    <อธิบายเพิ่มเติม>
+    แสดงเฉพาะคำขอที่ Professor อนุมัติแล้วเท่านั้น เพื่อรอ Admin ตัดสินใจในขั้นตอนสุดท้าย
+
+
+=== DELETE METHOD ===
+
+--- /admin/{room_name} ---
+    - Output
+    {"status": "success", "message": "Room 'room_name' and its associated data deleted"}
+
+    <เงื่อนไข>
+    Admin ไม่สามารถลบห้องได้หากยังมีคำขอ (ReservationRequest)
