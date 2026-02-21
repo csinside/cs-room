@@ -245,6 +245,8 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useRouter, useRoute } from "vue-router";
+import api from "@/services/api";
 import allRoom from '@/moc-data/all_room.json';
 
 
@@ -253,6 +255,8 @@ import allRoom from '@/moc-data/all_room.json';
 const req_by = ''
 const req_at = new Date()
 const room = allRoom[0]["room_name"]
+const router = useRouter();
+const route = useRoute();
 
 // --- Data ---
 const frequencyOptions = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
@@ -442,15 +446,63 @@ const validateForm = () => {
   return isValid;
 };
 
-const handleRequest = () => {
+const previewData = ref(null);
+const handleRequest = async () => {
   if (!validateForm()) return;
-  showConfirmModal.value = true;
+
+  try {
+    // Prepare the data to match your FastAPI "ReservationForm" Pydantic model
+    const payload = {
+      title: form.value.title,
+      propose: form.value.purpose,
+      room_name: form.value.room_name,
+      date: form.value.date.toISOString().split('T')[0], // Format to YYYY-MM-DD
+      start_time: form.value.start_time,
+      end_time: form.value.end_time,
+      frequency: form.value.frequency.toLowerCase(),
+      every: form.value.every,
+      days_of_the_weeks: form.value.days_of_the_weeks,
+      days_of_the_months: form.value.days_of_the_months,
+      months: form.value.month
+    };
+
+    const response = await api.post("/reservation/request_preview", payload, {
+      headers : { Authorization: `Bearer ${localStorage.getItem('user_token')}`}
+    });
+    if (response.data.is_valid) {
+      // Store the preview data so confirmRequest can use it
+      previewData.value = response.data.succeeded_requests;
+      showConfirmModal.value = true;
+    } else {
+      const failedDates = response.data.failed_requests.join(', ');
+      errors.value.general = `Room unavailable on: ${failedDates}`;
+      alert(errors.value.general);
+    }
+  } catch (error) {
+    console.error("Preview Error:", error);
+    errors.value.general = error.response?.data?.detail || "Connection failed";
+  }
 };
 
-const confirmRequest = () => {
-  console.log("Sending data to moc-data/from_test.json");
-  console.log(JSON.stringify(form.value, null, 2));
-  showConfirmModal.value = false;
+const confirmRequest = async () => {
+  try {
+    // Send the previewData (ReservationConfirm model) back to the server
+    const response = await api.post("/reservation/request_confirm", previewData.value);
+    
+    if (response.data.status === "Success") {
+      await alert(response.data.message);
+      showConfirmModal.value = false;
+      await router.push("/my_reservation");
+      window.location.href = "/my_reservation";
+      // Optional: Reset form or redirect
+    }
+  } catch (error) {
+    alert("Confirmation failed: " + error.response.message);
+  }
+
+  //console.log("Sending data to moc-data/from_test.json");
+  //console.log(JSON.stringify(form.value, null, 2));
+  //showConfirmModal.value = false;
 };
 </script>
 

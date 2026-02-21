@@ -38,9 +38,9 @@ const handle_signin = async () => {
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
     localStorage.setItem("user_token", token);
-    fetchProfile();
+    await fetchProfile();
+    await router.push("/dashboard"); // it didn't cathc up with fetchProfile 
     window.location.href = "/dashboard"; // force to go to this url
-    // await router.push("/dashboard"); // it didn't cathc up with fetchProfile 
 
   } catch (error) {
     console.error("Sign In Error:", error.response?.data);

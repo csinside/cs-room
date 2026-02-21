@@ -19,7 +19,9 @@ class ReservationRequest(Base):
     __tablename__ = "request_data"
 
     request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
-    request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
+    # TODO cmu_email veriy
+    #request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
+    request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
     request_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
     is_multiple_request: so.Mapped[bool] = so.mapped_column(sa.Boolean, default=False)
     multiple_request_details: so.Mapped[dict] = so.mapped_column(sa.JSON, default={})
@@ -44,7 +46,9 @@ class ReservedData(Base):
     reserved_id: so.Mapped[int] = so.mapped_column(
         sa.ForeignKey("request_data.request_id", ondelete="CASCADE")
     )
-    owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
+    # TODO cmu_email veriy
+    #owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
+    owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.username"))
     date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
     room_name: so.Mapped[str] = so.mapped_column(sa.String)
     start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)

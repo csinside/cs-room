@@ -37,9 +37,9 @@ const handle_signup = async () => {
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
     localStorage.setItem("user_token", token);
-    fetchProfile();
+    await fetchProfile();
+    await router.push("/dashboard");
     window.location.href = "/dashboard";
-    //router.push("/dashboard");
 
   } catch (error) {
     console.error("Sign Up Error:", error.response?.data);

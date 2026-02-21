@@ -165,16 +165,26 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import api from "@/services/api";
+import { useAuth } from "@/services/useAuth";
+
 import requestList from '@/moc-data/user_request_list.json';
 import allRoom from '@/moc-data/all_room.json';
 import allUser from '@/moc-data/user_request.json';
-import adminRequest from '@/moc-data/admin_request.json';
 
-const requests = ref(requestList)
-const rooms = ref(allRoom)
-const users = ref(allUser)
-const failedRequests = ref(adminRequest.failed_to_be_created)
+//import adminRequest from '@/moc-data/admin_request.json';
+//const requests = ref(requestList)
+//const rooms = ref(allRoom)
+//const users = ref(allUser)
+//const failedRequests = ref(adminRequest.failed_to_be_created)
+
+// Initialize with empty array so computed properties don't crash
+const requests = ref([]); 
+const rooms = ref(allRoom);
+const users = ref(allUser);
+const adminRequest = ref([]);
+const failedRequests = ref(adminRequest.failed_to_be_created);
 
 // filter
 const currentFilter = ref('all'); // กรองตามการ์ด (Status)
@@ -192,6 +202,42 @@ const roomTypeLabels = {
 const setFilter = (status) => {
   currentFilter.value = status;
   currentPage.value = 1;
+};
+
+const fetchRequests = async () => {
+  const role = localStorage.getItem("userRole");
+  try {
+    const response = await api.get("/users/my_request_list");
+    requests.value = response.data; 
+  } catch (error) {
+    console.error("Failed to load reservations:", error);
+  }
+
+  try {
+    const response = await api.get("/room");
+    rooms.value = response.data; 
+  } catch (error) {
+    console.error("Failed to load rooms:", error);
+  }
+
+  if(role === "teacher"){
+    try {
+      const response = await api.get("/professor/request_list");
+      users.value = response.data; 
+    } catch (error) {
+      console.error("Failed to load Prof. reservations:", error);
+    }
+  }
+
+  if(role === "admin"){
+    try {
+      const response = await api.get("/admin/request_list");
+      adminRequest.value = response.data; 
+      failedRequests.value = adminRequest.failed_to_be_created;
+    } catch (error) {
+      console.error("Failed to load Admin reservations:", error);
+    }
+  }
 };
 
 // Transform Data
@@ -416,6 +462,10 @@ const closeDetailModal = () => {
   showDetailModal.value = false;
   detailReason.value = '';
 };
+
+onMounted(() => {
+  fetchRequests();
+});
 
 </script>
 
