@@ -23,7 +23,6 @@ from app.mail import mailService,create_msg
 
 
 router = APIRouter(tags=['Authentication'])
-# logging.info(f"{settings.BASE_BACKEND_URL}/google/callback")
 
 # --- 1. Initialize Google SSO ---
 google_sso = GoogleSSO(
@@ -66,11 +65,9 @@ def register(user: CreateUser, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email already exists")
     hashed = get_password_hash(user.password)
 
-    # TODO solve cmu_email & role null
     new_user = User(
             username=user.username, 
             hashed_password=hashed, 
-            #cmu_email="none", 
             role="unverified")
     db.add(new_user)
     db.commit()
@@ -199,7 +196,6 @@ def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user),
         payload = jwt.decode(otpData.otpToken, settings.SECRET_KEY, algorithms=settings.ALGORITHM) # Force expiration check
         cmu_email = payload["cmu_email"]
         otp_hash = payload["otp_hash"]
-        exp = payload["exp"]
     except ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="OTP Token has expired")
     except JWTError:
@@ -226,5 +222,4 @@ def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user),
     currentUser.cmu_email = cmu_email
     db.commit()
     db.refresh(currentUser) # Sync object with DB
-    return {"message" : "cmu_email verification success", "role" : currentUser.role, "exp" : exp, "now" : int(datetime.now(timezone.utc).timestamp())}
     return {"message" : "cmu_email verification success", "role" : currentUser.role}

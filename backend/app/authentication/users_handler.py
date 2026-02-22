@@ -42,5 +42,3 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = De
         return user_data
     except JWTError:
         raise HTTPException(status_code=401, detail="Could not validate credentials")
-    
-
