@@ -5,37 +5,41 @@
       <h4 class="fw-bold mb-3" style="color: #4C67EB">Room {{ room }} Reservation</h4>
 
       <div class="mb-2">
-        <label class="form-label fw-semibold">Title</label>
+        <label class="form-label fw-semibold">Title 
+          <span v-if="errors.title" class="text-danger small">{{ errors.title }}</span>
+        </label>
         <input 
           v-model="form.title" type="text" 
           :class="['form-control bg-light py-2', errors.title ? 'border border-danger' : 'border-0']" placeholder="e.g. lecture for 204212" 
           @input="errors.title = ''">
-        <div v-if="errors.title" class="text-danger small mt-1">{{ errors.title }}</div>
       </div>
 
       <div class="mb-2">
-        <label class="form-label fw-semibold">Purpose of the reservation</label>
+        <label class="form-label fw-semibold">Purpose of the reservation 
+          <span v-if="errors.purpose" class="text-danger small">{{ errors.purpose }}</span>
+        </label>
         <textarea 
           v-model="form.purpose" 
-          :class="['form-control bg-light custom-scroll', isWeekly ? 'purpose-sm' : 'purpose-lg', errors.purpose ? 'border border-danger' : 'border-0']" 
+          :class="['form-control bg-light custom-scroll', form.user_role === 'user' ? (isWeekly ? 'purpose-sm' : 'purpose-md') : (isWeekly ? 'purpose-md' : 'purpose-lg'), errors.purpose ? 'border border-danger' : 'border-0']" 
           placeholder="e.g. lectures for course 204212 every Tuesday and Friday for 20 weeks."
           @input="errors.purpose = ''">
         </textarea>
-        <div v-if="errors.purpose" class="text-danger small mt-1">{{ errors.purpose }}</div>
       </div>
 
       <div class="row g-2 mb-3">
         <div class="col-6">
           <label class="form-label fw-semibold">Frequency</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('frequency')" class="form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border">
+            <button @click.stop="togglePopup('frequency')" 
+            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border', 
+            activePopup === 'frequency' ? 'input-active' : '']">
               <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-arrow-repeat" style="color: #4C67EB"></i>
                 <span>{{ form.frequency }}</span>
               </div>
               <i class="bi bi-chevron-down small"></i>
             </button>
-            <div v-if="activePopup === 'frequency'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div v-if="activePopup === 'frequency'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
                 <div v-for="freq in frequencyOptions" :key="freq" @click.stop="selectFrequency(freq)" :class="['popup-item list-item', form.frequency === freq ? 'active' : '']">{{ freq }}</div>
               </div>
@@ -52,9 +56,10 @@
       </div>
 
       <div v-if="isWeekly" class="mb-3">
-        <label class="form-label fw-semibold">Each Day</label>
-        <div class="d-flex justify-content-between gap-1">
-          
+        <label class="form-label fw-semibold">Each Day 
+          <span v-if="errors.days_of_the_weeks" class="text-danger small">{{ errors.days_of_the_weeks }}</span>
+        </label>
+        <div :class="['d-flex justify-content-between gap-1', errors.days_of_the_weeks ? 'border border-danger rounded-2 p-1' : '']">
           <button 
             v-for="(day, index) in days" :key="day"
             @click="toggleDay(day)"
@@ -65,7 +70,6 @@
             {{ day }}
           </button>
         </div>
-        <div v-if="errors.days_of_the_weeks" class="text-danger small mt-1">{{ errors.days_of_the_weeks }}</div>
       </div>
 
       <div class="row g-2 mb-3">
@@ -82,17 +86,19 @@
         </div>
 
         <div v-if="form.frequency === 'Monthly'" class="col-6 position-relative">
-          <label class="form-label fw-semibold">Each Date</label>
+          <label class="form-label fw-semibold">Each Date 
+            <span v-if="errors.days_of_the_months" class="text-danger small">{{ errors.days_of_the_months }}</span>
+          </label>
           <button 
             @click.stop="togglePopup('date')"
-            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'date' ? 'input-active' : '',
             errors.days_of_the_months ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">{{ monthText }}</span>
             <i class="bi bi-chevron-down small"></i>
           </button>
 
-          <div v-if="activePopup === 'date'" class="custom-popup shadow rounded-3 p-3 bg-white">
+          <div v-if="activePopup === 'date'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white">
             <div class="d-flex flex-wrap gap-1 justify-content-center">
               <div v-for="n in 31" :key="n" 
                    @click.stop="toggleDate(n)"
@@ -105,14 +111,16 @@
               <button @click="activePopup = null" class="btn btn-sm btn-primary flex-fill fw-bold">Done</button>
             </div>
           </div>
-          <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div>
+          <!-- <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div> -->
         </div>
 
         <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
-          <label class="form-label fw-semibold">Each Month</label>
+          <label class="form-label fw-semibold">Each Month 
+            <span v-if="errors.month" class="text-danger small">{{ errors.month }}</span>
+          </label>
           <button 
              @click.stop="togglePopup('month')"
-             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.month ? 'border border-danger' : 'border']"
+             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'month' ? 'input-active' : '', errors.month ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">
               {{ yearText }}
@@ -120,7 +128,7 @@
             <i class="bi bi-chevron-down small"></i>
           </button>
 
-           <div v-if="activePopup === 'month'" class="custom-popup shadow rounded-3 p-3 bg-white" style="width: 280px; right: 0;">
+           <div v-if="activePopup === 'month'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white" style="width: 280px; right: 0;">
             <div class="d-flex flex-wrap gap-2 justify-content-center">
               <div v-for="(m, index) in months" :key="m" 
                    @click.stop="toggleMonth(m)"
@@ -133,7 +141,6 @@
               <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
             </div>
           </div>
-          <div v-if="errors.month" class="text-danger small mt-1">{{ errors.month }}</div>
         </div>
       </div>
 
@@ -141,14 +148,14 @@
         <div class="col-6">
           <label class="form-label fw-semibold">Start Time</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('start_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.time ? 'border border-danger' : 'border']">
+            <button @click.stop="togglePopup('start_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'start_time' ? 'input-active' : '', errors.time ? 'border border-danger' : 'border']">
               <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-clock" style="color: #4C67EB"></i>
                 <span>{{ form.start_time }}</span>
               </div>
               <i class="bi bi-chevron-down small"></i>
             </button>
-            <div v-if="activePopup === 'start_time'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div v-if="activePopup === 'start_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
                 <div v-for="time in timeSlots" :key="time" @click.stop="selectTime('start_time', time)" :class="['popup-item list-item', form.start_time === time ? 'active' : '']">{{ time }}</div>
               </div>
@@ -158,14 +165,14 @@
         <div class="col-6">
           <label class="form-label fw-semibold">End Time</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('end_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', errors.time ? 'border border-danger' : 'border']">
+            <button @click.stop="togglePopup('end_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'end_time' ? 'input-active' : '', errors.time ? 'border border-danger' : 'border']">
               <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-clock-history" style="color: #4C67EB"></i>
                 <span>{{ form.end_time }}</span>
               </div>
               <i class="bi bi-chevron-down small"></i>
             </button>
-            <div v-if="activePopup === 'end_time'" class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div v-if="activePopup === 'end_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
                 <div v-for="time in end_timeSlots" 
                   :key="time" @click.stop="selectTime('end_time', time)" 
@@ -176,6 +183,31 @@
         </div>
         <div v-if="errors.time" class="col-12 text-danger small mt-1">{{ errors.time }}</div>
       </div>
+      
+      <div v-if="form.user_role === 'user'" class="mb-3">
+        <label class="form-label fw-semibold">Professor
+          <span v-if="errors.professor" class="text-danger small mt-1">{{ errors.professor }}</span>
+        </label>
+        <div class="position-relative">
+          <button @click.stop="togglePopup('professor')" 
+           :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+           activePopup === 'professor' ? 'input-active' 
+           : '', errors.professor ? 'border border-danger' 
+           : 'border']">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-user-tie" style="color: #626067"></i>
+              <span>{{ form.professor || 'Select Professor' }}</span>
+            </div>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div class="list-scroll custom-scroll">
+              <div v-for="prof in professor" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.professor === prof ? 'active' : '']">{{ prof }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
 
       <div class="card-footer-action">
         <button @click="handleRequest" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm border-0">
@@ -244,19 +276,21 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
 import allRoom from '@/moc-data/all_room.json';
+import professors from '@/moc-data/professor_list.json';
 
 
-// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
-// NOTE: Nine --- room_name 
-const req_by = ''
-const req_at = new Date()
-const room = allRoom[0]["room_name"]
+const req_by = '';
+const req_at = new Date();
+const room = allRoom[0]["room_name"];
 const router = useRouter();
 const route = useRoute();
+const user_role = localStorage.getItem("userRole");
+console.log(user_role)
+const professor = professors
 
 // --- Data ---
 const frequencyOptions = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
@@ -274,8 +308,6 @@ for (let i = 7; i <= 21; i++) {
 const minDate = new Date();
 minDate.setDate(minDate.getDate() + 3);
 
-// TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: TODO: 
-// NOTE: Tan --- merge - request form - and redirect to My_reservation.vue
 const form = ref({
   "request_by": req_by,
   "request_at": req_at,
@@ -289,7 +321,9 @@ const form = ref({
   "days_of_the_months": [-1, ...Array(31).fill(0)],
   "month": [-1, ...Array(12).fill(0)],
   "start_time": '07:00',
-  "end_time": '21:00'
+  "end_time": '21:00',
+  "user_role": user_role,
+  "professor": ''
 });
 
 const errors = ref({});
@@ -367,6 +401,18 @@ const togglePopup = (type) => {
   activePopup.value = activePopup.value === type ? null : type;
 };
 
+const closePopups = () => {
+  activePopup.value = null;
+};
+
+onMounted(() => {
+  document.addEventListener('click', closePopups);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', closePopups);
+});
+
 const toggleDay = (day) => {
   const index = days.indexOf(day) + 1;
   form.value.days_of_the_weeks[index] = form.value.days_of_the_weeks[index] === 1 ? 0 : 1;
@@ -388,6 +434,12 @@ const toggleMonth = (days_of_the_months) => {
 const selectFrequency = (freq) => {
   form.value.frequency = freq;
   activePopup.value = null;
+};
+
+const selectProfessor = (prof) => {
+  form.value.professor = prof;
+  activePopup.value = null;
+  errors.value.professor = '';
 };
 
 const selectTime = (field, time) => {
@@ -416,23 +468,27 @@ const validateForm = () => {
   let isValid = true;
 
   if (!form.value.title.trim()) {
-    errors.value.title = 'Title is required';
+    errors.value.title = '* Required';
     isValid = false;
   }
   if (!form.value.purpose.trim()) {
-    errors.value.purpose = 'Purpose is required';
+    errors.value.purpose = '* Required';
     isValid = false;
   }
   if (form.value.frequency === 'Weekly' && !form.value.days_of_the_weeks.includes(1)) {
-    errors.value.days_of_the_weeks = 'Please select at least one day';
+    errors.value.days_of_the_weeks = '* Required';
     isValid = false;
   }
   if (form.value.frequency === 'Monthly' && !form.value.days_of_the_months.includes(1)) {
-    errors.value.days_of_the_months = 'Please select at least one date';
+    errors.value.days_of_the_months = '* Required';
     isValid = false;
   }
   if (form.value.frequency === 'Yearly' && !form.value.month.includes(1)) {
-    errors.value.month = 'Please select at least one month';
+    errors.value.month = '* Required';
+    isValid = false;
+  }
+  if (form.value.user_role === 'user' && !form.value.professor) {
+    errors.value.professor = '* Required';
     isValid = false;
   }
 
@@ -511,10 +567,22 @@ const confirmRequest = async () => {
 .reservation-card {
   width: 420px;
   /* Fixed height ensures no jumping */
-  height: 680px; 
+  /* min-height: 680px;  */
+  height: 750px;
   border: 1px solid #f0f0f0;
   display: flex;
   flex-direction: column;
+  padding-bottom: 90px !important;
+}
+/* Dynamic Purpose Height */
+.purpose-lg {
+  height: 240px; 
+}
+.purpose-sm {
+  height: 80px; 
+}
+.purpose-md {
+  height: 160px;
 }
 
 /* Typography & Inputs */
@@ -532,7 +600,7 @@ const confirmRequest = async () => {
 
 }
 
-.form-control:focus, .form-select:focus {
+.form-control:focus, .form-select:focus, .btn:focus, .input-active {
   border-color: #4C67EB !important;
   box-shadow: 0 0 0 3px rgba(76, 103, 235, 0.1);
 }
@@ -556,13 +624,6 @@ const confirmRequest = async () => {
   border-radius: 10px;
 }
 
-/* Dynamic Purpose Height */
-.purpose-lg {
-  height: 170px; /* Taller when not weekly */
-}
-.purpose-sm {
-  height: 90px; /* Shorter to make room for days */
-}
 
 /* Absolute Positioned Popups (Do not affect layout flow) */
 .custom-popup {
