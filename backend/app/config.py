@@ -4,7 +4,8 @@ class Settings(BaseSettings):
     TESTING : str = ''
     SECRET_KEY: str = ''
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    OTP_EXPIRE_MINUTES: int = 3
     SQLALCHEMY_DATABASE_URL: str = ''
 
     GOOGLE_CLIENT_ID : str = ''
@@ -16,6 +17,15 @@ class Settings(BaseSettings):
     BASE_BACKEND_URL : str = ''
     BASE_FRONTEND_URL : str = ''
 
+    MAIL_USERNAME : str
+    MAIL_PASSWORD : str
+    MAIL_FROM : str
+    MAIL_PORT : int
+    MAIL_SERVER : str
+    MAIL_STARTTLS : bool = False
+    MAIL_SSL_TLS : bool = True
+    USE_CREDENTIALS : bool = True
+    VALIDATE_CERTS : bool = True
 
     model_config = SettingsConfigDict(env_file=".env")
 

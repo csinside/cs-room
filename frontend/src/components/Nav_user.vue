@@ -42,20 +42,25 @@
             />
           </a>
 
-          <ul
-            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide"
-          >
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide">
             <template v-if="isLoggedIn">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
                 <small class="text-muted d-block">Welcome,</small>
                 <span class="fw-bold text-dark">{{ userName }}</span>
               </li>
+              <template v-if="currentRole === 'unverified'">
+                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
+                  <router-link class="dropdown-item rounded px-3" to="/verify">verify your account</router-link>
+                </li>
+              </template>
+              <template v-else>
+                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">Verified</li>
+              </template>
               <li>
                 <a
                   class="dropdown-item text-danger fw-bold rounded px-3"
                   href="#"
-                  @click.prevent="logout"
-                >
+                  @click.prevent="logout">
                   <i class="fas fa-sign-out-alt me-2"></i>Logout
                 </a>
               </li>
@@ -87,12 +92,15 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
-const { currentRole, currentUser, logout:authLogOut } = useAuth();
+const { currentUser, logout:authLogOut } = useAuth();
 
 // computed is a vue reactive function
 const isLoggedIn = computed(() => {
   return localStorage.getItem("userRole") && currentRole.value !== 'guest';
 });
+
+const userRoleRef = ref(localStorage.getItem("userRole") || 'guest');
+const currentRole = computed(() => userRoleRef.value);
 
 // This is reactive! As soon as fetchProfile() finishes, 
 // this name updates instantly in the UI.
@@ -136,6 +144,7 @@ const logout = () => {
   isLoggedIn.value = false;
   authLogOut();
   router.push("/signin");
+  window.location.href = "/signin";
 };
 </script>
 

@@ -9,18 +9,18 @@ from fastapi_sso.sso.google import GoogleSSO
 from fastapi_sso.sso.github import GithubSSO
 
 from sqlalchemy.orm import Session
-
-from app.db.database import get_db
-from app.db.models import User
-from app.authentication.users_handler import (
-    get_password_hash, 
-    verify_password, 
-    create_access_token, 
-    settings
-)
+from datetime import datetime, timedelta, timezone
+from pydantic import BaseModel
+from passlib.context import CryptContext
+from jose import JWTError, jwt, ExpiredSignatureError
+from smtplib import SMTPRecipientsRefused
 
 from app.config import settings
-from pydantic import BaseModel
+from app.db.database import get_db
+from app.db.models import User
+from app.authentication.users_handler import (get_password_hash, verify_password, create_access_token, settings, get_current_user)
+from app.mail import mailService,create_msg
+
 
 router = APIRouter(tags=['Authentication'])
 # logging.info(f"{settings.BASE_BACKEND_URL}/google/callback")
@@ -47,6 +47,18 @@ class CreateUser(BaseModel):
     username: str
     password: str
     #role: str #ชั่วคราว
+
+class EmailModel(BaseModel):
+    addresses: list[str]
+
+class cmuMailModel(BaseModel):
+    cmu_email: str
+
+class otpModel(BaseModel):
+    otp: str
+    otpToken: str
+
+# --- Plain login/register --- #
 
 @router.post("/signup")
 def register(user: CreateUser, db: Session = Depends(get_db)):
@@ -75,6 +87,8 @@ def login(form_data: CreateUser, db: Session = Depends(get_db)):
     
     access_token = create_access_token(data={"sub": user.username})
     return {"access_token": access_token, "token_type": "bearer"}
+
+# --- SSO --- #
 
 @router.get("/google/login")
 async def google_login():
@@ -150,3 +164,67 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
     
     # Redirect back to Vue frontend
     return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/signin?token={access_token}")
+
+# --- mail --- #
+#@router.post('/send_mail_otp')
+async def send_email_otp(emails : EmailModel, otp : str):
+    emails = emails.addresses
+    html = f"<div><h2>csRoom OTP</h2><h3>{otp}</h3><p>expired in 3 minutes</p></div>"
+    message = create_msg(recipients=emails, subject="csRoom OTP", body=html)
+    try:
+        await mailService.send_message(message)
+    except (ConnectionErrors, SMTPRecipientsRefused, Exception) as e:
+        raise HTTPException(status_code=400, detail=e)
+    return {"message" : "Email sent successfully!"}
+
+@router.post('/auth/request-otp')
+async def request_otp(formEmail: cmuMailModel, db: Session = Depends(get_db)):
+    # Check if a user with this username/identifier exists first 
+    # (Or check if this CMU email is already linked elsewhere)
+    user = db.query(User).filter(User.cmu_email == formEmail.cmu_email).first()
+    if user: raise HTTPException(status_code=404, detail="Email already registered in our system")
+
+    otp = ''.join(secrets.choice(string.ascii_letters + string.digits) for i in range(6))
+    otp_hash = get_password_hash(otp)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.OTP_EXPIRE_MINUTES)
+    otpToken = jwt.encode({"cmu_email": formEmail.cmu_email, "otp_hash": otp_hash, "exp": expire}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+    await send_email_otp(EmailModel(addresses=[formEmail.cmu_email]), otp)
+    return {"message" : "OTP sent", "otpToken": otpToken}
+
+@router.post('/auth/verity-otp')
+def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user), db: Session = Depends(get_db)):
+
+    try:
+        payload = jwt.decode(otpData.otpToken, settings.SECRET_KEY, algorithms=settings.ALGORITHM) # Force expiration check
+        cmu_email = payload["cmu_email"]
+        otp_hash = payload["otp_hash"]
+        exp = payload["exp"]
+    except ExpiredSignatureError:
+        raise HTTPException(status_code=400, detail="OTP Token has expired")
+    except JWTError:
+        raise HTTPException(400, "Invalid or expired token")
+
+    # hash check
+    if not verify_password(otpData.otp, otp_hash):
+        raise HTTPException(400, "Invalid OTP")
+
+    # Check if this email is already taken by ANOTHER user
+    existing_user = db.query(User).filter(User.cmu_email == cmu_email).first()
+    if existing_user and existing_user.username != currentUser.username:
+        raise HTTPException(status_code=400, detail="This CMU email is already linked to another account")
+
+    # TODO add admin check
+    mailPrefix = cmu_email.split("@")[0]
+    if("_" in mailPrefix):
+        currentUser.role = "user"
+    elif("." in mailPrefix):
+        currentUser.role = "teacher"
+    #elif(cmu_email in adminList):
+    #    user.role = "adim"
+
+    currentUser.cmu_email = cmu_email
+    db.commit()
+    db.refresh(currentUser) # Sync object with DB
+    return {"message" : "cmu_email verification success", "role" : currentUser.role, "exp" : exp, "now" : int(datetime.now(timezone.utc).timestamp())}
+    return {"message" : "cmu_email verification success", "role" : currentUser.role}

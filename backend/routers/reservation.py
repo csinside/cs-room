@@ -56,7 +56,7 @@ class ReservationConfirm(BaseModel):
     """
 
 def is_room_available(formData: ReservationForm, db: Session, user: User = Depends(get_current_user)):
-    if user["role"].lower() == "admin":
+    if user.role.lower() == "admin":
         return True
     statement = select(ReservedData).where(
         ReservedData.date == formData.date,
@@ -177,7 +177,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
 
     d_list = list(rrule(freq, **params))
     success, failed, replaced = [], [], []
-    role = current_user["role"]
+    role = current_user.role
     more_details = {
         "request_size": len(d_list),
         "frequency": formData.frequency,
@@ -252,7 +252,7 @@ def confirm_request(
     is_multiple_request = requests.more_details["request_size"] != 1
     
     new_request = ReservationRequest(
-        request_by=current_user["username"],
+        request_by=current_user.username,
         request_at=requests.request_at,
         is_multiple_request=is_multiple_request,
         multiple_request_details=requests.more_details if is_multiple_request else {},

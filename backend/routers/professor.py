@@ -10,7 +10,7 @@ from app.authentication.users_handler import get_current_user
 
 
 def professor_only(user: User = Depends(get_current_user)):
-    role = user["role"]
+    role = user.role
     if role.lower() != "professor":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

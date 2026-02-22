@@ -54,6 +54,12 @@ const routes = [
     name: 'room-detail', 
     component: () => import('@/views/Room_detail.vue'),
     meta: { role: 'user' }
+  },
+  { 
+    path: '/verify', 
+    name: 'verify', 
+    component: () => import('@/views/Verify.vue'),
+    meta: { role: 'unverified' }
   }
 ];
 
@@ -73,6 +79,10 @@ router.beforeEach((to, from, next) => {
   // 2. ถ้าหน้านี้ต้องการ role 'teacher'
   else if (to.meta.role === 'teacher' && userRole !== 'teacher' && userRole !== 'admin') {
     alert('⛔ Access Denied: สำหรับ Teacher เท่านั้น');
+    next('/dashboard');
+  }
+  else if(to.meta.role === 'unverified' && userRole != 'unverified'){
+    alert('You already verified!');
     next('/dashboard');
   }
   // 3. ถ้าเป็นหน้า User ทั่วไป แต่ยังไม่ได้ Login (เป็น guest)

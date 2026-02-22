@@ -45,7 +45,7 @@ def edit_request(
 ):
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
-        ReservationRequest.request_by == user["username"],
+        ReservationRequest.request_by == user.username,
         ReservationRequest.admin_approved == "Pending"
     )
     request = db.execute(statement).scalars().first()
@@ -75,7 +75,7 @@ def get_your_request_list(
     filter_by: Optional[str] = Query(None),
 ):
     statement = select(ReservationRequest).where(
-        ReservationRequest.request_by == user["username"])
+        ReservationRequest.request_by == user.username)
 
     if filter_by == "Pending":
         statement = statement.where(
@@ -135,4 +135,4 @@ def cancel_request(
 
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
-    return current_user
+    return {"username" : current_user.username, "role" : current_user.role}
