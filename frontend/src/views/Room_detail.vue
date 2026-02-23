@@ -186,13 +186,13 @@
       
       <div v-if="form.user_role === 'user'" class="mb-3">
         <label class="form-label fw-semibold">Professor
-          <span v-if="errors.professor" class="text-danger small mt-1">{{ errors.professor }}</span>
+          <span v-if="errors.to_professor" class="text-danger small mt-1">{{ errors.to_professor }}</span>
         </label>
         <div class="position-relative">
           <button @click.stop="togglePopup('professor')" 
            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
            activePopup === 'professor' ? 'input-active' 
-           : '', errors.professor ? 'border border-danger' 
+           : '', errors.to_professor ? 'border border-danger' 
            : 'border']">
             <div class="d-flex align-items-center gap-2">
               <i class="fas fa-user-tie" style="color: #626067"></i>
@@ -218,49 +218,19 @@
       <div v-if="showConfirmModal" class="modal-overlay">
         <div class="modal-content">
           <h4 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h4>
-          <div v-if="form.frequency === 'Daily'">
-            <div class="text-muted mb-4">
-              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
-              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+          <div class="text-muted mb-4">
+            <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
+            <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
+            <div v-if="form.frequency !== 'Daily'" class="d-flex align-items-start">
+              <span class="fw-bold text-black text-nowrap me-2">
+                {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}:
+              </span>
+              <span style="line-height: 1.6;">
+                {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
+              </span>
             </div>
-          </div>
-          <div v-if="form.frequency === 'Weekly'">
-            <div class="text-muted mb-4">
-              <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
-              <div class="d-flex align-items-start">
-                <span class="fw-bold text-black text-nowrap me-2">Each Day:</span>
-                <span style="line-height: 1.6;">{{ selectedDaysText }}</span>
-              </div>
-              <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
-            </div>
-          </div>
-          <div v-if="form.frequency === 'Monthly'">
-            <div class="text-muted mb-4">
-              <span class="fw-bold text-black"> Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black"> Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
-              <div class="d-flex align-items-start">
-                <span class="fw-bold text-black text-nowrap me-2">Each Date:</span>
-                <span style="line-height: 1.6;">{{ monthText }}</span>
-              </div>
-              <span class="fw-bold text-black"> Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black"> Time:</span> {{ form.start_time }} - {{ form.end_time }}
-            </div>
-          </div>
-          <div v-if="form.frequency === 'Yearly'">
-            <div class="text-muted mb-4">
-              <span class="fw-bold text-black"> Title:</span> {{ form.title }}<br>
-              <span class="fw-bold text-black"> Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
-              <div class="d-flex align-items-start">
-                <span class="fw-bold text-black text-nowrap me-2">Each Month:</span>
-                <span style="line-height: 1.6;">{{ selectedMonthsText }}</span>
-              </div>
-              <span class="fw-bold text-black"> Start Date:</span> {{ formattedStartDate }}<br>
-              <span class="fw-bold text-black"> Time:</span> {{ form.start_time }} - {{ form.end_time }}
-            </div>
+            <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
+            <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
           </div>
           
           <p class="text-center text-dark">Would you like to proceed with this reservation?</p>
@@ -465,41 +435,18 @@ const clearSelection = (type) => {
 
 const validateForm = () => {
   errors.value = {};
-  let isValid = true;
+  const f = form.value;
+  if (!f.title.trim()) errors.value.title = '* Required';
+  if (!f.purpose.trim()) errors.value.purpose = '* Required';
+  if (f.user_role === 'user' && !f.to_professor) errors.value.to_professor = '* Required';
 
-  if (!form.value.title.trim()) {
-    errors.value.title = '* Required';
-    isValid = false;
-  }
-  if (!form.value.purpose.trim()) {
-    errors.value.purpose = '* Required';
-    isValid = false;
-  }
-  if (form.value.frequency === 'Weekly' && !form.value.days_of_the_weeks.includes(1)) {
-    errors.value.days_of_the_weeks = '* Required';
-    isValid = false;
-  }
-  if (form.value.frequency === 'Monthly' && !form.value.days_of_the_months.includes(1)) {
-    errors.value.days_of_the_months = '* Required';
-    isValid = false;
-  }
-  if (form.value.frequency === 'Yearly' && !form.value.month.includes(1)) {
-    errors.value.month = '* Required';
-    isValid = false;
-  }
-  if (form.value.user_role === 'user' && !form.value.to_professor) {
-    errors.value.to_professor = '* Required';
-    isValid = false;
+  const freqMap = { Weekly: 'days_of_the_weeks', Monthly: 'days_of_the_months', Yearly: 'month' };
+  if (freqMap[f.frequency] && !f[freqMap[f.frequency]].includes(1)) {
+    errors.value[freqMap[f.frequency]] = '* Required';
   }
 
-  const start = parseInt(form.value.start_time.replace(':', ''));
-  const end = parseInt(form.value.end_time.replace(':', ''));
-  if (start >= end) {
-    errors.value.time = 'End time must be after start time';
-    isValid = false;
-  }
-
-  return isValid;
+  if (f.start_time >= f.end_time) errors.value.time = 'End time must be after start time';
+  return !Object.keys(errors.value).length;
 };
 
 const previewData = ref(null);
