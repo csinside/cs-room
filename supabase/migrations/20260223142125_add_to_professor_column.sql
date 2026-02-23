@@ -1,0 +1,1 @@
+ALTER TABLE request_data ADD COLUMN to_professor VARCHAR NOT NULL;

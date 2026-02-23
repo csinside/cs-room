@@ -19,6 +19,8 @@ router = APIRouter(tags=["Reservation"], prefix="/reservation")
 """
 Use in for @router.post("/request_preview")
 """
+
+
 class ReservationForm(BaseModel):
     title: str
     propose: str
@@ -33,9 +35,14 @@ class ReservationForm(BaseModel):
     days_of_the_months: Optional[list[int]] = None
     months: Optional[list[int]] = None
 
+    to_professor: str
+
+
 """
 Use in for @router.post("/request_confirm")
 """
+
+
 class ReservationConfirm(BaseModel):
     request_at: datetime
     title: str
@@ -44,6 +51,7 @@ class ReservationConfirm(BaseModel):
     date: date
     start_time: time
     end_time: time
+    to_professor: str
     more_details: dict = {}
     """
     more_details = {
@@ -54,6 +62,7 @@ class ReservationConfirm(BaseModel):
         "all_date": date
     }
     """
+
 
 def is_room_available(formData: ReservationForm, db: Session, user: User = Depends(get_current_user)):
     if user.role.lower() == "admin":
@@ -72,7 +81,7 @@ def is_room_available(formData: ReservationForm, db: Session, user: User = Depen
 def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
     """
     ADMIN ONLY
-    
+
     This def replace all request that conflict with admin emergency request
     ex. Room need to be renovate
     """
@@ -109,7 +118,7 @@ def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
 
     except Exception as e:
         db.rollback()
-        return {"status": "failed", "message":str(e)}
+        return {"status": "failed", "message": str(e)}
 
 
 def get_room_conflicts(formData: ReservationForm, db: Session):
@@ -130,7 +139,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
     Check if request valid and preview it to user.
     If is is_valid user can confirm request
     """
-    
+
     target_room = db.execute(select(RoomData).where(
         RoomData.room_name == formData.room_name)).scalars().first()
 
@@ -139,7 +148,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
             status_code=404,
             detail=f"There is no room: {formData.room_name}"
         )
-        
+
     """===Data Preparation==="""
     repeat = formData.every if (
         formData.frequency and formData.frequency != "None") else 1
@@ -159,7 +168,8 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
     if formData.frequency == 'daily':
         date_condition = f"Request from {current_date} to {until}"
     elif formData.frequency == 'weekly':
-        params['byweekday'] = [days_map[i-1] for i, val in enumerate(formData.days_of_the_weeks) if val == 1]
+        params['byweekday'] = [days_map[i-1]
+                               for i, val in enumerate(formData.days_of_the_weeks) if val == 1]
         day_name = [calendar.day_name[i-2]
                     for i, val in enumerate(formData.days_of_the_weeks) if val == 1]
         date_condition = f"Select {', '.join(day_name)} of each week"
@@ -200,6 +210,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
                 "date": temp_form.date,
                 "start_time": temp_form.start_time,
                 "end_time": temp_form.end_time,
+                "to_professor": temp_form.to_professor,
                 "more_details": more_details
             })
         else:
@@ -212,6 +223,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
                     "date": temp_form.date,
                     "start_time": temp_form.start_time,
                     "end_time": temp_form.end_time,
+                    "to_professor": temp_form.to_professor,
                     "more_details": more_details
                 })
                 for c in conflicts:
@@ -224,35 +236,37 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
             else:
                 failed.append(d)
     return {
-        "is_valid": True if role == "admin" else (len(failed) == 0), #All request is valid for admin
+        # All request is valid for admin
+        "is_valid": True if role == "admin" else (len(failed) == 0),
         "succeeded_requests": success[0] if success else [],
         "failed_requests": failed,
-        "replaced_requests": replaced #For admin to see what they will replace
+        "replaced_requests": replaced  # For admin to see what they will replace
     }
+
 
 @router.post("/request_confirm")
 def confirm_request(
-    requests: ReservationConfirm,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-    user : User = Depends(get_current_user)):
-    
+        requests: ReservationConfirm,
+        current_user: User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+        user: User = Depends(get_current_user)):
+
     role = user.role.lower()
-    
+
     if role == "admin":
         requests.title = "[By Admin] " + requests.title
         p_status, a_status = "Approved", "Approved"
-        
+
     elif role == "professor":
         requests.title = "[By Professor] " + requests.title
         p_status, a_status = "Approved", "Pending"
     else:
         p_status, a_status = "Pending", "Pending"
-    
+
     is_multiple_request = requests.more_details["request_size"] != 1
-    
+
     new_request = ReservationRequest(
-        request_by=current_user.username,
+        request_by=current_user.cmu_email,
         request_at=requests.request_at,
         is_multiple_request=is_multiple_request,
         multiple_request_details=requests.more_details if is_multiple_request else {},
@@ -263,7 +277,9 @@ def confirm_request(
         start_time=requests.start_time,
         end_time=requests.end_time,
         professor_approved=p_status,
-        admin_approved=a_status
+        admin_approved=a_status,
+        rejected_reason="",
+        to_professor = requests.to_professor
     )
     db.add(new_request)
     db.flush()
@@ -273,7 +289,7 @@ def confirm_request(
             requests.date = date
             db.add(ReservedData(
                 reserved_id=new_request.request_id,
-                owner=user["username"],
+                owner=user["email"],
                 date=date,
                 room_name=requests.room_name,
                 start_time=requests.start_time,

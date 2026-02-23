@@ -30,7 +30,7 @@ class ReservationRequest(Base):
     request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
     # TODO cmu_email veriy
     #request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
-    request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.email"))
+    request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     request_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
     is_multiple_request: so.Mapped[bool] = so.mapped_column(sa.Boolean, default=False)
     multiple_request_details: so.Mapped[dict] = so.mapped_column(sa.JSON, default={})
@@ -43,6 +43,8 @@ class ReservationRequest(Base):
     professor_approved: so.Mapped[str] = so.mapped_column(sa.String)
     admin_approved: so.Mapped[str] = so.mapped_column(sa.String)
     rejected_reason: so.Mapped[str] = so.mapped_column(sa.String)
+    to_professor: so.Mapped[str] = so.mapped_column(sa.String)
+    
 
     # Relationships
     requester: so.Mapped["User"] = so.relationship(back_populates="request_data")
@@ -57,7 +59,7 @@ class ReservedData(Base):
     )
     # TODO cmu_email veriy
     #owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
-    owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.email"))
+    owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
     room_name: so.Mapped[str] = so.mapped_column(sa.String)
     start_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
