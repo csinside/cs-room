@@ -13,7 +13,7 @@ const { fetchProfile } = useAuth();
 
 // ใช้ reactive object ตามต้นแบบ logic
 const form_data = reactive({
-  username: "",
+  email: "",
   password: "",
 });
 
@@ -29,7 +29,7 @@ const handle_signin = async () => {
     //params.append("password", form_data.password);
 
     const response = await api.post("/signin", {
-        "username":form_data.email,
+        "email":form_data.email,
         "password":form_data.password,
       },{
         headers: {"Content-Type": "application/json",}

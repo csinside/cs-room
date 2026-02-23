@@ -12,7 +12,7 @@ const { fetchProfile } = useAuth();
 
 // ใช้ reactive object ตามต้นแบบ logic
 const form_data = reactive({
-  username: "",
+  email: "",
   password: "",
 });
 
