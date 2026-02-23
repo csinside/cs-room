@@ -28,7 +28,7 @@ const handle_signup = async () => {
     //params.append("password", form_data.password);
 
     const response = await api.post("/signup", {
-        "username":form_data.email,
+        "email":form_data.email,
         "password":form_data.password,
       },{
         headers: {"Content-Type": "application/json",}

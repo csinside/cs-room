@@ -8,6 +8,7 @@ from fastapi.responses import RedirectResponse
 from fastapi_sso.sso.google import GoogleSSO
 from fastapi_sso.sso.github import GithubSSO
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 from pydantic import BaseModel
@@ -43,7 +44,7 @@ github_sso = GithubSSO(
 )
 
 class CreateUser(BaseModel):
-    username: str
+    email: str
     password: str
     #role: str #ชั่วคราว
 
@@ -61,28 +62,28 @@ class otpModel(BaseModel):
 
 @router.post("/signup")
 def register(user: CreateUser, db: Session = Depends(get_db)):
-    if db.query(User).filter(User.username == user.username).first():
+    if db.query(User).filter(User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already exists")
     hashed = get_password_hash(user.password)
 
     new_user = User(
-            username=user.username, 
+            email=user.email, 
             hashed_password=hashed, 
             role="unverified")
     db.add(new_user)
     db.commit()
-
-    access_token = create_access_token(data={"sub": user.username})
+    cur_user = db.execute(select(User).where(User.email == user.email)).scalars().first()
+    access_token = create_access_token(data={"sub": cur_user.uid})
     return {"access_token": access_token, "token_type": "bearer", "message": "User created successfully"}
 
 @router.post("/signin")
 #def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
 def login(form_data: CreateUser, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.username == form_data.username).first()
+    user = db.query(User).filter(User.email == form_data.email).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
-    
-    access_token = create_access_token(data={"sub": user.username})
+    cur_user = db.execute(select(User).where(User.email == user.email)).scalars().first()
+    access_token = create_access_token(data={"sub": cur_user.uid})
     return {"access_token": access_token, "token_type": "bearer"}
 
 # --- SSO --- #
@@ -103,14 +104,14 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
     # Check if this user already exists in your DB (using email as username)
-    user = db.query(User).filter(User.username == google_user.email).first()
+    user = db.query(User).filter(User.email == google_user.email).first()
 
     if not user:
         # Auto-register the user if they don't exist
         # set a dummy password since they use SSO
         random_password = get_password_hash(''.join(secrets.choice(string.ascii_uppercase + string.digits) for i in range(16)))
         new_user = User(
-            username=google_user.email, 
+            email=google_user.email, 
             hashed_password=random_password,
             #cmu_email="none",
             role="unverified"
@@ -122,7 +123,8 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         user = new_user
 
     # Create your JWT token for the user
-    access_token = create_access_token(data={"sub": user.username})
+    cur_user = db.execute(select(User).where(User.email == user.email)).scalars().first()
+    access_token = create_access_token(data={"sub": cur_user.uid})
 
     return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/signin?token={access_token}")
 
@@ -140,14 +142,14 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-    username_identifier = github_user.email
-    user = db.query(User).filter(User.username == username_identifier).first()
+    gmail_identifier = github_user.email
+    user = db.query(User).filter(User.email == gmail_identifier).first()
 
     if not user:
         random_password = get_password_hash(''.join(secrets.choice(string.ascii_letters + string.digits) for i in range(16)))
 
         new_user = User(
-            username=github_user.email, 
+            email=github_user.email, 
             hashed_password=random_password,
             #cmu_email="none",
             role="unverified"
@@ -157,7 +159,8 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
         db.refresh(new_user)
         user = new_user
 
-    access_token = create_access_token(data={"sub": user.username})
+    cur_user = db.execute(select(User).where(User.email == user.email)).scalars().first()
+    access_token = create_access_token(data={"sub": cur_user.uid})
     
     # Redirect back to Vue frontend
     return RedirectResponse(url=f"{settings.BASE_FRONTEND_URL}/signin?token={access_token}")
@@ -170,7 +173,7 @@ async def send_email_otp(emails : EmailModel, otp : str):
     message = create_msg(recipients=emails, subject="csRoom OTP", body=html)
     try:
         await mailService.send_message(message)
-    except (ConnectionErrors, SMTPRecipientsRefused, Exception) as e:
+    except (ConnectionError, SMTPRecipientsRefused, Exception) as e:
         raise HTTPException(status_code=400, detail=e)
     return {"message" : "Email sent successfully!"}
 
@@ -207,7 +210,7 @@ def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user),
 
     # Check if this email is already taken by ANOTHER user
     existing_user = db.query(User).filter(User.cmu_email == cmu_email).first()
-    if existing_user and existing_user.username != currentUser.username:
+    if existing_user and existing_user.uid != currentUser.uid:
         raise HTTPException(status_code=400, detail="This CMU email is already linked to another account")
 
     # TODO add admin check

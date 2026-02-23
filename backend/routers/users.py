@@ -127,4 +127,4 @@ def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
 
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
-    return {"username" : current_user.username, "role" : current_user.role}
+    return {"username" : current_user.email, "role" : current_user.role}
