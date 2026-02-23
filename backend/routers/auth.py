@@ -215,7 +215,7 @@ def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user),
     if("_" in mailPrefix):
         currentUser.role = "user"
     elif("." in mailPrefix):
-        currentUser.role = "teacher"
+        currentUser.role = "professor"
     #elif(cmu_email in adminList):
     #    user.role = "adim"
 

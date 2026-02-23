@@ -237,7 +237,7 @@ def confirm_request(
     db: Session = Depends(get_db),
     user : User = Depends(get_current_user)):
     
-    role = user["role"].lower()
+    role = user.role.lower()
     
     if role == "admin":
         requests.title = "[By Admin] " + requests.title

@@ -95,7 +95,7 @@
         <div class="col-actions">
           <template v-if="item.filterCategory === 'Pending'">
             <button class="btn btn-edit" @click.stop>Edit</button>
-            <button class="btn btn-cancel" @click.stop>Cancel</button>
+            <button class="btn btn-cancel" @click.stop="handleCancel(item.id)">Cancel</button>
           </template>
           <template v-else-if="item.filterCategory === 'Approve'">
             <button class="btn btn-cancel" @click.stop>Cancel</button>
@@ -240,6 +240,16 @@ const fetchRequests = async () => {
   }
 };
 
+const handleCancel = async (id) => {
+    if (!confirm("Are you sure you want to delete this request?")) return;
+    try {
+      const response = await api.delete("/users/request_delete", {params: {request_id: id}});
+      await fetchRequests();
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    }
+}
+
 // Transform Data
 const allReservations = computed(() => {
   const sortedRequests = [...requests.value].sort((a, b) => {
@@ -311,7 +321,7 @@ const allReservations = computed(() => {
                   : "Unknown";
 
     return {
-      // "id": req.request_id,
+      "id": req.request_id,
       "title": req.title,
       "room_name": req.room_name,
       "room_type": roomType,

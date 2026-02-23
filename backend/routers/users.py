@@ -105,32 +105,24 @@ def get_your_request_list(
 
 
 @router.delete('/request_delete')
-def cancel_request(
-    db: Session = Depends(get_db),
-    request_id: int = 0
-):
+def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
     delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         func.lower(ReservationRequest.admin_approved).in_(["pending", "approved"]))
 
-    delete_reserved = delete(ReservedData).where(
-        ReservedData.reserved_id == request_id
-    )
+    delete_reserved = delete(ReservedData).where(ReservedData.reserved_id == request_id)
 
     try:
         confirm_delete = db.execute(delete_request)
         db.execute(delete_reserved)
-        if confirm_delete.rowcount.rowcount == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Request not found or already processed by admin"
-            )
+        if confirm_delete.rowcount == 0:
+            raise HTTPException(status_code=404,detail="Request not found or already processed by admin")
         db.commit()
         return {"status": "success", "message": "Request delete successfully"}
     except Exception as e:
         db.rollback()
-        raise HTTPException(
-            status_code=500, detail=f"Database error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+        return {"message" : e}
 
 
 @router.get("/profile")
