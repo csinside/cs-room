@@ -437,9 +437,9 @@ const selectFrequency = (freq) => {
 };
 
 const selectProfessor = (prof) => {
-  form.value.professor = prof;
+  form.value.to_professor = prof;
   activePopup.value = null;
-  errors.value.professor = '';
+  errors.value.to_professor = '';
 };
 
 const selectTime = (field, time) => {
@@ -487,8 +487,8 @@ const validateForm = () => {
     errors.value.month = '* Required';
     isValid = false;
   }
-  if (form.value.user_role === 'user' && !form.value.professor) {
-    errors.value.professor = '* Required';
+  if (form.value.user_role === 'user' && !form.value.to_professor) {
+    errors.value.to_professor = '* Required';
     isValid = false;
   }
 
@@ -520,7 +520,7 @@ const handleRequest = async () => {
       days_of_the_weeks: form.value.days_of_the_weeks,
       days_of_the_months: form.value.days_of_the_months,
       months: form.value.month,
-      to_professor: form.to_professor
+      to_professor: form.value.to_professor
     };
 
     const response = await api.post("/reservation/request_preview", payload, {
