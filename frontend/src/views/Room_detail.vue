@@ -196,13 +196,13 @@
            : 'border']">
             <div class="d-flex align-items-center gap-2">
               <i class="fas fa-user-tie" style="color: #626067"></i>
-              <span>{{ form.professor || 'Select Professor' }}</span>
+              <span>{{ form.to_professor || 'Select Professor' }}</span>
             </div>
             <i class="bi bi-chevron-down small"></i>
           </button>
           <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
             <div class="list-scroll custom-scroll">
-              <div v-for="prof in professor" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.professor === prof ? 'active' : '']">{{ prof }}</div>
+              <div v-for="prof in professor" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof ? 'active' : '']">{{ prof }}</div>
             </div>
           </div>
         </div>
@@ -289,7 +289,7 @@ const room = allRoom[0]["room_name"];
 const router = useRouter();
 const route = useRoute();
 const user_role = localStorage.getItem("userRole");
-console.log(user_role)
+// console.log(user_role)
 const professor = professors
 
 // --- Data ---
@@ -323,7 +323,7 @@ const form = ref({
   "start_time": '07:00',
   "end_time": '21:00',
   "user_role": user_role,
-  "professor": ''
+  "to_professor": ''
 });
 
 const errors = ref({});
@@ -519,7 +519,8 @@ const handleRequest = async () => {
       every: form.value.every,
       days_of_the_weeks: form.value.days_of_the_weeks,
       days_of_the_months: form.value.days_of_the_months,
-      months: form.value.month
+      months: form.value.month,
+      to_professor: form.to_professor
     };
 
     const response = await api.post("/reservation/request_preview", payload, {
