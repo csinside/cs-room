@@ -215,22 +215,38 @@
         </button>
       </div>
 
-      <div v-if="showConfirmModal" class="modal-overlay">
+      <!-- <div v-if="showConfirmModal" class="modal-overlay">
         <div class="modal-content">
           <h4 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h4>
-          <div class="text-muted mb-4">
-            <span class="fw-bold text-black">Title:</span> {{ form.title }}<br>
-            <span class="fw-bold text-black">Frequency:</span> {{ form.frequency }} for {{ form.every }} {{ unitLabel }}<br>
-            <div v-if="form.frequency !== 'Daily'" class="d-flex align-items-start">
-              <span class="fw-bold text-black text-nowrap me-2">
+          <div class="text-muted mb-4 text-start">
+            <div class="d-flex align-items-start mb-2">
+              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Title:</span>
+              <span class="text-break">{{ form.title }}</span>
+            </div>
+            <div class="d-flex align-items-start mb-2">
+              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Purpose:</span>
+              <span class="text-break">{{ form.purpose }}</span>
+            </div>
+            <div class="d-flex align-items-start mb-2">
+              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Frequency:</span>
+              <span>{{ form.frequency }} for {{ form.every }} {{ unitLabel }}</span>
+            </div>
+            <div v-if="form.frequency !== 'Daily'" class="d-flex align-items-start mb-2">
+              <span class="fw-bold text-black text-nowrap me-2 flex-shrink-0" style="min-width: 80px;">
                 {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}:
               </span>
-              <span style="line-height: 1.6;">
+              <span class="text-break" style="line-height: 1.6;">
                 {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
               </span>
             </div>
-            <span class="fw-bold text-black">Start Date:</span> {{ formattedStartDate }}<br>
-            <span class="fw-bold text-black">Time:</span> {{ form.start_time }} - {{ form.end_time }}
+            <div class="d-flex align-items-start mb-2">
+              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Start Date:</span>
+              <span>{{ formattedStartDate }}</span>
+            </div>
+            <div class="d-flex align-items-start">
+              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Time:</span>
+              <span>{{ form.start_time }} - {{ form.end_time }}</span>
+            </div>
           </div>
           
           <p class="text-center text-dark">Would you like to proceed with this reservation?</p>
@@ -238,6 +254,74 @@
             <button @click="showConfirmModal = false" class="fw-bold btn btn-light px-5">Cancel</button>
             <button @click="confirmRequest" class="fw-bold  btn btn-primary px-5">Confirm</button>
           </div>
+        </div>
+      </div> -->
+
+      <div v-if="showConfirmModal" class="modal-overlay">
+        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 500px;">
+          
+          <h3 class="fw-bold text-center mb-1" style="color: #4C67EB">Confirm {{ room }} Reservation</h3>
+          <p class="text-center text-secondary small mb-4 pb-1" style="font-size: 16px;">Please review your booking details</p>
+
+          <div class="border p-4 mb-4" style="border-radius: 16px; background-color: #fcfcfc; border-color: #f0f0f0 !important;">
+            
+            <div class="mb-3">
+              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Title</label>
+              <div class="fw-bold text-dark" style="font-size: 15px;">{{ form.title }}</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Purpose</label>
+              <div class="text-secondary" style="font-size: 15px; line-height: 1.5;">{{ form.purpose }}</div>
+            </div>
+
+            <div v-if="form.user_role === 'user'" class="mb-3">
+              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Professor</label>
+              <div class="text-secondary" style="font-size: 15px;">{{ form.to_professor }}</div>
+            </div>
+
+            <hr class="text-black-50 opacity-10 my-4">
+
+            <div class="row g-3">
+              
+              <div class="col-6 d-flex align-items-start gap-2">
+                <i class="bi bi-calendar mt-1" style="font-size: 18px; color: #4C67EB;"></i>
+                <div>
+                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Start Date</label>
+                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ formattedStartDate }}</div>
+                </div>
+              </div>
+              
+              <div class="col-6 d-flex align-items-start gap-2">
+                <i class="bi bi-arrow-repeat mt-1" style="font-size: 18px; color: #4C67EB;"></i>
+                <div>
+                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Frequency</label>
+                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ form.frequency }} ({{ form.every }} {{ unitLabel }})</div>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex align-items-start gap-2 mt-4">
+                <i class="bi bi-clock mt-1" style="font-size: 18px; color: #4C67EB;"></i>
+                <div>
+                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Time Window</label>
+                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ form.start_time }} — {{ form.end_time }}</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <p class="text-center text-secondary mb-4" style="font-size: 16px;">Would you like to proceed with this reservation request?</p>
+          
+          <div class="d-flex flex-column gap-2">
+            <button @click="confirmRequest" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" style="border-radius: 12px; background-color: #4C67EB; border-color: #4C67EB; font-size: 16px;">
+              Confirm Reservation
+            </button>
+            <button @click="showConfirmModal = false" class="btn text-secondary w-100 py-2 fw-medium border-0 bg-transparent" style="font-size: 15px;">
+              Cancel
+            </button>
+          </div>
+
         </div>
       </div>
 
