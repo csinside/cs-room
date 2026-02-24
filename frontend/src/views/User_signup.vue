@@ -27,12 +27,16 @@ const handle_signup = async () => {
     //params.append("email", form_data.email);
     //params.append("password", form_data.password);
 
-    const response = await api.post("/signup", {
-        "email":form_data.email,
-        "password":form_data.password,
-      },{
-        headers: {"Content-Type": "application/json",}
-      });
+    const response = await api.post(
+      "/signup",
+      {
+        email: form_data.email,
+        password: form_data.password,
+      },
+      {
+        headers: { "Content-Type": "application/json" },
+      },
+    );
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
@@ -40,7 +44,6 @@ const handle_signup = async () => {
     await fetchProfile();
     await router.push("/dashboard");
     window.location.href = "/dashboard";
-
   } catch (error) {
     console.error("Sign Up Error:", error.response?.data);
     error_message.value = error.response?.data?.detail || "Invalid credentials";
@@ -59,26 +62,25 @@ const sign_in_with_github = () => {
   window.location.href = `${api.defaults.baseURL}/github/login`;
 };
 
-
 onMounted(() => {
-    //fetchProfile();
-    if(localStorage.getItem('user_token')) {
-        router.push('/dashboard');
-        return;
-        //window.location.href = "/dashboard"; // force to go to this url
-    }
+  //fetchProfile();
+  if (localStorage.getItem("user_token")) {
+    router.push("/dashboard");
+    return;
+    //window.location.href = "/dashboard"; // force to go to this url
+  }
 });
 </script>
 
 <template>
   <div class="page-container">
     <div class="iridescence-background">
-      <Iridescence 
-      :color="[0, 0.6, 0.8]"
-      :speed="0.5"
-      :amplitude="0.1"
-      :mouseReact="false"
-    />
+      <Iridescence
+        :color="[0, 0.6, 0.8]"
+        :speed="0.5"
+        :amplitude="0.1"
+        :mouseReact="false"
+      />
     </div>
     <div class="content-wrapper">
       <div class="text-section">
@@ -102,7 +104,6 @@ onMounted(() => {
         </div>
 
         <form @submit.prevent="handle_signup" class="signup-form">
-
           <div class="input-group">
             <input
               type="email"
@@ -151,7 +152,6 @@ onMounted(() => {
             <img src="@/assets/GitHub_logo.png" alt="GitHub" width="20" />
             Sign in with GitHub
           </button>
-
         </form>
       </div>
     </div>
@@ -182,7 +182,7 @@ body {
 .page-container {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 70px);
 
   background: url("@/assets/bg-image.png");
   background-size: cover;
@@ -192,8 +192,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 170px 150px;
-  overflow-y: auto;
+  padding: 40px 150px;
+  /* overflow-y: auto; */
+  overflow: hidden;
 
   font-family: "Inter", sans-serif;
 }
@@ -447,6 +448,7 @@ body {
   .page-container {
     padding: 40px 20px;
     height: auto;
+    overflow-y: auto;
   }
 
   .signup-card {

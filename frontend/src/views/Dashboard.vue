@@ -13,9 +13,16 @@
             <div
               class="content-wrapper d-flex flex-column justify-content-center"
             >
-              <h4 class="text-center text-lg-start mb-3 fw-bold title-text">
+              <h4 class="text-center mb-3 fw-bold title-text">
                 FIND YOUR ROOM
               </h4>
+
+              <p
+                class="text-center text-white mb-3 fw-light"
+                style="font-size: 18px; opacity: 0.9"
+              >
+                {{ currentDate }}
+              </p>
 
               <div class="input-group mb-3 custom-search-group w-100">
                 <span class="input-group-text bg-white border-end-0 ps-3">
@@ -311,6 +318,15 @@ const selectedRoomIds = ref([]);
 const error_message = ref("");
 const rooms = ref([]);
 
+const currentDate = computed(() => {
+  const date = new Date();
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+});
+
 // Mock Data
 //const rooms = ref([
 //  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
@@ -545,8 +561,17 @@ onMounted(() => {
 .title-text {
   font-size: 32px;
   color: white;
+  letter-spacing: 1.5px;
+  margin-bottom: 4px;
 }
 
+.date-text {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  margin-bottom: 24px;
+}
 /* === Inputs === */
 .custom-search-group {
   border-radius: 22px;
