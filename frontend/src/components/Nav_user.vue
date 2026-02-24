@@ -34,6 +34,7 @@
             class="profile-btn"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            data-bs-display="static"
           >
             <img
               src="../assets/profile.png"
@@ -42,7 +43,9 @@
             />
           </a>
 
-          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide">
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2"
+          >
             <template v-if="isLoggedIn">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
                 <small class="text-muted d-block">Welcome,</small>
@@ -50,17 +53,22 @@
               </li>
               <template v-if="currentRole === 'unverified'">
                 <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
-                  <router-link class="dropdown-item rounded px-3" to="/verify">verify your account</router-link>
+                  <router-link class="dropdown-item rounded px-3" to="/verify"
+                    >verify your account</router-link
+                  >
                 </li>
               </template>
               <template v-else>
-                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">Verified</li>
+                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
+                  Verified
+                </li>
               </template>
               <li>
                 <a
                   class="dropdown-item text-danger fw-bold rounded px-3"
                   href="#"
-                  @click.prevent="logout">
+                  @click.prevent="logout"
+                >
                   <i class="fas fa-sign-out-alt me-2"></i>Logout
                 </a>
               </li>
@@ -92,30 +100,33 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
-const { currentUser, logout:authLogOut } = useAuth();
+const { currentUser, logout: authLogOut } = useAuth();
 
 // computed is a vue reactive function
 const isLoggedIn = computed(() => {
-  return localStorage.getItem("userRole") && currentRole.value !== 'guest';
+  return localStorage.getItem("userRole") && currentRole.value !== "guest";
 });
 
-const userRoleRef = ref(localStorage.getItem("userRole") || 'guest');
+const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
 const currentRole = computed(() => userRoleRef.value);
 
-// This is reactive! As soon as fetchProfile() finishes, 
+// This is reactive! As soon as fetchProfile() finishes,
 // this name updates instantly in the UI.
 const userName = computed(() => {
   // If we have the actual username from the API, use it
   //return localStorage.getItem("userName");
-    
+
   // Fallback labels based on role if email isn't loaded yet
   const labels = {
-    'admin': 'Admin',
-    'teacher': 'Teacher',
-    'unverified': 'Unverified',
-    'user': 'Student'
+    admin: "Admin",
+    teacher: "Teacher",
+    unverified: "Unverified",
+    user: "Student",
   };
-  return localStorage.getItem("userName") + " " + labels[currentRole.value] || "Guest";
+  return (
+    localStorage.getItem("userName") + " " + labels[currentRole.value] ||
+    "Guest"
+  );
 });
 
 //const userName = ref("");

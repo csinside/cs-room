@@ -131,3 +131,14 @@
     transform: translateY(0);
   }
 }
+
+/* --- ป้องกันสีดำและขอบดำจาก Bootstrap เวลากดคลิกหรือชี้ --- */
+
+.nav-link:hover,
+.nav-link:focus,
+.nav-link:active {
+  color: #ffffff !important; /* บังคับให้ตัวอักษรเป็นสีขาวเสมอ */
+  outline: none !important;  /* เอาเส้นขอบตอนคลิกออก */
+  box-shadow: none !important; /* เอาเงาตอนคลิกออก */
+}
+

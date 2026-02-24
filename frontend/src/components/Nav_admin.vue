@@ -52,7 +52,7 @@
           </a>
 
           <ul
-            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2 animate-slide"
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-2"
           >
             <template v-if="currentRole">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
