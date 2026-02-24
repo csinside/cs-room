@@ -27,8 +27,11 @@
                   class="form-control border-start-0 ps-0 shadow-none equal-height"
                   placeholder="Search Room..."
                 />
-                <button class="btn btn-primary custom-search-btn equal-height">
-                  Search
+                <button
+                  class="btn btn-primary custom-search-btn equal-height"
+                  @click="clearFilters"
+                >
+                  Clear
                 </button>
               </div>
 
@@ -397,6 +400,14 @@ const handleCardClick = (room_name) => {
   }
 };
 
+// ฟังก์ชันล้างค่าการค้นหา
+const clearFilters = () => {
+  searchQuery.value = "";
+  selectedTypes.value = [];
+  capacity.value = "";
+  fetchRooms(); // โหลดข้อมูลห้องใหม่ทั้งหมดแบบไม่มีเงื่อนไข
+};
+
 const startSelection = () => {
   isSelectionMode.value = true;
   selectedRoomIds.value = [];
@@ -505,6 +516,20 @@ onMounted(() => {
 }
 .custom-search-btn:hover {
   background-color: #e05d35;
+}
+
+.custom-clear-btn {
+  background-color: #cbd5e1;
+  border: none;
+  padding: 0 20px;
+  font-weight: 600;
+  color: #475569;
+  transition: all 0.2s;
+}
+
+.custom-clear-btn:hover {
+  background-color: #94a3b8;
+  color: white;
 }
 .custom-input {
   border-radius: 50px;
