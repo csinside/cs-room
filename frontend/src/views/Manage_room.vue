@@ -148,32 +148,32 @@ const route = useRoute();
 const router = useRouter();
 
 // Mock Data (จำลองฐานข้อมูล)
-const mockDatabase = [
-  {
-    id: 1,
-    name: "CSB100",
-    type: "Lecture",
-    capacity: 200,
-    floor: "1st floor",
-    details: "Projector included",
-  },
-  {
-    id: 2,
-    name: "LAB202",
-    type: "Laboratory",
-    capacity: 40,
-    floor: "2nd floor",
-    details: "Mac computers",
-  },
-  {
-    id: 3,
-    name: "MTG301",
-    type: "Meeting",
-    capacity: 10,
-    floor: "3rd floor",
-    details: "Whiteboard available",
-  },
-];
+// const mockDatabase = [
+//   {
+//     id: 1,
+//     name: "CSB100",
+//     type: "Lecture",
+//     capacity: 200,
+//     floor: "1st floor",
+//     details: "Projector included",
+//   },
+//   {
+//     id: 2,
+//     name: "LAB202",
+//     type: "Laboratory",
+//     capacity: 40,
+//     floor: "2nd floor",
+//     details: "Mac computers",
+//   },
+//   {
+//     id: 3,
+//     name: "MTG301",
+//     type: "Meeting",
+//     capacity: 10,
+//     floor: "3rd floor",
+//     details: "Whiteboard available",
+//   },
+// ];
 
 const uploadedFiles = ref([]);
 const form = ref({
@@ -190,18 +190,18 @@ const isEditMode = computed(() => !!route.params.id);
 // เมื่อเข้าหน้านี้ ให้เช็คข้อมูล
 onMounted(() => {
   if (isEditMode.value) {
-    const roomId = Number(route.params.id);
+    const room_id = Number(route.params.id);
     // หาข้อมูลจาก Mock DB (ของจริงคือยิง API ตรงนี้)
-    const roomData = mockDatabase.find((r) => r.id === roomId);
+    const room_data = mockDatabase.find((r) => r.id === room_id);
 
-    if (roomData) {
+    if (room_data) {
       // เอาข้อมูลเก่ามาใส่ฟอร์ม
-      form.value = { ...roomData };
+      form.value = { ...room_data };
 
       // (Optional) จำลองรูปภาพเก่าถ้ามี
       uploadedFiles.value = [
-        { name: `${roomData.name}-image-1.png` },
-        { name: `${roomData.name}-image-2.png` },
+        { name: `${room_data.name}-image-1.png` },
+        { name: `${room_data.name}-image-2.png` },
       ];
     }
   }
@@ -227,7 +227,7 @@ const goBack = () => {
 };
 
 /*
-class RoomDataForm(BaseModel):
+class Room_dataForm(BaseModel):
     room_name: str
     capacity: int
     type: str

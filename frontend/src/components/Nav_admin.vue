@@ -11,6 +11,10 @@
             Dashboard
           </router-link>
 
+          <router-link to="/my_reservation" class="nav-link">
+            My Reservation
+          </router-link>
+
           <router-link
             to="/create_room"
             class="nav-link"
@@ -90,7 +94,7 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth"; // เรียกใช้ Composable
 
 const router = useRouter();
-const { logout:authLogOut } = useAuth();
+const { logout: authLogOut } = useAuth();
 
 // ฟังก์ชัน Logout ที่ถูกต้อง
 //const handleLogout = () => {

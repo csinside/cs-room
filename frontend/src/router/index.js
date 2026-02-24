@@ -20,7 +20,7 @@ const routes = [
   { 
     path: '/my_reservation', 
     component: () => import('@/views/My_reservation.vue'),
-    meta: { role: 'user' }
+    meta: { requiresAuth: true }
   },
 
   { 
@@ -51,8 +51,9 @@ const routes = [
   },
   { 
     path: '/room_detail/:id', 
-    name: 'RoomDetail', 
+    name: 'room-detail', 
     component: () => import('@/views/Room_detail.vue'),
+    meta: { role: 'user' }
   },
   { 
     path: '/verify', 
@@ -88,6 +89,10 @@ router.beforeEach((to, from, next) => {
   else if (to.meta.role === 'user' && userRole === 'guest') {
      // อนุญาตให้เข้าได้ หรือจะเตะไป Login ก็ได้แล้วแต่ Logic
      next(); 
+  }
+  else if (to.meta.requiresAuth && userRole === 'guest') {
+    alert('Please sign in first!');
+    next('/signin'); // เตะไปหน้าล็อกอิน
   }
   else {
     next(); // อนุญาตให้ผ่าน
