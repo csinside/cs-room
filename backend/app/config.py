@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     BASE_BACKEND_URL : str = ''
     BASE_FRONTEND_URL : str = ''
-    BASE_VUE_CLI_URL : str = ''
+    VITE_API_BASE_URL : str = ''
 
     MAIL_USERNAME : str
     MAIL_PASSWORD : str

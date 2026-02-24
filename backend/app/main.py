@@ -18,7 +18,7 @@ app = FastAPI(lifespan=lifespan)
 #port 8080 for Vue(Vue Cli)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.BASE_FRONTEND_URL, settings.BASE_VUE_CLI_URL],
+    allow_origins=[settings.BASE_FRONTEND_URL, settings.VITE_API_BASE_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
