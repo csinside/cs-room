@@ -82,8 +82,9 @@
           <div class="time">{{ item.time }}</div>
         </div>
         <div class="col-request-size">
-          <span v-if="item.is_multiple_request" class="status-tag request-gray">
-            ● {{ item.multiple_request_details.all_date.length }} Requests for {{ item.room_name }}
+          <span class="status-tag request-gray">
+            ● {{ item.is_multiple_request ? item.multiple_request_details.all_date.length : 1 }} 
+              {{ (item.is_multiple_request && item.multiple_request_details.all_date.length > 1) ? 'Requests' : 'Request' }} for {{ item.room_name }}
           </span>
         </div>
         <div class="col-status">
@@ -334,7 +335,8 @@ const allReservations = computed(() => {
       "admin_approved": statusClass,
       "filterCategory": filterCategory,
       "is_multiple_request": req.is_multiple_request,
-      "multiple_request_details": req.multiple_request_details
+      "multiple_request_details": req.multiple_request_details,
+      "reason": req.rejected_reason
     };
   });
 });
@@ -461,10 +463,7 @@ const showDetailModal = ref(false);
 const detailReason = ref('');
 
 const openDetailModal = (item) => {
-  const match = failedRequests.value.find(
-    (f) => f.date === item.rawDate && f.room_name === item.room_name
-  );
-  detailReason.value = match ? match.reason : 'No specific reason provided.';
+  detailReason.value = item.reason || 'No specific reason provided.';
   showDetailModal.value = true;
 };
 
@@ -650,10 +649,10 @@ onMounted(() => {
 }
 
 .title-main { font-size: 16px; color: #333; }
-.sub-detail { font-size: 14px; color: #999; margin-top: 4px; }
+.sub-detail { font-size: 15px; color: #999; margin-top: 4px; }
 
 .date { font-weight: 450; color: #444; }
-.time { font-size: 14px; color: #AAA; }
+.time { font-size: 15px; color: #AAA; }
 
 /* Status Tags */
 .status-tag {

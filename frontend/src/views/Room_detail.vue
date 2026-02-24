@@ -2,7 +2,7 @@
   <div class="d-flex justify-content-center p-4 bg-light min-vh-100">
     <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
       
-      <h4 class="fw-bold mb-3" style="color: #4C67EB">Room {{ room }} Reservation</h4>
+      <h4 class="fw-bold mb-3" style="color: #4C67EB">Room {{ room_name }} Reservation</h4>
 
       <div class="mb-2">
         <label class="form-label fw-semibold">Title 
@@ -34,7 +34,6 @@
             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border', 
             activePopup === 'frequency' ? 'input-active' : '']">
               <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-arrow-repeat" style="color: #4C67EB"></i>
                 <span>{{ form.frequency }}</span>
               </div>
               <i class="bi bi-chevron-down small"></i>
@@ -189,148 +188,102 @@
           <span v-if="errors.to_professor" class="text-danger small mt-1">{{ errors.to_professor }}</span>
         </label>
         <div class="position-relative">
-          <button @click.stop="togglePopup('professor')" 
-           :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+          <div @click.stop
+           :class="['form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
            activePopup === 'professor' ? 'input-active' 
            : '', errors.to_professor ? 'border border-danger' 
            : 'border']">
-            <div class="d-flex align-items-center gap-2">
-              <i class="fas fa-user-tie" style="color: #626067"></i>
-              <span>{{ form.to_professor || 'Select Professor' }}</span>
-            </div>
-            <i class="bi bi-chevron-down small"></i>
-          </button>
+            <i class="fas fa-user-tie me-2" style="color: #626067"></i>
+            <input 
+              type="text" 
+              v-model="professorSearch"
+              @focus="activePopup = 'professor'"
+              @input="onSearchInput"
+              class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
+              style="outline: none; color: #626067;"
+              placeholder="Select Professor"
+            />
+            <i class="bi bi-chevron-down small ms-2" style="cursor: pointer;" @click.stop="togglePopup('professor')"></i>
+          </div>
           <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
             <div class="list-scroll custom-scroll">
-              <div v-for="prof in professor" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof ? 'active' : '']">{{ prof }}</div>
+              <div v-for="prof in filteredProfessors" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof ? 'active' : '']">{{ prof }}</div>
+              <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
             </div>
           </div>
         </div>
       </div>
       
-
       <div class="card-footer-action">
         <button @click="handleRequest" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm border-0">
           Request Reservation
         </button>
       </div>
 
-      <!-- <div v-if="showConfirmModal" class="modal-overlay">
-        <div class="modal-content">
-          <h4 class="fw-bold mb-3 text-center" style="color: #4C67EB">Confirm {{ room }} Reservation</h4>
-          <div class="text-muted mb-4 text-start">
-            <div class="d-flex align-items-start mb-2">
-              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Title:</span>
-              <span class="text-break">{{ form.title }}</span>
-            </div>
-            <div class="d-flex align-items-start mb-2">
-              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Purpose:</span>
-              <span class="text-break">{{ form.purpose }}</span>
-            </div>
-            <div class="d-flex align-items-start mb-2">
-              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Frequency:</span>
-              <span>{{ form.frequency }} for {{ form.every }} {{ unitLabel }}</span>
-            </div>
-            <div v-if="form.frequency !== 'Daily'" class="d-flex align-items-start mb-2">
-              <span class="fw-bold text-black text-nowrap me-2 flex-shrink-0" style="min-width: 80px;">
-                {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}:
-              </span>
-              <span class="text-break" style="line-height: 1.6;">
-                {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
-              </span>
-            </div>
-            <div class="d-flex align-items-start mb-2">
-              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Start Date:</span>
-              <span>{{ formattedStartDate }}</span>
-            </div>
-            <div class="d-flex align-items-start">
-              <span class="fw-bold text-black me-2 flex-shrink-0" style="min-width: 80px;">Time:</span>
-              <span>{{ form.start_time }} - {{ form.end_time }}</span>
-            </div>
-          </div>
-          
-          <p class="text-center text-dark">Would you like to proceed with this reservation?</p>
-          <div class="d-flex justify-content-center gap-2">
-            <button @click="showConfirmModal = false" class="fw-bold btn btn-light px-5">Cancel</button>
-            <button @click="confirmRequest" class="fw-bold  btn btn-primary px-5">Confirm</button>
-          </div>
-        </div>
-      </div> -->
-
-      <div v-if="showConfirmModal" class="modal-overlay">
-        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 500px;">
-          
-          <h3 class="fw-bold text-center mb-1" style="color: #4C67EB">Confirm {{ room }} Reservation</h3>
-          <p class="text-center text-secondary small mb-4 pb-1" style="font-size: 16px;">Please review your booking details</p>
-
-          <div class="border p-4 mb-4" style="border-radius: 16px; background-color: #fcfcfc; border-color: #f0f0f0 !important;">
-            
+      <transition name="modal-slide">
+        <div v-if="showConfirmModal" class="modal-overlay">
+        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px;">
+          <h4 class="fw-bold text-center mb-1" style="color: #4C67EB">Confirm {{ room_name }} Reservation</h4>
+          <p class="text-center text-secondary small mb-3 mt-2 pb-1" style="font-size: 16px;">Please review your reservation details</p>
+          <div class="border p-4 mb-4" style="border-width: 10px; border-radius: 16px; background-color: #F9FAFB; border-color: #ECECEC !important;">
             <div class="mb-3">
-              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Title</label>
-              <div class="fw-bold text-dark" style="font-size: 15px;">{{ form.title }}</div>
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Title</label>
+              <div class="fw-bold text-secondary" style="font-size: 15px;">{{ form.title }}</div>
             </div>
-
             <div class="mb-3">
-              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Purpose</label>
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Purpose</label>
               <div class="text-secondary" style="font-size: 15px; line-height: 1.5;">{{ form.purpose }}</div>
             </div>
-
             <div v-if="form.user_role === 'user'" class="mb-3">
-              <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px;">Professor</label>
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Professor</label>
               <div class="text-secondary" style="font-size: 15px;">{{ form.to_professor }}</div>
             </div>
 
-            <hr class="text-black-50 opacity-10 my-4">
+            <hr class="text-black-50 opacity-20 my-4">
 
             <div class="row g-3">
-              
-              <div class="col-6 d-flex align-items-start gap-2">
-                <i class="bi bi-calendar mt-1" style="font-size: 18px; color: #4C67EB;"></i>
-                <div>
-                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Start Date</label>
-                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ formattedStartDate }}</div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Frequency</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.frequency }} for {{ form.every }} {{ unitLabel }}</div>
+              </div>
+              <div v-if="form.frequency !== 'Daily'" class="col-6">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
+                  {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}
+                </label>
+                <div class="text-secondary fw-medium text-break" style="font-size: 15px; line-height: 1.4;">
+                  {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
                 </div>
               </div>
-              
-              <div class="col-6 d-flex align-items-start gap-2">
-                <i class="bi bi-arrow-repeat mt-1" style="font-size: 18px; color: #4C67EB;"></i>
-                <div>
-                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Frequency</label>
-                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ form.frequency }} ({{ form.every }} {{ unitLabel }})</div>
-                </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Start Date</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ formattedStartDate }}</div>
               </div>
-
-              <div class="col-12 d-flex align-items-start gap-2 mt-4">
-                <i class="bi bi-clock mt-1" style="font-size: 18px; color: #4C67EB;"></i>
-                <div>
-                  <label class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">Time Window</label>
-                  <div class="text-dark fw-medium" style="font-size: 14px;">{{ form.start_time }} — {{ form.end_time }}</div>
-                </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Time</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.start_time }} — {{ form.end_time }}</div>
               </div>
-
             </div>
           </div>
 
           <p class="text-center text-secondary mb-4" style="font-size: 16px;">Would you like to proceed with this reservation request?</p>
           
-          <div class="d-flex flex-column gap-2">
-            <button @click="confirmRequest" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" style="border-radius: 12px; background-color: #4C67EB; border-color: #4C67EB; font-size: 16px;">
-              Confirm Reservation
-            </button>
-            <button @click="showConfirmModal = false" class="btn text-secondary w-100 py-2 fw-medium border-0 bg-transparent" style="font-size: 15px;">
+          <div class="d-flex gap-3">
+            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-14 py-3 fw-bold" style="border-radius: 12px; font-size: 16px;">
               Cancel
             </button>
+            <button @click="confirmRequest" class="btn btn-primary w-100 h-14 py-3 fw-bold shadow-sm" style="border-radius: 12px; font-size: 16px;">
+              Confirm
+            </button>
           </div>
-
         </div>
-      </div>
-
+        </div>
+      </transition>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
 import allRoom from '@/moc-data/all_room.json';
@@ -339,9 +292,9 @@ import professors from '@/moc-data/professor_list.json';
 
 const req_by = '';
 const req_at = new Date();
-const room = allRoom[0]["room_name"];
 const router = useRouter();
 const route = useRoute();
+const room_name = route.params.id || '';
 const user_role = localStorage.getItem("userRole");
 // console.log(user_role)
 const professor = professors
@@ -365,7 +318,7 @@ minDate.setDate(minDate.getDate() + 3);
 const form = ref({
   "request_by": req_by,
   "request_at": req_at,
-  "room_name": room,
+  "room_name": room_name,
   "title": '',
   "purpose": '',
   "frequency": 'Daily',
@@ -383,8 +336,32 @@ const form = ref({
 const errors = ref({});
 const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
+const professorSearch = ref(form.value.to_professor);
+
+watch(() => form.value.to_professor, (newVal) => {
+  professorSearch.value = newVal;
+});
+
+const filteredProfessors = computed(() => {
+  if (!professorSearch.value) return professor;
+  return professor.filter(p => 
+    p.toLowerCase().includes(professorSearch.value.toLowerCase())
+  );
+});
 
 // --- Computed ---
+const fetchRooms = async () => {
+  error_message.value = "";
+  try {
+    // ดึงห้องทั้งหมดมาทีเดียว
+    const response = await api.get(`/room?room_name=${room_name}`);
+    rooms.value = response.data;
+  } catch (error) {
+    console.error("Room Fetching Error:", error.response?.data);
+    error_message.value = error.response?.data?.detail || "We have problem at server";
+  }
+};
+
 const isWeekly = computed(() => form.value.frequency === 'Weekly');
 
 const hasSecondColumn = computed(() => {
@@ -494,6 +471,11 @@ const selectProfessor = (prof) => {
   form.value.to_professor = prof;
   activePopup.value = null;
   errors.value.to_professor = '';
+};
+
+const onSearchInput = () => {
+  activePopup.value = 'professor';
+  form.value.to_professor = professorSearch.value;
 };
 
 const selectTime = (field, time) => {
@@ -720,6 +702,12 @@ const confirmRequest = async () => {
 
 .btn-primary {
   background-color: #4C67EB;
+  border-color: #4C67EB;
+}
+
+.btn-primary:hover {
+  background-color: #3b52c0 !important;
+  border-color: #3b52c0 !important;
 }
 
 /* Modal Styles */
@@ -743,6 +731,35 @@ const confirmRequest = async () => {
   width: 450px;
   /* text-align: center; */
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* Modal Animation */
+.modal-slide-enter-active,
+.modal-slide-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-slide-enter-from,
+.modal-slide-leave-to {
+  opacity: 0;
+}
+
+.modal-slide-enter-active .modal-content {
+  animation: slide-up 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.modal-slide-leave-active .modal-content {
+  animation: slide-down 0.3s ease-in;
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-down {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
 }
 
 </style>
