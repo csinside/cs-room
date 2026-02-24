@@ -220,24 +220,24 @@ const fetchRequests = async () => {
     console.error("Failed to load rooms:", error);
   }
 
-  if(role === "teacher"){
-    try {
-      const response = await api.get("/professor/request_list");
-      users.value = response.data; 
-    } catch (error) {
-      console.error("Failed to load Prof. reservations:", error);
-    }
-  }
+  //if(role === "teacher"){
+  //  try {
+  //    const response = await api.get("/professor/request_list");
+  //    users.value = response.data; 
+  //  } catch (error) {
+  //    console.error("Failed to load Prof. reservations:", error);
+  //  }
+  //}
 
-  if(role === "admin"){
-    try {
-      const response = await api.get("/admin/request_list");
-      adminRequest.value = response.data; 
-      failedRequests.value = adminRequest.failed_to_be_created;
-    } catch (error) {
-      console.error("Failed to load Admin reservations:", error);
-    }
-  }
+  //if(role === "admin"){
+  //  try {
+  //    const response = await api.get("/admin/request_list");
+  //    adminRequest.value = response.data; 
+  //    failedRequests.value = adminRequest.failed_to_be_created;
+  //  } catch (error) {
+  //    console.error("Failed to load Admin reservations:", error);
+  //  }
+  //}
 };
 
 const handleCancel = async (id) => {

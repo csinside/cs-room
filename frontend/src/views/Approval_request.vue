@@ -30,13 +30,28 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue';
+  import { ref, onMounted } from 'vue';
+  import api from "@/services/api";
 	const stats = ref({
 		total: 20,
 		pending: 21,
 		approved: 22,
 		rejected: 23
 	});
+
+  const fetchRequests = async () => {
+    try {
+      const response = await api.get("/professor/request_list");
+      requests.value = response.data; 
+    } catch (error) {
+      console.error("Failed to load reservations:", error);
+    }
+  };
+
+  onMounted(() => {
+    fetchRequests();
+  });
+
 </script>
 
 <style scoped>

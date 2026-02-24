@@ -150,12 +150,12 @@
           >
             <div
               class="card room-card border-0 shadow-sm h-100 position-relative"
-              @click="handleCardClick(room.id)"
+              @click="handleCardClick(room.room_name)"
             >
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
-                    <img :src="room.image" :alt="room.name" class="room-img" />
+                    <img :src="room.image" :alt="room.room_name" class="room-img" />
                   </div>
 
                   <div v-if="isSelectionMode" class="selection-overlay">
@@ -212,7 +212,7 @@
                       </div>
                     </div>
 
-                    <h5 class="room-title mb-2 mb-md-3">{{ room.name }}</h5>
+                    <h5 class="room-title mb-2 mb-md-3">{{ room.room_name }}</h5>
 
                     <div class="room-info">
                       <div
@@ -255,7 +255,7 @@
                           alt="Floor"
                           class="me-2 icon-img"
                         />
-                        <span class="small-text">{{ room.floor }}</span>
+                        <span class="small-text">{{ room.floor }}</span> <!-- TODO ไม่ทีมาให้ -->
                       </div>
                     </div>
                   </div>
@@ -281,9 +281,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth"; 
+import api from "@/services/api";
 
 const router = useRouter();
 const { currentRole } = useAuth(); 
@@ -294,26 +295,49 @@ const selectedTypes = ref([]);
 const capacity = ref("");
 const isSelectionMode = ref(false);
 const selectedRoomIds = ref([]);
+const error_message = ref("");
 
 // Mock Data
-const rooms = ref([
-  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
-  { id: 2, name: "LAB202", type: "Laboratory", capacity: 40, floor: "2nd floor", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
-  { id: 3, name: "MTG301", type: "Meeting", capacity: 10, floor: "3rd floor", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
-  { id: 4, name: "STD404", type: "Studio", capacity: 20, floor: "4th floor", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" },
-]);
+//const rooms = ref([
+//  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
+//  { id: 2, name: "LAB202", type: "Laboratory", capacity: 40, floor: "2nd floor", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
+//  { id: 3, name: "MTG301", type: "Meeting", capacity: 10, floor: "3rd floor", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
+//  { id: 4, name: "STD404", type: "Studio", capacity: 20, floor: "4th floor", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" },
+//]);
+//const filteredRooms = computed(() => {
+//  return rooms.value.filter((room) => {
+//    const matchName = searchQuery.value ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase()) : true;
+//    const matchType = selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
+//    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
+//    return matchName && matchType && matchCapacity;
+//  });
+//});
+
+const rooms = ref([]);
+const fetchRooms = async() => {
+  error_message.value = "";
+  try {
+    const params = {
+      room_name: searchQuery.value || undefined,
+      capacity: capacity.value || undefined,
+    };
+
+    const queryString = new URLSearchParams(params);
+    selectedTypes.value.forEach(type => queryString.append('room_type', type));
+
+    //const response = await api.get(`/room?${queryString.toString()}`);
+    const response = await api.get(`/room`);
+    rooms.value = response.data;
+  } catch (error) {
+    console.error("Room Fetching Error:", error.response?.data);
+    error_message.value = error.response?.data?.detail || "We have problem at server";
+  }
+};
 
 // --- Computed Properties ---
 const isAdmin = computed(() => currentRole.value === "admin");
 
-const filteredRooms = computed(() => {
-  return rooms.value.filter((room) => {
-    const matchName = searchQuery.value ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase()) : true;
-    const matchType = selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
-    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
-    return matchName && matchType && matchCapacity;
-  });
-});
+const filteredRooms = computed(() => rooms.value);
 
 const isAllSelected = computed(() => {
   return filteredRooms.value.length > 0 && selectedRoomIds.value.length === filteredRooms.value.length;
@@ -373,6 +397,10 @@ const deleteSingle = (id) => {
     rooms.value = rooms.value.filter((r) => r.id !== id);
   }
 };
+
+onMounted(() => {
+  fetchRooms();
+});
 </script>
 
 <style scoped>

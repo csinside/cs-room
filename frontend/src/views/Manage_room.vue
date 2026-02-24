@@ -141,6 +141,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import api from "@/services/api";
 import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
@@ -225,17 +226,45 @@ const goBack = () => {
   router.push("/dashboard"); // หรือ router.back()
 };
 
-const handleSubmit = () => {
+/*
+class RoomDataForm(BaseModel):
+    room_name: str
+    capacity: int
+    type: str
+    description: str
+*/
+
+const handleSubmit = async () => {
   if (isEditMode.value) {
     // Logic การอัปเดต (PUT)
     console.log("UPDATING Room ID:", route.params.id);
     console.log("Data:", form.value);
-    alert(`Update Room ${form.value.name} Success!`);
+    try {
+      const response = await api.post('/admin/add_room', {
+      "room_name" : form.value.name, 
+      "capacity" : form.value.capacity, 
+      "type" : form.value.type, 
+      "description" : form.value.details
+      });
+      alert(`Update Room ${form.value.name} Success!`);
+    } catch (error) {
+      console.error("Failed to creating:", error);
+    }
   } else {
     // Logic การสร้างใหม่ (POST)
     console.log("CREATING New Room");
     console.log("Data:", form.value);
-    alert(`Create Room ${form.value.name} Success!`);
+    try {
+      const response = await api.post('/admin/add_room', {
+      "room_name" : form.value.name, 
+      "capacity" : form.value.capacity, 
+      "type" : form.value.type, 
+      "description" : form.value.details
+      });
+      alert(`Create Room ${form.value.name} Success!`);
+    } catch (error) {
+      console.error("Failed to creating:", error);
+    }
   }
 
   // กลับไปหน้า Dashboard
