@@ -10,12 +10,8 @@
           </div>
 
           <div class="col-12 col-lg-6">
-            <div
-              class="content-wrapper d-flex flex-column justify-content-center"
-            >
-              <h4 class="text-center mb-3 fw-bold title-text">
-                FIND YOUR ROOM
-              </h4>
+            <div class="content-wrapper d-flex flex-column justify-content-center">
+              <h4 class="text-center mb-3 fw-bold title-text">FIND YOUR ROOM</h4>
 
               <p
                 class="text-center text-white mb-3 fw-light"
@@ -57,9 +53,7 @@
                         class="text-truncate pe-2"
                       >
                         {{
-                          selectedTypes.length === 0
-                            ? "Type"
-                            : selectedTypes.join(", ")
+                          selectedTypes.length === 0 ? "Type" : selectedTypes.join(", ")
                         }}
                       </span>
                     </button>
@@ -68,12 +62,7 @@
                       style="border-radius: 20px"
                     >
                       <li
-                        v-for="option in [
-                          'Laboratory',
-                          'Lecture',
-                          'Meeting',
-                          'Studio',
-                        ]"
+                        v-for="option in ['Laboratory', 'Lecture', 'Meeting', 'Studio']"
                         :key="option"
                       >
                         <div class="dropdown-item rounded">
@@ -115,25 +104,16 @@
       <div class="room-list-container mt-4">
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
-            <button
-              class="btn custom-btn-green px-4 shadow-sm"
-              @click="createRoom"
-            >
+            <button class="btn custom-btn-green px-4 shadow-sm" @click="createRoom">
               Create
             </button>
-            <button
-              class="btn custom-btn-blue px-4 shadow-sm"
-              @click="startSelection"
-            >
+            <button class="btn custom-btn-blue px-4 shadow-sm" @click="startSelection">
               Select
             </button>
           </template>
 
           <template v-else>
-            <button
-              class="btn custom-btn-blue px-4 shadow-sm"
-              @click="toggleSelectAll"
-            >
+            <button class="btn custom-btn-blue px-4 shadow-sm" @click="toggleSelectAll">
               {{ isAllSelected ? "Deselect All" : "Select All" }}
             </button>
             <button
@@ -166,7 +146,7 @@
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
                     <img
-                      :src="room.image"
+                      :src="`http://localhost:8000/room/get_single_images/${room.room_name}`"
                       :alt="room.room_name"
                       class="room-img"
                     />
@@ -233,9 +213,7 @@
                     </h5>
 
                     <div class="room-info">
-                      <div
-                        class="d-flex align-items-center mb-2 text-secondary"
-                      >
+                      <div class="d-flex align-items-center mb-2 text-secondary">
                         <img
                           :src="`../src/assets/${room.type}-blue.png`"
                           @error="
@@ -247,9 +225,7 @@
                         />
                         <span class="small-text">{{ room.type }}</span>
                       </div>
-                      <div
-                        class="d-flex align-items-center mb-2 text-secondary"
-                      >
+                      <div class="d-flex align-items-center mb-2 text-secondary">
                         <img
                           src="../assets/capacity-blue.png"
                           @error="
@@ -259,9 +235,7 @@
                           alt="Capacity"
                           class="me-2 icon-img"
                         />
-                        <span class="small-text"
-                          >{{ room.capacity }} People</span
-                        >
+                        <span class="small-text">{{ room.capacity }} People</span>
                       </div>
                       <div class="d-flex align-items-center text-secondary">
                         <img
@@ -273,9 +247,7 @@
                           alt="Floor"
                           class="me-2 icon-img"
                         />
-                        <span class="small-text">{{
-                          getFloor(room.room_name)
-                        }}</span>
+                        <span class="small-text">{{ getFloor(room.room_name) }}</span>
                       </div>
                     </div>
                   </div>
@@ -286,14 +258,9 @@
         </div>
 
         <div v-else class="text-center py-5 not-found-wrapper">
-          <i
-            class="fas fa-box-open text-muted mb-3"
-            style="font-size: 40px"
-          ></i>
+          <i class="fas fa-box-open text-muted mb-3" style="font-size: 40px"></i>
           <h5 class="text-muted fw-bold">No Room Found</h5>
-          <p class="text-secondary">
-            Please try adjusting your search criteria.
-          </p>
+          <p class="text-secondary">Please try adjusting your search criteria.</p>
         </div>
       </div>
     </div>
@@ -317,6 +284,7 @@ const isSelectionMode = ref(false);
 const selectedRoomIds = ref([]);
 const error_message = ref("");
 const rooms = ref([]);
+const roomImages = ref([]);
 
 const currentDate = computed(() => {
   const date = new Date();
@@ -374,8 +342,7 @@ const fetchRooms = async () => {
     rooms.value = response.data;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
-    error_message.value =
-      error.response?.data?.detail || "We have problem at server";
+    error_message.value = error.response?.data?.detail || "We have problem at server";
   }
 };
 
@@ -385,7 +352,7 @@ watch(
   () => {
     fetchRooms();
   },
-  { deep: true },
+  { deep: true }
 ); // ใส่ deep: true เพื่อให้จับการเปลี่ยนแปลงใน Array ได้
 
 // ฟังก์ชันล้างค่าการค้นหา
@@ -424,14 +391,10 @@ const filteredRooms = computed(() => {
 
     // 2. กรองประเภทห้อง (ถ้าเลือกก็หา ถ้าไม่เลือกก็ผ่าน)
     const matchType =
-      selectedTypes.value.length > 0
-        ? selectedTypes.value.includes(room.type)
-        : true;
+      selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
 
     // 3. กรองจำนวนคน (ถ้ากรอกมา ให้หาห้องที่มี capacity มากกว่าหรือเท่ากับที่ระบุ)
-    const matchCapacity = capacity.value
-      ? room.capacity >= Number(capacity.value)
-      : true;
+    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
 
     // ห้องนี้จะแสดงก็ต่อเมื่อผ่านทุกเงื่อนไข
     return matchName && matchType && matchCapacity;
@@ -465,7 +428,7 @@ const handleCardClick = (room_name) => {
     else selectedRoomIds.value.splice(index, 1);
   } else {
     // ไปหน้า Detail (ใช้ name: 'RoomDetail' ตามที่ตั้งใน router)
-    router.push({ name: "RoomDetail", params: { id: room_name } });
+    router.push({ name: "room-detail", params: { id: room_name } });
   }
 };
 
@@ -488,12 +451,8 @@ const toggleSelectAll = () => {
 };
 
 const deleteSelected = () => {
-  if (
-    confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)
-  ) {
-    rooms.value = rooms.value.filter(
-      (r) => !selectedRoomIds.value.includes(r.room_name),
-    );
+  if (confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) {
+    rooms.value = rooms.value.filter((r) => !selectedRoomIds.value.includes(r.room_name));
     cancelSelection();
   }
 };
@@ -618,9 +577,7 @@ onMounted(() => {
 .room-card {
   border-radius: 20px;
   overflow: hidden;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
   background: white;
 }
 .room-card:hover {

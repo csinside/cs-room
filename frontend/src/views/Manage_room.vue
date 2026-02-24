@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="page-container d-flex flex-column justify-content-start align-items-center"
-  >
+  <div class="page-container d-flex flex-column justify-content-start align-items-center">
     <div>
       <h3 class="fw-bold text-primary mb-4">
         {{ isEditMode ? "Edit Room" : "Create New Room" }}
@@ -21,10 +19,14 @@
                 <i class="fas fa-cloud-upload-alt text-white"></i>
               </div>
               <h6 class="fw-bold mb-1">Click or drag images to upload</h6>
-              <small class="text-muted"
-                >PNG, JPG or JPEG (Max. 10MB per file)</small
-              >
-              <input type="file" class="file-input" multiple />
+              <small class="text-muted">PNG, JPG or JPEG (Max. 10MB per file)</small>
+              <input
+                type="file"
+                class="file-input"
+                multiple
+                accept="image/png, image/jpeg, image/jpg"
+                @change="handleFileUpload"
+              />
             </div>
 
             <div class="file-list d-flex flex-column gap-2">
@@ -33,16 +35,11 @@
                 :key="index"
                 class="file-item d-flex align-items-center px-3 py-2"
               >
-                <button
-                  class="btn delete-file-btn me-3"
-                  @click="removeFile(index)"
-                >
+                <button class="btn delete-file-btn me-3" @click="removeFile(index)">
                   <i class="fas fa-times"></i>
                 </button>
 
-                <span class="text-secondary text-truncate">{{
-                  file.name
-                }}</span>
+                <span class="text-secondary text-truncate">{{ file.name }}</span>
               </div>
             </div>
           </div>
@@ -211,6 +208,11 @@ const removeFile = (index) => {
   uploadedFiles.value.splice(index, 1);
 };
 
+const handleFileUpload = (event) => {
+  const files = Array.from(event.target.files);
+  uploadedFiles.value.push(...files);
+};
+
 const clearAll = () => {
   form.value = {
     name: "",
@@ -240,11 +242,11 @@ const handleSubmit = async () => {
     console.log("UPDATING Room ID:", route.params.id);
     console.log("Data:", form.value);
     try {
-      const response = await api.post('/admin/add_room', {
-      "room_name" : form.value.name, 
-      "capacity" : form.value.capacity, 
-      "type" : form.value.type, 
-      "description" : form.value.details
+      const response = await api.post("/admin/add_room", {
+        room_name: form.value.name,
+        capacity: form.value.capacity,
+        type: form.value.type,
+        description: form.value.details,
       });
       alert(`Update Room ${form.value.name} Success!`);
     } catch (error) {
@@ -254,14 +256,29 @@ const handleSubmit = async () => {
     // Logic การสร้างใหม่ (POST)
     console.log("CREATING New Room");
     console.log("Data:", form.value);
+    console.log("IMG", uploadedFiles.value[0]);
     try {
-      const response = await api.post('/admin/add_room', {
-      "room_name" : form.value.name, 
-      "capacity" : form.value.capacity, 
-      "type" : form.value.type, 
-      "description" : form.value.details
+      const response = await api.post("/admin/add_room", {
+        room_name: form.value.name,
+        capacity: form.value.capacity,
+        type: form.value.type,
+        description: form.value.details,
       });
-      alert(`Create Room ${form.value.name} Success!`);
+      if (response.status >= 200 && response.status < 300) {
+        if (uploadedFiles.value.length > 0) {
+          const createdRoomName = form.value.name.trim().toUpperCase();
+          if (uploadedFiles.value.length > 0) {
+            const formData = new FormData();
+            uploadedFiles.value.forEach((file) => {
+              formData.append("upload_images", file);
+            });
+            await api.post(`/admin/add_images/${createdRoomName}`, formData, {
+              headers: { "Content-Type": "multipart/form-data" },
+            });
+          }
+        }
+        alert(`Create Room ${form.value.name} Success!`);
+      }
     } catch (error) {
       console.error("Failed to creating:", error);
     }

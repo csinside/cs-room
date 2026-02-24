@@ -1,8 +1,8 @@
 from datetime import date
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
-from app.db.models import RoomData, ReservedData
+from app.db.models import RoomData, ReservedData, RoomImage
 from app.db.database import get_db
 from sqlalchemy import func, select
 
@@ -54,3 +54,19 @@ def get_reservation_data(
         return {"status": "success", "message": f"Room is free on {date}", "data": []}
 
     return data
+
+@router.get("/get_single_images/{room_name}")
+def get_room_images(room_name: str, db: Session = Depends(get_db)):
+    room_name = room_name.upper()
+    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name)).scalars().first()
+    if not image:
+        raise HTTPException(status_code=404, detail="No images for this room")
+    return Response(content=image.image_data, media_type=image.content_type)
+
+@router.get("/get_all_images/{room_name}")
+def get_room_images(room_name: str, db: Session = Depends(get_db)):
+    room_name = room_name.upper()
+    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name)).scalars().all()
+    if not image:
+        raise HTTPException(status_code=404, detail="No images for this room")
+    return Response(content=image.image_data, media_type=image.content_type)

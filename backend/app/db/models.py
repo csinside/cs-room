@@ -85,6 +85,7 @@ class RoomImage(Base):
     id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
     room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
     image_name: so.Mapped[str] = so.mapped_column(sa.String)
-    image_url: so.Mapped[str] = so.mapped_column(sa.String, nullable=False)
+    image_data: so.Mapped[bytes] = so.mapped_column(sa.LargeBinary, nullable=False)
+    content_type: so.Mapped[str] = so.mapped_column(sa.String, nullable=False)
 
     room: so.Mapped["RoomData"] = so.relationship(back_populates="images")

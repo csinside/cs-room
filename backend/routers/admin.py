@@ -1,13 +1,12 @@
-from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List, Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 from app.db.database import get_db
-from app.db.models import ReservationRequest, ReservedData, RoomData, User
+from app.db.models import ReservationRequest, ReservedData, RoomData, RoomImage, User
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
-
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user.role != "admin":
@@ -265,3 +264,27 @@ def get_admin_request_list(
     result = db.execute(statement)
     requests = result.scalars().all()
     return requests
+
+@router.post("/add_images/{room_name}")
+async def upload_room_images(
+    room_name: str, 
+    upload_images: List[UploadFile] = File(...), 
+    db: Session = Depends(get_db)
+):
+    uploaded_files_info = []
+    
+    for image in upload_images:
+        contents = await image.read()
+        
+        new_image_record = RoomImage(
+            room_name=room_name,
+            image_name=image.filename,
+            image_data=contents,
+            content_type=image.content_type
+        )
+        db.add(new_image_record)
+        
+        uploaded_files_info.append({"filename": image.filename, "size": len(contents)})
+        
+    db.commit()
+    return {"message": "Photos saved directly to database", "files": uploaded_files_info}
