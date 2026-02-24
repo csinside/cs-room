@@ -52,6 +52,11 @@ jobs:
           SQLALCHEMY_DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
           SECRET_KEY: "ci-test-key"
           ALGORITHM: HS256
+          MAIL_USERNAME: "test_user"
+          MAIL_PASSWORD: "test_password"
+          MAIL_FROM: "test@example.com"
+          MAIL_PORT: 587
+          MAIL_SERVER: "smtp.example.com"
         run: |
           cd backend
           pytest
