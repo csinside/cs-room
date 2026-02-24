@@ -66,7 +66,7 @@
 		<div class="reservation-list" v-if="paginatedData.length > 0">
       <div v-for="item in paginatedData" :key="item.id" 
           class="reservation-row position-relative" 
-          @click="openMultipleModal(item)"
+          @click="openConfirmModal(item)"
           style="cursor: pointer;">
         <div class="col-icon">
           <div :class="['icon-bg', item.admin_approved]">
@@ -116,28 +116,70 @@
       </p>
     </div>
 
-    <div v-if="showMultipleModal" class="custom-modal-overlay" @click.self="closeMultipleModal">
-      <div class="custom-modal-content animate-pop" style="max-width: 450px; padding: 40px 30px;">
-        <h4 class="fw-bold mb-4 text-center" style="color: #4C67EB;">Multiple Request for {{ selected_room_name }}</h4>
-        <div v-if="selected_multiple_request" class="text-start mb-4">
-          <div class="mb-2">
-            <span class="fw-bold text-dark">Frequency:</span> 
-            <span class="text-muted">{{ selected_multiple_request.frequency }} for {{ selected_multiple_request.every }} {{ unit }}</span>
-          </div>
-          <div class="mb-2">
-            <span class="fw-bold text-dark">Condition:</span> 
-            <span class="text-muted">{{ selected_multiple_request.condition }}</span>
-          </div>
-          <p class="fw-bold text-dark mb-2">{{ selected_multiple_request.request_size }} Requested Dates :</p>
-          <div class="date-scroll-box border rounded-3 p-3 bg-light">
-            <div v-for="(date, index) in selected_multiple_request.all_date" :key="index" class="py-1 text-muted border-bottom last-border-0">
-              <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i> {{ formatDate(date) }}
+    <transition name="modal-slide">
+      <div v-if="showConfirmModal" class="modal-overlay" @click.self="showConfirmModal = false">
+        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px;">
+          <h4 class="fw-bold text-center mb-1" style="color: #4C67EB">Reservation Detail for {{ selected_room_name }}</h4>
+          <p class="text-center text-secondary small mb-3 mt-2 pb-1" style="font-size: 16px;">Please review your reservation details</p>
+          <div class="border p-4 mb-4" style="border-width: 1px; border-radius: 16px; background-color: #F9FAFB; border-color: #F5F6F7 !important;">
+            <div class="mb-3">
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Title</label>
+              <div class="fw-bold text-secondary" style="font-size: 15px;">{{ form.title }}</div>
+            </div>
+            <div class="mb-3">
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Purpose</label>
+              <div class="text-secondary" style="font-size: 15px; line-height: 1.5;">{{ form.purpose }}</div>
+            </div>
+            <div v-if="form.user_role === 'user'" class="mb-3">
+              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Professor</label>
+              <div class="text-secondary" style="font-size: 15px;">{{ form.to_professor }}</div>
+            </div>
+
+            <hr class="text-black-50 opacity-20 my-4">
+
+            <div class="row g-3">
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Frequency</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.frequency }} <span v-if="form.frequency !== 'One-time'">for {{ form.every }} {{ unitLabel }}</span></div>
+              </div>
+              <div v-if="form.frequency !== 'Daily' && form.frequency !== 'One-time'" class="col-6">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
+                  {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}
+                </label>
+                <div class="text-secondary fw-medium text-break" style="font-size: 15px; line-height: 1.4;">
+                  {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
+                </div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Start Date</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ formattedStartDate }}</div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Time</label>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.start_time }} — {{ form.end_time }}</div>
+              </div>
+            </div>
+
+            <div v-if="previewData && previewData.length > 0" class="mt-4">
+              <label class="fw-bold text-uppercase d-block mb-2" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
+                {{ previewData.length }} Requested Date(s)
+              </label>
+              <div class="bg-white border rounded-3 p-3 custom-scroll" style="max-height: 150px; overflow-y: auto;">
+                <div v-for="(req, index) in previewData" :key="index" class="py-1 text-secondary border-bottom last-border-0" style="font-size: 14px;">
+                  <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i> {{ formatDate(req.date) }}
+                </div>
+              </div>
             </div>
           </div>
+          
+          <div class="d-flex gap-3">
+            <button @click="showConfirmModal = false" class="btn btn-primary w-100 h-12 py-3 fw-bold shadow-sm" style="border-radius: 12px; font-size: 16px;">
+              Close
+            </button>
+          </div>
         </div>
-        <button @click="closeMultipleModal" class="btn btn-primary w-100 rounded-3 py-2 fw-bold">Close</button>
       </div>
-    </div>
+    </transition>
 
     <div class="pagination" v-if="paginatedData.length > 0">
       <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">&lt;</button>
@@ -336,42 +378,102 @@ const allReservations = computed(() => {
       "filterCategory": filterCategory,
       "is_multiple_request": req.is_multiple_request,
       "multiple_request_details": req.multiple_request_details,
-      "reason": req.rejected_reason
+      "reason": req.rejected_reason,
+      "purpose": req.propose,
+      "to_professor": req.to_professor,
+      "frequency": req.frequency,
+      "every": req.every,
+      "start_time": req.start_time,
+      "end_time": req.end_time,
+      "days_of_the_weeks": req.days_of_the_weeks,
+      "days_of_the_months": req.days_of_the_months,
+      "months": req.months
     };
   });
 });
 
-const showMultipleModal = ref(false);
-const selected_multiple_request = ref(null);
+const showConfirmModal = ref(false);
+const form = ref({
+  frequency: 'One-time',
+  every: 1,
+  days_of_the_weeks: [],
+  days_of_the_months: [],
+  month: []
+});
+const previewData = ref([]);
 const selected_room_name = ref('');
 
-const openMultipleModal = (item) => {
-  // only Modal only Multiple Request 
-  if (item.is_multiple_request && item.multiple_request_details) {
-    selected_multiple_request.value = item.multiple_request_details;
-    selected_room_name.value = item.room_name;
-    showMultipleModal.value = true;
-  }
-};
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const closeMultipleModal = () => {
-  showMultipleModal.value = false;
-  selected_multiple_request.value = null;
-  selected_room_name.value = '';
-};
-
-const unit = computed(() => {
-  if (!selected_multiple_request.value) return '';
-  const details = selected_multiple_request.value;
-  const map = {
-    Daily: 'days',
-    Weekly: 'weeks',
-    Monthly: 'months',
-    Yearly: 'years'
-  };
-  const unit = map[details.frequency] || 'units';
-  return details.every > 1 ? unit : unit.slice(0, -1);
+const unitLabel = computed(() => {
+  const map = { Daily: 'days', Weekly: 'weeks', Monthly: 'months', Yearly: 'years' };
+  const unit = map[form.value.frequency] || 'units';
+  return form.value.every > 1 ? unit : unit.slice(0, -1);
 });
+
+const selectedDaysText = computed(() => {
+  if (!form.value.days_of_the_weeks) return '';
+  const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const selected = [];
+  for (let i = 1; i <= 7; i++) {
+    if (form.value.days_of_the_weeks[i] === 1) selected.push(fullDays[i - 1]);
+  }
+  return selected.length ? selected.join(', ') : 'None';
+});
+
+const monthText = computed(() => {
+  if (!form.value.days_of_the_months) return '';
+  const dates = form.value.days_of_the_months
+    .map((val, index) => val === 1 ? index : null)
+    .filter(val => val !== null);
+  return dates.length ? dates.join(', ') : 'Select...';
+});
+
+const selectedMonthsText = computed(() => {
+  if (!form.value.month) return '';
+  const selected = [];
+  for (let i = 1; i <= 12; i++) {
+    if (form.value.month[i] === 1) selected.push(months[i - 1]);
+  }
+  return selected.length ? selected.join(', ') : 'None';
+});
+
+const formattedStartDate = computed(() => {
+  if (!form.value.date) return '';
+  const d = new Date(form.value.date);
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+});
+
+const openConfirmModal = (item) => {
+  selected_room_name.value = item.room_name;
+  
+  form.value = {
+    title: item.title,
+    purpose: item.purpose || '-',
+    user_role: 'user',
+    to_professor: item.to_professor || '-',
+    frequency: item.frequency || 'One-time',
+    every: item.every || 1,
+    date: item.rawDate,
+    start_time: item.start_time,
+    end_time: item.end_time,
+    days_of_the_weeks: item.days_of_the_weeks || [-1,0,0,0,0,0,0,0],
+    days_of_the_months: item.days_of_the_months || [-1, ...Array(31).fill(0)],
+    month: item.months || [-1, ...Array(12).fill(0)]
+  };
+
+  if (item.is_multiple_request && item.multiple_request_details) {
+    previewData.value = item.multiple_request_details.all_date.map(d => ({ date: d }));
+    if (item.multiple_request_details.frequency) form.value.frequency = item.multiple_request_details.frequency;
+    if (item.multiple_request_details.every) form.value.every = item.multiple_request_details.every;
+  } else {
+    previewData.value = [{ date: item.rawDate }];
+  }
+  
+  showConfirmModal.value = true;
+};
+
 
 const formatDate = (dateStr) => {
   const date = new Date(dateStr);
@@ -889,5 +991,34 @@ onMounted(() => {
 
 .btn-primary {
   background-color: #4C67EB;
+}
+
+/* Modal Animation */
+.modal-slide-enter-active,
+.modal-slide-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-slide-enter-from,
+.modal-slide-leave-to {
+  opacity: 0;
+}
+
+.modal-slide-enter-active .modal-content {
+  animation: slide-up 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.modal-slide-leave-active .modal-content {
+  animation: slide-down 0.3s ease-in;
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-down {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
 }
 </style>
