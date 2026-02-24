@@ -17,6 +17,11 @@ const form_data = reactive({
   password: "",
 });
 
+const showPassword = ref(false);
+const togglePassword = () => {
+  showPassword.value = !showPassword.value;
+};
+
 // ฟังก์ชัน Sign In ที่มี Logic การเชื่อมต่อ API
 const handle_signin = async () => {
   loading.value = true;
@@ -140,13 +145,23 @@ const loginAsTeacher = () => {
             />
           </div>
 
-          <div class="input-group">
+          <div class="input-group password-group">
             <input
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               v-model="form_data.password"
               required
               placeholder="Password"
             />
+            <button
+              type="button"
+              class="toggle-password-btn"
+              @click="togglePassword"
+            >
+              <i
+                class="fas"
+                :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+              ></i>
+            </button>
           </div>
 
           <button type="submit" class="btn-signin btn-text" :disabled="loading">
@@ -361,9 +376,13 @@ body {
   font-size: 1rem;
   outline: none;
   transition: border-color 0.3s;
+  box-shadow: none !important;
 }
 
-.input-group input:focus {
+.input-group input:focus,
+.input-group input:active {
+  outline: none;
+  box-shadow: none !important;
   border-bottom-color: #ffef77bf; /* เปลี่ยนสีเส้นตอน Focus ให้เข้ากับ Theme */
 }
 
@@ -371,6 +390,24 @@ body {
   color: white;
   font-weight: 500;
   opacity: 0.7;
+}
+
+/* 2. แก้ปัญหาพื้นหลังสีฟ้า/เหลือง และสีฟอนต์เพี้ยน เวลากด Auto-fill ของเบราว์เซอร์ */
+.input-group input:-webkit-autofill,
+.input-group input:-webkit-autofill:hover,
+.input-group input:-webkit-autofill:focus,
+.input-group input:-webkit-autofill:active {
+  /* ใช้วิธีเปลี่ยนสีพื้นหลังให้โปร่งใส โดยดึงสีผ่าน box-shadow คลุมเข้าไปข้างใน */
+  -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+
+  /* บังคับสีฟอนต์ให้เป็นสีขาว (เนื่องจากปกติ autofill จะเปลี่ยนเป็นสีดำ) */
+  -webkit-text-fill-color: white !important;
+
+  /* หน่วงเวลาการเปลี่ยนสี background ให้นานมากๆ จนมองไม่เห็น (Trick ของ CSS) */
+  transition: background-color 5000s ease-in-out 0s;
+
+  /* ถนอมเส้นขอบล่างเอาไว้ */
+  border-bottom: 1px solid white;
 }
 
 /* ปุ่ม Login */
@@ -462,6 +499,38 @@ body {
   cursor: pointer;
   transform: scale(1.02);
   background: #f0f0f0;
+}
+
+/* --- ส่วนปุ่มดูรหัสผ่าน --- */
+.password-group {
+  position: relative; /* เพื่อให้ปุ่มตาลอยอยู่ข้างในกล่องนี้ได้ */
+}
+
+.password-group input {
+  padding-right: 35px; /* เว้นที่ว่างด้านขวา กันข้อความทับรูปตา */
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%); /* จัดให้อยู่กึ่งกลางแนวตั้งพอดี */
+  background: none;
+  border: none;
+  color: white;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 5px;
+  font-size: 1rem;
+  transition: opacity 0.2s;
+}
+
+.toggle-password-btn:hover {
+  opacity: 1;
+}
+
+.toggle-password-btn:focus {
+  outline: none;
 }
 
 /* --- Responsive --- */
