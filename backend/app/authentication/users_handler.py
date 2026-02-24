@@ -8,7 +8,7 @@ from app.db.models import User
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/signin")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/signin_backend")
 
 def get_password_hash(password: str) -> str:
     pwd_bytes = password.encode('utf-8')
