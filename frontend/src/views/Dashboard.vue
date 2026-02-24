@@ -120,23 +120,13 @@
           </template>
 
           <template v-else>
-            <button
-              class="btn custom-btn-blue px-4 shadow-sm"
-              @click="toggleSelectAll"
-            >
+            <button class="btn custom-btn-blue px-4 shadow-sm" @click="toggleSelectAll">
               {{ isAllSelected ? "Deselect All" : "Select All" }}
             </button>
-            <button
-              class="btn btn-danger px-4 shadow-sm button-size"
-              :disabled="selectedRoomIds.length === 0"
-              @click="deleteSelected"
-            >
+            <button class="btn btn-danger px-4 shadow-sm button-size" :disabled="selectedRoomIds.length === 0" @click="deleteSelected">
               Delete ({{ selectedRoomIds.length }})
             </button>
-            <button
-              class="btn btn-secondary px-4 shadow-sm button-size"
-              @click="cancelSelection"
-            >
+            <button class="btn btn-secondary px-4 shadow-sm button-size" @click="cancelSelection">
               Cancel
             </button>
           </template>
@@ -415,21 +405,25 @@ const toggleSelectAll = () => {
   }
 };
 
-const deleteSelected = () => {
-  if (
-    confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)
-  ) {
-    rooms.value = rooms.value.filter(
-      (r) => !selectedRoomIds.value.includes(r.room_name),
-    );
+const deleteSelected = async() => {
+  if (!confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) return;
+  try {
+    await Promise.all(selectedRoomIds.value.map((id) => api.delete(`/admin/${id}`)));
+    await fetchRooms();
     cancelSelection();
+  } catch (error) {
+    console.error("Failed to bulk delete:", error);
   }
 };
 
-const deleteSingle = (room_name) => {
-  if (confirm(`Delete this ${room_name} room?`)) {
-    rooms.value = rooms.value.filter((r) => r.room_name !== room_name);
-  }
+const deleteSingle = async(room_name) => {
+  if (!confirm(`Delete this ${room_name} room?`)) return;
+    try {
+      const response = await api.delete(`/admin/${room_name}`)
+      await fetchRooms();
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    }
 };
 
 onMounted(() => {
