@@ -38,13 +38,24 @@
 		approved: 22,
 		rejected: 23
 	});
+  const requests = ({});
 
   const fetchRequests = async () => {
-    try {
-      const response = await api.get("/professor/request_list");
-      requests.value = response.data; 
-    } catch (error) {
-      console.error("Failed to load reservations:", error);
+    if(localStorage.getItem("userRole") === "admin"){
+      try {
+        const response = await api.get("/admin/request_list");
+        requests.value = response.data; 
+      } catch (error) {
+        console.error("Failed to load reservations:", error);
+      }
+    }
+    if(localStorage.getItem("userRole") === "teacher"){
+      try {
+        const response = await api.get("/professor/request_list");
+        requests.value = response.data; 
+      } catch (error) {
+        console.error("Failed to load reservations:", error);
+      }
     }
   };
 
