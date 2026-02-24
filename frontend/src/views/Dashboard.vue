@@ -146,7 +146,7 @@
           <div
             class="col-12 col-lg-6"
             v-for="room in filteredRooms"
-            :key="room.id"
+            :key="room.room_name"
           >
             <div
               class="card room-card border-0 shadow-sm h-100 position-relative"
@@ -155,17 +155,23 @@
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
-                    <img :src="room.image" :alt="room.room_name" class="room-img" />
+                    <img
+                      :src="room.image"
+                      :alt="room.room_name"
+                      class="room-img"
+                    />
                   </div>
 
                   <div v-if="isSelectionMode" class="selection-overlay">
                     <div
                       class="selection-circle"
-                      :class="{ active: selectedRoomIds.includes(room.id) }"
+                      :class="{
+                        active: selectedRoomIds.includes(room.room_name),
+                      }"
                     >
                       <i
                         class="fas fa-check text-white"
-                        v-if="selectedRoomIds.includes(room.id)"
+                        v-if="selectedRoomIds.includes(room.room_name)"
                       ></i>
                     </div>
                   </div>
@@ -194,7 +200,7 @@
                             <a
                               class="dropdown-item d-flex align-items-center py-2"
                               href="#"
-                              @click.stop="editRoom(room.id)"
+                              @click.stop="editRoom(room.room_name)"
                             >
                               <i class="fas fa-pen me-3"></i> Edit
                             </a>
@@ -203,7 +209,7 @@
                             <a
                               class="dropdown-item d-flex align-items-center py-2"
                               href="#"
-                              @click.stop="deleteSingle(room.id)"
+                              @click.stop="deleteSingle(room.room_name)"
                             >
                               <i class="fas fa-trash me-3"></i> Delete
                             </a>
@@ -212,7 +218,9 @@
                       </div>
                     </div>
 
-                    <h5 class="room-title mb-2 mb-md-3">{{ room.room_name }}</h5>
+                    <h5 class="room-title mb-2 mb-md-3">
+                      {{ room.room_name }}
+                    </h5>
 
                     <div class="room-info">
                       <div
@@ -255,7 +263,9 @@
                           alt="Floor"
                           class="me-2 icon-img"
                         />
-                        <span class="small-text">{{ room.floor }}</span> <!-- TODO ไม่ทีมาให้ -->
+                        <span class="small-text">{{
+                          getFloor(room.room_name)
+                        }}</span>
                       </div>
                     </div>
                   </div>
@@ -283,11 +293,11 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
-import { useAuth } from "@/services/useAuth"; 
+import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 
 const router = useRouter();
-const { currentRole } = useAuth(); 
+const { currentRole } = useAuth();
 
 // --- Reactive State ---
 const searchQuery = ref("");
@@ -314,7 +324,7 @@ const error_message = ref("");
 //});
 
 const rooms = ref([]);
-const fetchRooms = async() => {
+const fetchRooms = async () => {
   error_message.value = "";
   try {
     const params = {
@@ -323,15 +333,32 @@ const fetchRooms = async() => {
     };
 
     const queryString = new URLSearchParams(params);
-    selectedTypes.value.forEach(type => queryString.append('room_type', type));
+    selectedTypes.value.forEach((type) =>
+      queryString.append("room_type", type),
+    );
 
     //const response = await api.get(`/room?${queryString.toString()}`);
     const response = await api.get(`/room`);
     rooms.value = response.data;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
-    error_message.value = error.response?.data?.detail || "We have problem at server";
+    error_message.value =
+      error.response?.data?.detail || "We have problem at server";
   }
+};
+
+const getFloor = (room_name) => {
+  if (!room_name) return "-";
+
+  const match = room_name.match(/\d/); // ใช้ Regex หาตัวเลขตัวแรก
+  if (match) {
+    const floor_num = match[0];
+    if (floor_num === "1") return "1st floor";
+    if (floor_num === "2") return "2nd floor";
+    if (floor_num === "3") return "3rd floor";
+    return `${floor_num}th floor`;
+  }
+  return "-";
 };
 
 // --- Computed Properties ---
@@ -340,30 +367,33 @@ const isAdmin = computed(() => currentRole.value === "admin");
 const filteredRooms = computed(() => rooms.value);
 
 const isAllSelected = computed(() => {
-  return filteredRooms.value.length > 0 && selectedRoomIds.value.length === filteredRooms.value.length;
+  return (
+    filteredRooms.value.length > 0 &&
+    selectedRoomIds.value.length === filteredRooms.value.length
+  );
 });
 
 // --- Action Functions ---
 
 // 1. ไปหน้า Create Room
 const createRoom = () => {
-  router.push({ name: 'CreateRoom' });
+  router.push({ name: "CreateRoom" });
 };
 
 // 2. ไปหน้า Edit Room (รับ ID มาด้วย)
-const editRoom = (id) => {
-  router.push({ name: 'EditRoom', params: { id: id } });
+const editRoom = (room_name) => {
+  router.push({ name: "EditRoom", params: { id: room_name } });
 };
 
 // 3. คลิกที่การ์ด (ไปหน้า Detail หรือ เลือกการ์ด)
-const handleCardClick = (id) => {
+const handleCardClick = (room_name) => {
   if (isSelectionMode.value) {
-    const index = selectedRoomIds.value.indexOf(id);
-    if (index === -1) selectedRoomIds.value.push(id);
+    const index = selectedRoomIds.value.indexOf(room_name);
+    if (index === -1) selectedRoomIds.value.push(room_name);
     else selectedRoomIds.value.splice(index, 1);
   } else {
     // ไปหน้า Detail (ใช้ name: 'RoomDetail' ตามที่ตั้งใน router)
-    router.push({ name: 'RoomDetail', params: { id: id } });
+    router.push({ name: "RoomDetail", params: { id: room_name } });
   }
 };
 
@@ -381,20 +411,24 @@ const toggleSelectAll = () => {
   if (isAllSelected.value) {
     selectedRoomIds.value = [];
   } else {
-    selectedRoomIds.value = filteredRooms.value.map((r) => r.id);
+    selectedRoomIds.value = filteredRooms.value.map((r) => r.room_name);
   }
 };
 
 const deleteSelected = () => {
-  if (confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) {
-    rooms.value = rooms.value.filter((r) => !selectedRoomIds.value.includes(r.id));
+  if (
+    confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)
+  ) {
+    rooms.value = rooms.value.filter(
+      (r) => !selectedRoomIds.value.includes(r.room_name),
+    );
     cancelSelection();
   }
 };
 
-const deleteSingle = (id) => {
-  if (confirm("Delete this room?")) {
-    rooms.value = rooms.value.filter((r) => r.id !== id);
+const deleteSingle = (room_name) => {
+  if (confirm(`Delete this ${room_name} room?`)) {
+    rooms.value = rooms.value.filter((r) => r.room_name !== room_name);
   }
 };
 

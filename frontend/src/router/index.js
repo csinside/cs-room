@@ -51,9 +51,8 @@ const routes = [
   },
   { 
     path: '/room_detail/:id', 
-    name: 'room-detail', 
+    name: 'RoomDetail', 
     component: () => import('@/views/Room_detail.vue'),
-    meta: { role: 'user' }
   },
   { 
     path: '/verify', 
