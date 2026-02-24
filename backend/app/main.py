@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from routers import (users, auth, admin, professor, room, reservation)
 from contextlib import asynccontextmanager
 from .db.init_db import create_table
-
+from app.config import settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,7 +18,7 @@ app = FastAPI(lifespan=lifespan)
 #port 8080 for Vue(Vue Cli)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:8080"],
+    allow_origins=[settings.BASE_FRONTEND_URL, settings.BASE_VUE_CLI_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -300,7 +300,7 @@ def confirm_request(
 
     try:
         db.commit()
-        return {"status": "Success", "message": f"Send {requests.more_details["request_size"]} request(s)"}
+        return {"status": "Success", "message": f"Send {requests.more_details['request_size']} request(s)"}
     except Exception as e:
         db.rollback()
         return {"status": "failed", "message": str(e)}

@@ -78,5 +78,15 @@ sentry-sdk==2.49.0          # Error tracking and performance monitoring
 fastapi-cloud-cli==0.11.0   # Cloud deployment helpers
 fastar==0.8.0               # High performance async utilities
 annotated-doc==0.0.4        # Documentation helpers
+
 fastapi-sso==0.20.0
 fastapi-mail==1.6.2
+
+# TODO Remove in production
+# ==========================================
+# TESTING & COVERAGE
+# ==========================================
+pytest==8.3.4               # The core testing framework
+pytest-cov==6.0.0           # Generates test coverage reports
+pytest-mock==3.14.0         # Easily mock functions (like sending emails)
+pytest-env==1.1.5           # Safely inject dummy environment variables during tests

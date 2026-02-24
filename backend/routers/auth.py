@@ -169,7 +169,7 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
 #@router.post('/send_mail_otp')
 async def send_email_otp(emails : EmailModel, otp : str):
     emails = emails.addresses
-    html = f"<div><h2>csRoom OTP</h2><h3>{otp}</h3><p>expired in 3 minutes</p></div>"
+    html = f"<div><h2>csRoom OTP</h2><h3>{otp}</h3><p>expired in {settings.OTP_EXPIRE_MINUTES} minutes</p></div>"
     message = create_msg(recipients=emails, subject="csRoom OTP", body=html)
     try:
         await mailService.send_message(message)
@@ -196,7 +196,7 @@ async def request_otp(formEmail: cmuMailModel, db: Session = Depends(get_db)):
 def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user), db: Session = Depends(get_db)):
 
     try:
-        payload = jwt.decode(otpData.otpToken, settings.SECRET_KEY, algorithms=settings.ALGORITHM) # Force expiration check
+        payload = jwt.decode(otpData.otpToken, settings.SECRET_KEY, algorithms=settings.ALGORITHM)
         cmu_email = payload["cmu_email"]
         otp_hash = payload["otp_hash"]
     except ExpiredSignatureError:
