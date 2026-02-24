@@ -92,9 +92,10 @@ def add_room(
     formData: RoomDataForm,
     db: Session = Depends(get_db)
 ):
-    
+
     existing_room = db.execute(
-        select(RoomData).where(func.lower(RoomData.room_name) == formData.room_name.lower())
+        select(RoomData).where(func.lower(RoomData.room_name)
+               == formData.room_name.lower())
     ).scalars().first()
 
     if existing_room:
@@ -127,19 +128,17 @@ def request_permit(
     action: str, comment: AdminCommentForm,
     db: Session = Depends(get_db)
 ):
-    
-    statement = select(ReservationRequest).where(
-        ReservationRequest.request_id.in_(request_id),
-        func.lower(ReservationRequest.professor_approved) == "approved",
-        func.lower(ReservationRequest.admin_approved) == "pending"
-    )
+
+    statement = select(ReservationRequest).where(ReservationRequest.request_id.in_(request_id))
     request = db.execute(statement).scalars().all()
     if not request:
         return {"status": "failed", "message": f"No request ID: {request_id}"}
     request = request[0]
+    date_list = request.multiple_request_details.get(
+        "all_date", [request.date])
     if action.lower() == "approved":
         request.admin_approved = action.capitalize()
-        for date in request.multiple_request_details["all_date"]:
+        for date in date_list:
             db.add(ReservedData(
                 reserved_id=request.request_id,
                 owner=request.request_by,
@@ -161,6 +160,20 @@ def request_permit(
         try:
             db.commit()
             return {"status": "success", "message": f"{action} {request_id} request(s)"}
+        except Exception as e:
+            db.rollback()
+        raise HTTPException(
+            status_code=500, detail=f"Database error: {str(e)}")
+    elif (action.lower() == "cancel"):
+        if (request.admin_approved.lower() == "approved"):
+            db.execute(delete(ReservedData).where(ReservedData.reserved_id.in_(request_id)))
+        target = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
+            "rejected_reason": "",
+            "admin_approved": "Pending"
+        }))
+        try:
+            db.commit()
+            return {"status": "success", "message": f"{action} {target.rowcount} request(s)"}
         except Exception as e:
             db.rollback()
         raise HTTPException(
