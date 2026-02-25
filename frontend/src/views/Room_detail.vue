@@ -215,8 +215,9 @@
       </div>
       
       <div class="card-footer-action">
-        <button @click="handleRequest" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm border-0">
-          Request Reservation
+        <button @click="handleRequest" :class="['btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0', form.user_role === 'admin' ? 'btn-success' : 'btn-primary']">
+          <img v-if="form.user_role === 'admin'" src="../assets/correct.png" alt="Approve" class="fas me-2" style="width: 25px; height: 25px;">
+          {{ form.user_role === 'admin' ? 'Approve Reservation' : 'Request Reservation' }}
         </button>
       </div>
 
@@ -268,10 +269,10 @@
           <p class="text-center text-secondary mb-4" style="font-size: 16px;">Would you like to proceed with this reservation request?</p>
           
           <div class="d-flex gap-3">
-            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-14 py-3 fw-bold" style="border-radius: 12px; font-size: 16px;">
+            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center" style="border-radius: 10px; font-size: 16px;">
               Cancel
             </button>
-            <button @click="confirmRequest" class="btn btn-primary w-100 h-14 py-3 fw-bold shadow-sm" style="border-radius: 12px; font-size: 16px;">
+            <button @click="confirmRequest" class="btn btn-primary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; font-size: 16px;">
               Confirm
             </button>
           </div>
@@ -563,7 +564,7 @@ const confirmRequest = async () => {
     const response = await api.post("/reservation/request_confirm", previewData.value);
     
     if (response.data.status === "Success") {
-      await alert(response.data.message);
+      // await alert(response.data.message);
       showConfirmModal.value = false;
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
@@ -711,6 +712,17 @@ const confirmRequest = async () => {
 .btn-primary:hover {
   background-color: #3b52c0 !important;
   border-color: #3b52c0 !important;
+}
+
+.btn-success {
+  background-color: #55c02b;
+  border-color: #55c02b;
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #46a322 !important;
+  border-color: #46a322 !important;
 }
 
 /* Modal Styles */
