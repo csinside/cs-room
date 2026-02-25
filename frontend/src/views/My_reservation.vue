@@ -1123,6 +1123,7 @@ onUnmounted(() => document.removeEventListener('click', closePopups));
   border: none;
   cursor: pointer;
   font-size: 14px;
+  font-weight: medium;
   transition: opacity 0.2s;
 }
 
