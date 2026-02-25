@@ -102,7 +102,7 @@
             <button class="btn btn-cancel" @click.stop="handleCancel(item.id)">Cancel</button>
           </template>
           <template v-else-if="item.filterCategory === 'Rejected'">
-            <button class="btn btn-detail" @click.stop="openDetailModal(item)">Detail</button>
+            <button class="btn btn-detail" @click.stop="openDetailModal(item.reason)">Detail</button>
           </template>
         </div>
       </div>
@@ -611,7 +611,7 @@ const showDetailModal = ref(false);
 const detailReason = ref('');
 
 const openDetailModal = (item) => {
-  detailReason.value = item.reason || 'No specific reason provided.';
+  detailReason.value = item || 'No specific reason provided.';
   showDetailModal.value = true;
 };
 
