@@ -50,7 +50,7 @@
 
             <div class="notification-list">
               <li
-                v-for="noti in notifications"
+                v-for="noti in displayedNotifications"
                 :key="noti.id"
                 class="notification-item p-3 border-bottom"
               >
@@ -58,28 +58,31 @@
                   href="#"
                   class="text-decoration-none d-flex align-items-start"
                 >
-                  <div
-                    class="icon-circle text-white me-3"
-                    :class="noti.colorClass"
-                  >
-                    <i class="fas" :class="noti.icon"></i>
-                  </div>
+                  <div class="status-dot me-3" :class="noti.colorClass"></div>
+
                   <div>
                     <p class="mb-1 text-dark text-sm fw-medium">
                       {{ noti.message }}
                     </p>
-                    <small class="text-primary fw-bold">{{ noti.time }}</small>
+                    <small class="text-muted">{{ noti.time }}</small>
                   </div>
                 </a>
               </li>
             </div>
 
-            <div class="p-2 text-center border-top bg-light rounded-bottom-4">
+            <div
+              class="p-2 text-center border-top bg-light rounded-bottom-4"
+              v-if="notifications.length > 5"
+            >
               <a
                 href="#"
                 class="text-decoration-none text-primary fw-bold text-sm"
-                >See all notifications</a
+                @click.stop.prevent="toggleShowAll"
               >
+                {{
+                  showAllNotifications ? "Show less" : "See all notifications"
+                }}
+              </a>
             </div>
           </ul>
         </div>
@@ -196,30 +199,61 @@ const clearNotification = () => {
   // api.post('/notifications/mark-read');
 };
 
-// 🌟 เพิ่ม: ข้อมูลจำลองสำหรับการแจ้งเตือน 🌟
 const notifications = ref([
   {
     id: 1,
-    message: "Your reservation for Room CSB100 is confirmed.",
+    message: "Your reservation for Room CSB100 has been approved.",
     time: "10 minutes ago",
-    icon: "fa-check",
     colorClass: "bg-success",
   },
   {
     id: 2,
-    message: "Admin has approved your request for Studio 404.",
-    time: "1 hour ago",
-    icon: "fa-thumbs-up",
-    colorClass: "bg-primary",
+    message: "Your reservation for MTG301 was rejected.",
+    time: "Yesterday",
+    colorClass: "bg-danger",
   },
   {
     id: 3,
-    message: "Meeting room MTG301 is under maintenance.",
+    message: "System maintenance scheduled for tonight.",
     time: "Yesterday",
-    icon: "fa-exclamation-triangle",
     colorClass: "bg-warning",
   },
+  {
+    id: 4,
+    message: "Your reservation for LAB202 is pending.",
+    time: "2 days ago",
+    colorClass: "bg-warning",
+  },
+  {
+    id: 5,
+    message: "Welcome to CS Room Reservation!",
+    time: "3 days ago",
+    colorClass: "bg-primary",
+  },
+  {
+    id: 6,
+    message: "Please update your profile information.",
+    time: "1 week ago",
+    colorClass: "bg-primary",
+  },
 ]);
+
+const showAllNotifications = ref(false);
+
+// ฟังก์ชันสลับสถานะ ดู 5 อัน / ดูทั้งหมด
+const toggleShowAll = () => {
+  showAllNotifications.value = !showAllNotifications.value;
+};
+
+// Computed สำหรับกรองจำนวนที่จะแสดงผล
+const displayedNotifications = computed(() => {
+  // ถ้ากดดูทั้งหมด ให้ส่งข้อมูลกลับไปทั้งหมด
+  if (showAllNotifications.value) {
+    return notifications.value;
+  }
+  // ถ้ายังไม่กด ให้ส่งกลับไปแค่ 5 อันแรก (ใช้ slice(0, 5))
+  return notifications.value.slice(0, 5);
+});
 
 const logout = () => {
   isLoggedIn.value = false;

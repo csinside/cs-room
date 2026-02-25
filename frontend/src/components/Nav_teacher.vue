@@ -25,13 +25,71 @@
       </div>
 
       <div class="right-group">
-        <router-link to="/dashboard" class="icon-btn" @click="clearNotification">
-          <div class="relative">
-            <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
-            <span v-if="hasNewNotification" class="noti-dot"></span>
-          </div>
-        </router-link>
+        <div class="dropdown">
+          <a
+            href="#"
+            class="icon-btn"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            data-bs-display="static"
+            @click.prevent="clearNotification"
+          >
+            <div class="relative">
+              <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
+              <span v-if="hasNewNotification" class="noti-dot"></span>
+            </div>
+          </a>
 
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-0 notification-menu"
+          >
+            <div
+              class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white rounded-top-4"
+            >
+              <h6 class="mb-0 fw-bold fs-5">Notifications</h6>
+              <a href="#" class="text-primary text-decoration-none small"
+                >Mark all as read</a
+              >
+            </div>
+
+            <div class="notification-list">
+              <li
+                v-for="noti in displayedNotifications"
+                :key="noti.id"
+                class="notification-item p-3 border-bottom"
+              >
+                <a
+                  href="#"
+                  class="text-decoration-none d-flex align-items-start"
+                >
+                  <div class="status-dot me-3" :class="noti.colorClass"></div>
+
+                  <div>
+                    <p class="mb-1 text-dark text-sm fw-medium">
+                      {{ noti.message }}
+                    </p>
+                    <small class="text-muted">{{ noti.time }}</small>
+                  </div>
+                </a>
+              </li>
+            </div>
+
+            <div
+              class="p-2 text-center border-top bg-light rounded-bottom-4"
+              v-if="notifications.length > 5"
+            >
+              <a
+                href="#"
+                class="text-decoration-none text-primary fw-bold text-sm"
+                @click.stop.prevent="toggleShowAll"
+              >
+                {{
+                  showAllNotifications ? "Show less" : "See all notifications"
+                }}
+              </a>
+            </div>
+          </ul>
+        </div>
         <div class="dropdown">
           <a
             href="#"
@@ -79,7 +137,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 
@@ -92,13 +150,59 @@ const clearNotification = () => {
   hasNewNotification.value = false; // ปิดจุดแดงเมื่อกด
 };
 
-const { logout:authLogOut } = useAuth();
+const notifications = ref([
+  {
+    id: 1,
+    message: "New approval request for Room CSB100.",
+    time: "10 minutes ago",
+    colorClass: "bg-success",
+  },
+  {
+    id: 2,
+    message: "Meeting room MTG301 is under maintenance.",
+    time: "Yesterday",
+    colorClass: "bg-danger",
+  },
+  {
+    id: 3,
+    message: "System maintenance scheduled for tonight.",
+    time: "Yesterday",
+    colorClass: "bg-warning",
+  },
+  {
+    id: 4,
+    message: "Approval request for LAB202 is pending.",
+    time: "2 days ago",
+    colorClass: "bg-warning",
+  },
+  {
+    id: 5,
+    message: "Welcome to CS Room Reservation!",
+    time: "3 days ago",
+    colorClass: "bg-primary",
+  },
+  {
+    id: 6,
+    message: "Please review the new policy updates.",
+    time: "1 week ago",
+    colorClass: "bg-primary",
+  },
+]);
 
-// ฟังก์ชัน Logout ที่ถูกต้อง
-//const handleLogout = () => {
-//  setRole(""); // ล้างค่า Role ใน Global State และ LocalStorage
-//  router.push("/signin"); // เด้งไปหน้า Login
-//};
+const showAllNotifications = ref(false);
+
+const toggleShowAll = () => {
+  showAllNotifications.value = !showAllNotifications.value;
+};
+
+const displayedNotifications = computed(() => {
+  if (showAllNotifications.value) {
+    return notifications.value;
+  }
+  return notifications.value.slice(0, 5);
+});
+
+const { logout:authLogOut } = useAuth();
 
 onMounted(() => {
   // เช็คเพื่อความชัวร์ (เผื่ออนาคตมีการเปลี่ยน Logic)
@@ -116,6 +220,5 @@ const logout = () => {
 </script>
 
 <style>
-/* เรียกใช้ CSS ตัวเดียวกับ User เพื่อให้หน้าตาเหมือนกันเป๊ะ */
 @import "@/css/navbar.css";
 </style>
