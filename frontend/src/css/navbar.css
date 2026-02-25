@@ -102,6 +102,23 @@
   border: 1px solid white;
 }
 
+/* --- Notification Dropdown --- */
+.notification-menu {
+  width: 360px; /* ขนาดความกว้างกล่องแจ้งเตือน */
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+}
+
+.notification-menu.show {
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* --- ส่วนที่เหลือคงเดิม --- */
+.notification-list {
+  overflow-y: auto;
+  max-height: 400px;
+}
 /* Profile */
 .profile-img {
   width: 38px;

@@ -34,10 +34,10 @@
       </div>
 
       <div class="right-group">
-        <router-link to="/dashboard" class="icon-btn">
+        <router-link to="/dashboard" class="icon-btn" @click="clearNotification">
           <div class="relative">
             <img src="@/assets/bell.png" alt="Bell Icon" class="bell-icon" />
-            <span class="noti-dot"></span>
+            <span v-if="hasNewNotification" class="noti-dot"></span>
           </div>
         </router-link>
 
@@ -90,22 +90,36 @@
 </template>
 
 <script setup>
+import { ref, computed } from "vue"; // เพิ่ม import ref, computed
 import { useRouter } from "vue-router";
-import { useAuth } from "@/services/useAuth"; // เรียกใช้ Composable
+import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
-const { logout: authLogOut } = useAuth();
+// ดึง currentRole ออกมาจาก useAuth ด้วย (ถ้าใน useAuth มีให้ใช้)
+const { currentRole: authRole, logout: authLogOut } = useAuth(); 
 
-// ฟังก์ชัน Logout ที่ถูกต้อง
-//const handleLogout = () => {
-//  setRole(""); // ล้างค่า Role ใน Global State และ LocalStorage
-//  router.push("/signin"); // เด้งไปหน้า Login
-//};
+// --- 1. จัดการเรื่อง Role และสถานะ Login ---
+const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
+const currentRole = computed(() => authRole?.value || userRoleRef.value);
 
+const isLoggedIn = computed(() => {
+  return localStorage.getItem("user_token") || (currentRole.value && currentRole.value !== "guest");
+});
+
+// --- 2. จัดการเรื่องกระดิ่งแจ้งเตือน ---
+const hasNewNotification = ref(true); // ตั้งค่าเริ่มต้นให้มีจุดแดง
+
+const clearNotification = () => {
+  hasNewNotification.value = false; // ปิดจุดแดงเมื่อกด
+};
+
+// --- 3. ฟังก์ชัน Logout ---
 const handleLogout = () => {
-  isLoggedIn.value = false;
+  // ไม่ต้องแก้ค่า isLoggedIn.value โดยตรงถ้าใช้ computed
+  // ให้ลบ Token/Role ผ่าน authLogOut แล้วเตะออกได้เลย
   authLogOut();
   router.push("/signin");
+  window.location.href = "/signin"; // บังคับรีเฟรชหน้าเพื่อให้ state ทั้งหมดคลีน
 };
 </script>
 

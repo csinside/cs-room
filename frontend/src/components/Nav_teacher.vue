@@ -25,10 +25,10 @@
       </div>
 
       <div class="right-group">
-        <router-link to="/dashboard" class="icon-btn">
+        <router-link to="/dashboard" class="icon-btn" @click="clearNotification">
           <div class="relative">
             <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
-            <span class="noti-dot"></span>
+            <span v-if="hasNewNotification" class="noti-dot"></span>
           </div>
         </router-link>
 
@@ -86,6 +86,12 @@ import { useAuth } from "@/services/useAuth";
 const router = useRouter();
 const isLoggedIn = ref(true); // Teacher เข้ามาหน้านี้แปลว่าต้อง Login แล้ว
 const userName = ref("Teacher1"); // Default Mock name
+const hasNewNotification = ref(true); // ตั้งค่าเริ่มต้นให้มีจุดแดง
+
+const clearNotification = () => {
+  hasNewNotification.value = false; // ปิดจุดแดงเมื่อกด
+};
+
 const { logout:authLogOut } = useAuth();
 
 // ฟังก์ชัน Logout ที่ถูกต้อง

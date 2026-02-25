@@ -21,12 +21,68 @@
       </div>
 
       <div class="right-group">
-        <router-link to="/dashboard" class="icon-btn">
-          <div class="relative">
-            <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
-            <span class="noti-dot"></span>
-          </div>
-        </router-link>
+        <div class="dropdown">
+          <a
+            href="#"
+            class="icon-btn"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            data-bs-display="static"
+            @click.prevent="clearNotification"
+          >
+            <div class="relative">
+              <img src="../assets/bell.png" alt="Bell Icon" class="bell-icon" />
+              <span v-if="hasNewNotification" class="noti-dot"></span>
+            </div>
+          </a>
+
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 rounded-4 p-0 notification-menu"
+          >
+            <div
+              class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white rounded-top-4"
+            >
+              <h6 class="mb-0 fw-bold fs-5">Notifications</h6>
+              <a href="#" class="text-primary text-decoration-none small"
+                >Mark all as read</a
+              >
+            </div>
+
+            <div class="notification-list">
+              <li
+                v-for="noti in notifications"
+                :key="noti.id"
+                class="notification-item p-3 border-bottom"
+              >
+                <a
+                  href="#"
+                  class="text-decoration-none d-flex align-items-start"
+                >
+                  <div
+                    class="icon-circle text-white me-3"
+                    :class="noti.colorClass"
+                  >
+                    <i class="fas" :class="noti.icon"></i>
+                  </div>
+                  <div>
+                    <p class="mb-1 text-dark text-sm fw-medium">
+                      {{ noti.message }}
+                    </p>
+                    <small class="text-primary fw-bold">{{ noti.time }}</small>
+                  </div>
+                </a>
+              </li>
+            </div>
+
+            <div class="p-2 text-center border-top bg-light rounded-bottom-4">
+              <a
+                href="#"
+                class="text-decoration-none text-primary fw-bold text-sm"
+                >See all notifications</a
+              >
+            </div>
+          </ul>
+        </div>
 
         <div class="dropdown">
           <a
@@ -129,27 +185,41 @@ const userName = computed(() => {
   );
 });
 
-//const userName = ref("");
-//onMounted(() => {
-//  const role = localStorage.getItem("userRole");
-//  const role = currentRole.value;
-//
-//  if (role) {
-//    isLoggedIn.value = true;
-//    if (role === 'user') {
-//      userName.value = "Student1";
-//    } else if (role === 'teacher') {
-//      userName.value = "Teacher1";
-//    } else if (role === 'admin') {
-//      userName.value = "Admin1";
-//    } else if (role === 'unverified'){
-//      userName.value = currentUser.value + "Unverified1";
-//    }
-//  } else {
-//    isLoggedIn.value = false;
-//    userName.value = "";
-//  }
-//});
+// --- เพิ่มระบบแจ้งเตือนตรงนี้ ---
+// สมมติว่ามีแจ้งเตือนใหม่เข้ามา (ของจริงอาจจะดึงค่าตั้งต้นมาจาก API)
+const hasNewNotification = ref(true);
+
+// ฟังก์ชันเมื่อกดที่กระดิ่ง
+const clearNotification = () => {
+  hasNewNotification.value = false; // ปิดจุดแดง
+  // TODO: ถ้ามี API สำหรับเคลียร์แจ้งเตือน (Mark as read) ให้ใส่ตรงนี้ได้เลย
+  // api.post('/notifications/mark-read');
+};
+
+// 🌟 เพิ่ม: ข้อมูลจำลองสำหรับการแจ้งเตือน 🌟
+const notifications = ref([
+  {
+    id: 1,
+    message: "Your reservation for Room CSB100 is confirmed.",
+    time: "10 minutes ago",
+    icon: "fa-check",
+    colorClass: "bg-success",
+  },
+  {
+    id: 2,
+    message: "Admin has approved your request for Studio 404.",
+    time: "1 hour ago",
+    icon: "fa-thumbs-up",
+    colorClass: "bg-primary",
+  },
+  {
+    id: 3,
+    message: "Meeting room MTG301 is under maintenance.",
+    time: "Yesterday",
+    icon: "fa-exclamation-triangle",
+    colorClass: "bg-warning",
+  },
+]);
 
 const logout = () => {
   isLoggedIn.value = false;
