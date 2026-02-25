@@ -140,14 +140,14 @@
             <div class="row g-3">
               <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
                 <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Frequency</label>
-                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.frequency }} <span v-if="form.frequency !== 'One-time'">for {{ form.every }} {{ unitLabel }}</span></div>
+                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.frequency }} for {{ form.every }} {{ unitLabel }}</div>
               </div>
-              <div v-if="form.frequency !== 'Daily' && form.frequency !== 'One-time'" class="col-6">
+              <div v-if="form.frequency !== 'Daily'" class="col-6">
                 <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
                   {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}
                 </label>
                 <div class="text-secondary fw-medium text-break" style="font-size: 15px; line-height: 1.4;">
-                  {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
+                  {{ form.condition ? formattedConditionText : (form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText)) }}
                 </div>
               </div>
               <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
@@ -160,20 +160,20 @@
               </div>
             </div>
 
-            <div v-if="previewData && previewData.length > 0" class="mt-4">
+            <div v-if="previewData && previewData.length > 1" class="mt-4">
               <label class="fw-bold text-uppercase d-block mb-2" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
-                {{ previewData.length }} Requested Date(s)
+                {{ previewData.length }} Requested Dates
               </label>
-              <div class="bg-white border rounded-3 p-3 custom-scroll" style="max-height: 150px; overflow-y: auto;">
-                <div v-for="(req, index) in previewData" :key="index" class="py-1 text-secondary border-bottom last-border-0" style="font-size: 14px;">
+              <div class="bg-white border rounded-3 p-3 pt-1 pb-1 custom-scroll" style="max-height: 150px; overflow-y: auto;">
+                <div v-for="(req, index) in previewData" :key="index" class="py-1 text-secondary border-bottom last-border-0" style="font-size: 15px;">
                   <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i> {{ formatDate(req.date) }}
                 </div>
               </div>
             </div>
           </div>
           
-          <div class="d-flex gap-3">
-            <button @click="showConfirmModal = false" class="btn btn-primary w-100 h-12 py-3 fw-bold shadow-sm" style="border-radius: 12px; font-size: 16px;">
+          <div class="d-flex justify-content-center">
+            <button @click="showConfirmModal = false" class="btn btn-primary w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="border-radius: 10px; font-size: 16px;">
               Close
             </button>
           </div>
@@ -362,7 +362,6 @@ const allReservations = computed(() => {
     const email = users.value.succeeded_requests && users.value.succeeded_requests.length > 0 
                   ? users.value.succeeded_requests[0].request_by 
                   : "Unknown";
-
     return {
       "id": req.request_id,
       "title": req.title,
@@ -381,10 +380,10 @@ const allReservations = computed(() => {
       "reason": req.rejected_reason,
       "purpose": req.propose,
       "to_professor": req.to_professor,
-      "frequency": req.frequency,
+      "frequency": req.frequency ? req.frequency.charAt(0).toUpperCase() + req.frequency.slice(1) : req.frequency,
       "every": req.every,
-      "start_time": req.start_time,
-      "end_time": req.end_time,
+      "start_time": req.start_time ? req.start_time.slice(0, 5) : '',
+      "end_time": req.end_time ? req.end_time.slice(0, 5) : '',
       "days_of_the_weeks": req.days_of_the_weeks,
       "days_of_the_months": req.days_of_the_months,
       "months": req.months
@@ -394,11 +393,12 @@ const allReservations = computed(() => {
 
 const showConfirmModal = ref(false);
 const form = ref({
-  frequency: 'One-time',
+  frequency: '',
   every: 1,
   days_of_the_weeks: [],
   days_of_the_months: [],
-  month: []
+  month: [],
+  condition: ''
 });
 const previewData = ref([]);
 const selected_room_name = ref('');
@@ -414,11 +414,13 @@ const unitLabel = computed(() => {
 
 const selectedDaysText = computed(() => {
   if (!form.value.days_of_the_weeks) return '';
+  console.log('form.value.days_of_the_weeks:', form.value.days_of_the_weeks);
   const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const selected = [];
   for (let i = 1; i <= 7; i++) {
     if (form.value.days_of_the_weeks[i] === 1) selected.push(fullDays[i - 1]);
   }
+  console.log('Selected Days:', selected);
   return selected.length ? selected.join(', ') : 'None';
 });
 
@@ -427,7 +429,7 @@ const monthText = computed(() => {
   const dates = form.value.days_of_the_months
     .map((val, index) => val === 1 ? index : null)
     .filter(val => val !== null);
-  return dates.length ? dates.join(', ') : 'Select...';
+  return dates.length ? dates.join(', ') : 'None';
 });
 
 const selectedMonthsText = computed(() => {
@@ -445,28 +447,72 @@ const formattedStartDate = computed(() => {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 });
 
+const formattedConditionText = computed(() => {
+  if (!form.value.condition) return '';
+
+  const condition = form.value.condition;
+  const frequency = form.value.frequency;
+
+  let match;
+
+  switch (frequency) {
+    case 'Weekly':
+      match = condition.match(/^Select (.*) of each week$/);
+      if (match && match[1]) {
+        return match[1].replace(/[\[\]]/g, '').trim();
+      }
+      break;
+    case 'Monthly':
+      match = condition.match(/^Select day (.*) of each month$/);
+      if (match && match[1]) {
+        return match[1].replace(/[\[\]]/g, '').trim();
+      }
+      break;
+    case 'Yearly':
+      match = condition.match(/^Select (.*) of each year$/);
+      if (match && match[1]) {
+        const content = match[1].replace(/[\[\]]/g, '').trim();
+        if (/^[\d, ]+$/.test(content)) {
+          const monthIndices = content.split(',').map(n => parseInt(n.trim(), 10));
+          return monthIndices.map(i => months[i - 1]).join(', ');
+        }
+        return content;
+      }
+      break;
+  }
+  return condition;
+});
+
 const openConfirmModal = (item) => {
   selected_room_name.value = item.room_name;
   
   form.value = {
     title: item.title,
     purpose: item.purpose || '-',
-    user_role: 'user',
+    user_role: localStorage.getItem("userRole"),
     to_professor: item.to_professor || '-',
-    frequency: item.frequency || 'One-time',
+    frequency: item.frequency || 'Daily',
     every: item.every || 1,
     date: item.rawDate,
     start_time: item.start_time,
     end_time: item.end_time,
     days_of_the_weeks: item.days_of_the_weeks || [-1,0,0,0,0,0,0,0],
     days_of_the_months: item.days_of_the_months || [-1, ...Array(31).fill(0)],
-    month: item.months || [-1, ...Array(12).fill(0)]
+    month: item.months || [-1, ...Array(12).fill(0)],
+    condition: ''
   };
 
   if (item.is_multiple_request && item.multiple_request_details) {
     previewData.value = item.multiple_request_details.all_date.map(d => ({ date: d }));
-    if (item.multiple_request_details.frequency) form.value.frequency = item.multiple_request_details.frequency;
+    if (item.multiple_request_details.frequency) {
+      const freq = item.multiple_request_details.frequency;
+      form.value.frequency = freq.charAt(0).toUpperCase() + freq.slice(1);
+    }
     if (item.multiple_request_details.every) form.value.every = item.multiple_request_details.every;
+    if (item.multiple_request_details.days_of_the_weeks) form.value.days_of_the_weeks = item.multiple_request_details.days_of_the_weeks;
+    if (item.multiple_request_details.days_of_the_months) form.value.days_of_the_months = item.multiple_request_details.days_of_the_months;
+    if (item.multiple_request_details.months) form.value.month = item.multiple_request_details.months;
+    if (item.multiple_request_details.condition) form.value.condition = item.multiple_request_details.condition;
   } else {
     previewData.value = [{ date: item.rawDate }];
   }
@@ -991,6 +1037,12 @@ onMounted(() => {
 
 .btn-primary {
   background-color: #4C67EB;
+  border-color: #4C67EB;
+}
+
+.btn-primary:hover {
+  background-color: #3b52c0 !important;
+  border-color: #3b52c0 !important;
 }
 
 /* Modal Animation */

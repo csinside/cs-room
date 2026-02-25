@@ -536,12 +536,15 @@ const handleRequest = async () => {
       to_professor: form.value.to_professor
     };
 
+    console.log("Sending preview request with payload:", payload);
+
     const response = await api.post("/reservation/request_preview", payload, {
       headers : { Authorization: `Bearer ${localStorage.getItem('user_token')}`}
     });
     if (response.data.is_valid) {
       // Store the preview data so confirmRequest can use it
       previewData.value = response.data.succeeded_requests;
+      console.log("Preview Response:", response.data);
       showConfirmModal.value = true;
     } else {
       const failedDates = response.data.failed_requests.join(', ');
