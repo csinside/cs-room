@@ -189,7 +189,8 @@
       </div>
     </transition>
 
-    <!-- Edit Modal -->
+    <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
+		<!-- POP UP - Edit Reservation-->
     <transition name="modal-slide">
       <div v-if="showEditModal" class="modal-overlay" @click.self="showEditModal = false">
         <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 500px; max-height: 90vh; overflow-y: auto;">
@@ -318,6 +319,21 @@
       </div>
     </transition>
 
+    <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
+		<!-- POP UP - Rejected Reason -->
+    <div v-if="showDetailModal" class="custom-modal-overlay" @click.self="closeDetailModal">
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper">
+          <i class="fas fa-times"></i>
+        </div>
+        <h2 class="modal-title">Rejected!</h2>
+        <p class="modal-description">{{ detailReason }}</p>
+        <button @click="closeDetailModal" class="btn-modal-action">Close</button>
+      </div>
+    </div>
+    
+    <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
+		<!-- Pagination -->
     <div class="pagination" v-if="paginatedData.length > 0">
       <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">&lt;</button>
       <div class="page-numbers">
@@ -329,17 +345,7 @@
       </div>
       <button @click="currentPage++" :disabled="currentPage >= totalPages" class="page-nav">&gt;</button>
     </div>
-
-    <div v-if="showDetailModal" class="custom-modal-overlay" @click.self="closeDetailModal">
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper">
-          <i class="fas fa-times"></i>
-        </div>
-        <h2 class="modal-title">Rejected!</h2>
-        <p class="modal-description">{{ detailReason }}</p>
-        <button @click="closeDetailModal" class="btn-modal-action">Close</button>
-      </div>
-    </div>
+    
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
 		<!-- Room not found -->
     <div v-else class="text-center py-5 not-found-wrapper">
