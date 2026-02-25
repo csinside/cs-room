@@ -1074,11 +1074,10 @@ onUnmounted(() => document.removeEventListener('click', closePopups));
 /* จัดสัดส่วน Column */
 .col-icon { flex: 0.5; }
 .col-title { flex: 1.5; }
-.col-datetime { flex: 1.5; display: flex; flex-direction: column; align-items: center; }
-/* .col-username { flex: 1.5; text-align: center; } */
+.col-datetime { flex: 1.0; display: flex; flex-direction: column; align-items: center; }
 .col-request-size { flex: 1.5; text-align: center; }
 .col-status { flex: 1.5; text-align: center; }
-.col-actions { flex: 1.5; display: flex; gap: 10px; justify-content: flex-end; }
+.col-actions { flex: 1.0; display: flex; gap: 10px; justify-content: flex-end; }
 
 .icon-bg {
   width: 45px;
