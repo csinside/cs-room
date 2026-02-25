@@ -686,10 +686,10 @@
                     @click.stop="selectProfessor(prof)"
                     :class="[
                       'popup-item list-item',
-                      form.to_professor === prof ? 'active' : '',
+                      form.to_professor === prof.name ? 'active' : '',
                     ]"
                   >
-                    {{ prof }}
+                    {{ prof.name }}
                   </div>
                 </div>
               </div>
@@ -781,7 +781,8 @@ import { useAuth } from "@/services/useAuth";
 import requestList from "@/moc-data/user_request_list.json";
 import allRoom from "@/moc-data/all_room.json";
 import allUser from "@/moc-data/user_request.json";
-import professors from "@/moc-data/professor_list.json";
+
+const professorsList = ref("");
 
 //import adminRequest from '@/moc-data/admin_request.json';
 //const requests = ref(requestList)
@@ -848,6 +849,15 @@ const fetchRequests = async () => {
   //    console.error("Failed to load Admin reservations:", error);
   //  }
   //}
+};
+
+const fetchProfessorsData = async () => {
+  try {
+    const response = await api.get("/users/get_active_professor");
+    professorsList.value = response.data;
+  } catch (error) {
+    console.error("Failed to load professorsList:", error);
+  }
 };
 
 const handleCancel = (item) => {
@@ -1031,9 +1041,13 @@ const hasSecondColumn = computed(() =>
 );
 
 const filteredProfessors = computed(() => {
-  if (!professorSearch.value) return professors;
-  return professors.filter((p) =>
-    p.toLowerCase().includes(professorSearch.value.toLowerCase())
+  const profArray = Object.entries(professorsList.value).map(([email, name]) => ({
+    email,
+    name,
+  }));
+  if (!professorSearch.value) return profArray;
+  return profArray.filter((p) =>
+    p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
 
@@ -1237,7 +1251,7 @@ const selectTime = (field, time) => {
   }
 };
 const selectProfessor = (prof) => {
-  form.value.to_professor = prof;
+  form.value.to_professor = prof.email;
   activePopup.value = null;
 };
 const toggleDay = (day) => {
@@ -1422,6 +1436,7 @@ const closeDetailModal = () => {
 
 onMounted(() => {
   fetchRequests();
+  fetchProfessorsData();
   document.addEventListener("click", closePopups);
 });
 onUnmounted(() => document.removeEventListener("click", closePopups));
