@@ -207,7 +207,7 @@
           </div>
           <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
             <div class="list-scroll custom-scroll">
-              <div v-for="prof in filteredProfessors" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof ? 'active' : '']">{{ prof }}</div>
+              <div v-for="prof in filteredProfessors" :key="prof.email" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof.email ? 'active' : '']">{{ prof.name }}</div>
               <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
             </div>
           </div>
@@ -339,14 +339,21 @@ const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
 
-watch(() => form.value.to_professor, (newVal) => {
-  professorSearch.value = newVal;
-});
+const activeProfessors = ref({});
+const fetchActiveProfessors = async () => {
+  try {
+    const response = await api.get("/users/get_active_professor");
+    activeProfessors.value = response.data;
+  } catch (error) {
+    console.error("Failed to load active professors:", error);
+  }
+};
 
 const filteredProfessors = computed(() => {
-  if (!professorSearch.value) return professor;
-  return professor.filter(p => 
-    p.toLowerCase().includes(professorSearch.value.toLowerCase())
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  if (!professorSearch.value) return profArray;
+  return profArray.filter(p => 
+    p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
 
@@ -439,6 +446,7 @@ const closePopups = () => {
 
 onMounted(() => {
   document.addEventListener('click', closePopups);
+  fetchActiveProfessors();
 });
 
 onUnmounted(() => {
@@ -469,7 +477,8 @@ const selectFrequency = (freq) => {
 };
 
 const selectProfessor = (prof) => {
-  form.value.to_professor = prof;
+  form.value.to_professor = prof.email;
+  professorSearch.value = prof.name;
   activePopup.value = null;
   errors.value.to_professor = '';
 };
