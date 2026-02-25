@@ -207,7 +207,7 @@
           </div>
           <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
             <div class="list-scroll custom-scroll">
-              <div v-for="prof in filteredProfessors" :key="prof" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof ? 'active' : '']">{{ prof }}</div>
+              <div v-for="prof in filteredProfessors" :key="prof.email" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof.email ? 'active' : '']">{{ prof.name }}</div>
               <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
             </div>
           </div>
@@ -215,8 +215,9 @@
       </div>
       
       <div class="card-footer-action">
-        <button @click="handleRequest" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm border-0">
-          Request Reservation
+        <button @click="handleRequest" :class="['btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0', form.user_role === 'admin' ? 'btn-success' : 'btn-primary']">
+          <img v-if="form.user_role === 'admin'" src="../assets/correct.png" alt="Approve" class="fas me-2" style="width: 25px; height: 25px;">
+          {{ form.user_role === 'admin' ? 'Approve Reservation' : 'Request Reservation' }}
         </button>
       </div>
 
@@ -268,10 +269,10 @@
           <p class="text-center text-secondary mb-4" style="font-size: 16px;">Would you like to proceed with this reservation request?</p>
           
           <div class="d-flex gap-3">
-            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-14 py-3 fw-bold" style="border-radius: 12px; font-size: 16px;">
+            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center" style="border-radius: 10px; font-size: 16px;">
               Cancel
             </button>
-            <button @click="confirmRequest" class="btn btn-primary w-100 h-14 py-3 fw-bold shadow-sm" style="border-radius: 12px; font-size: 16px;">
+            <button @click="confirmRequest" class="btn btn-primary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; font-size: 16px;">
               Confirm
             </button>
           </div>
@@ -338,14 +339,21 @@ const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
 
-watch(() => form.value.to_professor, (newVal) => {
-  professorSearch.value = newVal;
-});
+const activeProfessors = ref({});
+const fetchActiveProfessors = async () => {
+  try {
+    const response = await api.get("/users/get_active_professor");
+    activeProfessors.value = response.data;
+  } catch (error) {
+    console.error("Failed to load active professors:", error);
+  }
+};
 
 const filteredProfessors = computed(() => {
-  if (!professorSearch.value) return professor;
-  return professor.filter(p => 
-    p.toLowerCase().includes(professorSearch.value.toLowerCase())
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  if (!professorSearch.value) return profArray;
+  return profArray.filter(p => 
+    p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
 
@@ -438,6 +446,7 @@ const closePopups = () => {
 
 onMounted(() => {
   document.addEventListener('click', closePopups);
+  fetchActiveProfessors();
 });
 
 onUnmounted(() => {
@@ -468,7 +477,8 @@ const selectFrequency = (freq) => {
 };
 
 const selectProfessor = (prof) => {
-  form.value.to_professor = prof;
+  form.value.to_professor = prof.email;
+  professorSearch.value = prof.name;
   activePopup.value = null;
   errors.value.to_professor = '';
 };
@@ -536,12 +546,15 @@ const handleRequest = async () => {
       to_professor: form.value.to_professor
     };
 
+    console.log("Sending preview request with payload:", payload);
+
     const response = await api.post("/reservation/request_preview", payload, {
       headers : { Authorization: `Bearer ${localStorage.getItem('user_token')}`}
     });
     if (response.data.is_valid) {
       // Store the preview data so confirmRequest can use it
       previewData.value = response.data.succeeded_requests;
+      console.log("Preview Response:", response.data);
       showConfirmModal.value = true;
     } else {
       const failedDates = response.data.failed_requests.join(', ');
@@ -560,7 +573,7 @@ const confirmRequest = async () => {
     const response = await api.post("/reservation/request_confirm", previewData.value);
     
     if (response.data.status === "Success") {
-      await alert(response.data.message);
+      // await alert(response.data.message);
       showConfirmModal.value = false;
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
@@ -708,6 +721,17 @@ const confirmRequest = async () => {
 .btn-primary:hover {
   background-color: #3b52c0 !important;
   border-color: #3b52c0 !important;
+}
+
+.btn-success {
+  background-color: #55c02b;
+  border-color: #55c02b;
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #46a322 !important;
+  border-color: #46a322 !important;
 }
 
 /* Modal Styles */
