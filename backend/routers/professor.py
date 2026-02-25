@@ -70,8 +70,10 @@ def request_permit(
 
 
 @router.get('/request_list', response_model=list[RequestList])
-def get_request_list(db: Session = Depends(get_db)):
-    statement = select(ReservationRequest).order_by(ReservationRequest.request_at.desc())
+def get_request_list(db: Session = Depends(get_db), user: User=Depends(get_current_user)):
+    statement = select(ReservationRequest).where(
+        ReservationRequest.to_professor == user.cmu_email
+        ).order_by(ReservationRequest.request_at.desc())
     requests = db.execute(statement).scalars().all()
     if not requests:
         return []         
