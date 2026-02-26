@@ -658,39 +658,26 @@
               }}</span></label
             >
             <div class="position-relative">
-              <div
-                @click.stop="togglePopup('professor')"
-                class="form-control bg-white shadow-sm py-2 text-start d-flex align-items-center border"
-              >
-                <i class="fas fa-user-tie me-2" style="color: #626067"></i
-                ><input
-                  type="text"
+              <div @click.stop
+                :class="['form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
+                activePopup === 'professor' ? 'input-active' : '', 
+                errors.to_professor ? 'border border-danger' : 'border']">
+                <i class="fas fa-user-tie me-2" style="color: #626067"></i>
+                <input 
+                  type="text" 
                   v-model="professorSearch"
-                  @input="
-                    activePopup = 'professor';
-                    form.to_professor = professorSearch;
-                  "
-                  class="border-0 w-100 p-0 bg-transparent shadow-none"
-                  style="outline: none"
+                  @focus="handleProfessorFocus"
+                  @input="onSearchInput"
+                  class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
+                  style="outline: none; color: #626067;"
                   placeholder="Select Professor"
-                /><i class="fas fa-chevron-down small ms-2"></i>
+                />
+                <i class="fas fa-chevron-down small ms-2" style="cursor: pointer;" @click.stop="togglePopup('professor')"></i>
               </div>
-              <div
-                v-if="activePopup === 'professor'"
-                class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden w-100"
-              >
+              <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden w-100">
                 <div class="list-scroll custom-scroll">
-                  <div
-                    v-for="prof in filteredProfessors"
-                    :key="prof"
-                    @click.stop="selectProfessor(prof)"
-                    :class="[
-                      'popup-item list-item',
-                      form.to_professor === prof.name ? 'active' : '',
-                    ]"
-                  >
-                    {{ prof.name }}
-                  </div>
+                  <div v-for="prof in filteredProfessors" :key="prof.email" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof.email ? 'active' : '']">{{ prof.name }}</div>
+                  <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
                 </div>
               </div>
             </div>
@@ -699,15 +686,15 @@
           <div class="d-flex gap-3 mt-4">
             <button
               @click="showEditModal = false"
-              class="btn btn-light text-secondary fw-bold w-100 py-3 fw-bold h-12 d-flex align-items-center justify-content-center"
-              style="border-radius: 10px; font-size: 16px"
+              class="btn btn-light text-secondary w-100 py-3 fw-bold"
+              style="border-radius: 12px"
             >
               Cancel
             </button>
             <button
               @click="handleEditRequest"
-              class="btn btn-primary fw-bold w-100 py-3 fw-bold shadow-sm h-12 d-flex align-items-center justify-content-center"
-              style="border-radius: 10px; font-size: 16px"
+              class="btn btn-primary w-100 py-3 fw-bold shadow-sm"
+              style="border-radius: 12px"
             >
               New Request
             </button>
@@ -782,7 +769,7 @@ import requestList from "@/moc-data/user_request_list.json";
 import allRoom from "@/moc-data/all_room.json";
 import allUser from "@/moc-data/user_request.json";
 
-const professorsList = ref("");
+const activeProfessors = ref({});
 
 //import adminRequest from '@/moc-data/admin_request.json';
 //const requests = ref(requestList)
@@ -851,10 +838,10 @@ const fetchRequests = async () => {
   //}
 };
 
-const fetchProfessorsData = async () => {
+const fetchActiveProfessors = async () => {
   try {
     const response = await api.get("/users/get_active_professor");
-    professorsList.value = response.data;
+    activeProfessors.value = response.data;
   } catch (error) {
     console.error("Failed to load professorsList:", error);
   }
@@ -1003,6 +990,7 @@ const selected_room_name = ref("");
 const activePopup = ref(null);
 const errors = ref({});
 const professorSearch = ref("");
+const justFocusedProfessor = ref(false);
 const minDate = new Date();
 minDate.setDate(minDate.getDate() + 3);
 
@@ -1041,12 +1029,12 @@ const hasSecondColumn = computed(() =>
 );
 
 const filteredProfessors = computed(() => {
-  const profArray = Object.entries(professorsList.value).map(([email, name]) => ({
-    email,
-    name,
-  }));
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  if (justFocusedProfessor.value) {
+    return profArray;
+  }
   if (!professorSearch.value) return profArray;
-  return profArray.filter((p) =>
+  return profArray.filter(p => 
     p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
@@ -1147,7 +1135,11 @@ const formattedConditionText = computed(() => {
 watch(
   () => form.value.to_professor,
   (newVal) => {
-    professorSearch.value = newVal;
+    if (newVal && activeProfessors.value[newVal]) {
+      professorSearch.value = activeProfessors.value[newVal];
+    } else {
+      professorSearch.value = newVal;
+    }
   }
 );
 
@@ -1214,6 +1206,12 @@ const openEditModal = (item) => {
     condition: "",
   };
 
+  if (item.to_professor && activeProfessors.value[item.to_professor]) {
+    professorSearch.value = activeProfessors.value[item.to_professor];
+  } else {
+    professorSearch.value = item.to_professor || "";
+  }
+
   if (item.is_multiple_request && item.multiple_request_details) {
     if (item.multiple_request_details.frequency) {
       const freq = item.multiple_request_details.frequency;
@@ -1235,7 +1233,10 @@ const openEditModal = (item) => {
 
 const togglePopup = (type) =>
   (activePopup.value = activePopup.value === type ? null : type);
-const closePopups = () => (activePopup.value = null);
+const closePopups = () => {
+  activePopup.value = null;
+  justFocusedProfessor.value = false;
+};
 const selectFrequency = (freq) => {
   form.value.frequency = freq;
   activePopup.value = null;
@@ -1252,7 +1253,26 @@ const selectTime = (field, time) => {
 };
 const selectProfessor = (prof) => {
   form.value.to_professor = prof.email;
+  professorSearch.value = prof.name;
   activePopup.value = null;
+  errors.value.to_professor = "";
+  justFocusedProfessor.value = false;
+};
+
+const onSearchInput = () => {
+  activePopup.value = 'professor';
+  justFocusedProfessor.value = false;
+
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({ email, name }));
+  const isMatch = profArray.some(p => p.name === professorSearch.value && p.email === form.value.to_professor);
+  if (!isMatch) {
+    form.value.to_professor = '';
+  }
+};
+
+const handleProfessorFocus = () => {
+  activePopup.value = 'professor';
+  justFocusedProfessor.value = true;
 };
 const toggleDay = (day) => {
   const idx = days.indexOf(day) + 1;
@@ -1436,7 +1456,7 @@ const closeDetailModal = () => {
 
 onMounted(() => {
   fetchRequests();
-  fetchProfessorsData();
+  fetchActiveProfessors();
   document.addEventListener("click", closePopups);
 });
 onUnmounted(() => document.removeEventListener("click", closePopups));

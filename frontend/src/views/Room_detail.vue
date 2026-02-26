@@ -36,7 +36,7 @@
               <div class="d-flex align-items-center gap-2">
                 <span>{{ form.frequency }}</span>
               </div>
-              <i class="bi bi-chevron-down small"></i>
+              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
             </button>
             <div v-if="activePopup === 'frequency'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
@@ -94,7 +94,7 @@
             errors.days_of_the_months ? 'border border-danger' : 'border']"
           >
             <span class="text-truncate">{{ monthText }}</span>
-            <i class="bi bi-chevron-down small"></i>
+            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
           </button>
 
           <div v-if="activePopup === 'date'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white">
@@ -124,7 +124,7 @@
             <span class="text-truncate">
               {{ yearText }}
             </span>
-            <i class="bi bi-chevron-down small"></i>
+            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
           </button>
 
            <div v-if="activePopup === 'month'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white" style="width: 280px; right: 0;">
@@ -152,7 +152,7 @@
                 <i class="bi bi-clock" style="color: #4C67EB"></i>
                 <span>{{ form.start_time }}</span>
               </div>
-              <i class="bi bi-chevron-down small"></i>
+              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
             </button>
             <div v-if="activePopup === 'start_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
@@ -169,7 +169,7 @@
                 <i class="bi bi-clock-history" style="color: #4C67EB"></i>
                 <span>{{ form.end_time }}</span>
               </div>
-              <i class="bi bi-chevron-down small"></i>
+              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
             </button>
             <div v-if="activePopup === 'end_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
               <div class="list-scroll custom-scroll">
@@ -197,13 +197,13 @@
             <input 
               type="text" 
               v-model="professorSearch"
-              @focus="activePopup = 'professor'"
+              @focus="handleProfessorFocus"
               @input="onSearchInput"
               class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
               style="outline: none; color: #626067;"
               placeholder="Select Professor"
             />
-            <i class="bi bi-chevron-down small ms-2" style="cursor: pointer;" @click.stop="togglePopup('professor')"></i>
+            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;" @click.stop="togglePopup('professor')"></i>
           </div>
           <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
             <div class="list-scroll custom-scroll">
@@ -338,6 +338,7 @@ const errors = ref({});
 const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
+const justFocusedProfessor = ref(false);
 
 const activeProfessors = ref({});
 const fetchActiveProfessors = async () => {
@@ -351,6 +352,9 @@ const fetchActiveProfessors = async () => {
 
 const filteredProfessors = computed(() => {
   const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  if (justFocusedProfessor.value) {
+    return profArray;
+  }
   if (!professorSearch.value) return profArray;
   return profArray.filter(p => 
     p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
@@ -442,6 +446,7 @@ const togglePopup = (type) => {
 
 const closePopups = () => {
   activePopup.value = null;
+  justFocusedProfessor.value = false;
 };
 
 onMounted(() => {
@@ -481,11 +486,18 @@ const selectProfessor = (prof) => {
   professorSearch.value = prof.name;
   activePopup.value = null;
   errors.value.to_professor = '';
+  justFocusedProfessor.value = false;
 };
 
 const onSearchInput = () => {
   activePopup.value = 'professor';
-  form.value.to_professor = professorSearch.value;
+  justFocusedProfessor.value = false;
+
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({ email, name }));
+  const isMatch = profArray.some(p => p.name === professorSearch.value && p.email === form.value.to_professor);
+  if (!isMatch) {
+    form.value.to_professor = '';
+  }
 };
 
 const selectTime = (field, time) => {
@@ -502,6 +514,11 @@ const selectTime = (field, time) => {
       form.value.end_time = timeSlots[startIdx + 1];
     }
   }
+};
+
+const handleProfessorFocus = () => {
+  activePopup.value = 'professor';
+  justFocusedProfessor.value = true;
 };
 
 const clearSelection = (type) => {
