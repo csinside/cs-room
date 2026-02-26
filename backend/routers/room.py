@@ -36,24 +36,35 @@ def get_all_room_data(
 @router.get('/{room_name}/reservation')
 def get_reservation_data(
     room_name: str,
-    date: date,
     db: Session = Depends(get_db)
 ):
-    
     statement = (
         select(ReservedData)
         .where(
             ReservedData.room_name == room_name,
-            ReservedData.date == date
         )
         .order_by(ReservedData.end_time)
     )
     data = db.execute(statement).scalars().all()
 
     if not data:
-        return {"status": "success", "message": f"Room is free on {date}", "data": []}
+        return {"events": []}
 
-    return data
+    formatted_events = []
+    for row in data:
+        start_datetime = f"{row.date}T{row.start_time}"
+        end_datetime = f"{row.date}T{row.end_time}"
+        formatted_events.append({
+            "title": row.title,
+            "start": start_datetime,
+            "end": end_datetime,
+            "extendedProps": {
+                "propose": row.propose,
+                "owner": row.owner,
+                "room_name": row.room_name
+            }
+        })
+    return {"events": formatted_events}
 
 @router.get("/get_single_images/{room_name}")
 def get_room_images(room_name: str, db: Session = Depends(get_db)):
