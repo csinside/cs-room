@@ -1952,6 +1952,16 @@ onUnmounted(() => document.removeEventListener("click", closePopups));
   border-color: #3b52c0 !important;
 }
 
+.btn-light:hover {
+  background-color: #e2e6ea !important;
+  border-color: #dae0e5 !important;
+}
+
+.btn-danger:hover {
+  background-color: #bb2d3b !important;
+  border-color: #b02a37 !important;
+}
+
 /* Form Styles for Edit Modal */
 .form-label {
   font-size: 14px;

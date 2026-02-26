@@ -838,7 +838,7 @@ onMounted(() => {
   text-align: center;
 }
 .col-status {
-  flex: 1.5;
+  flex: 1.0;
   text-align: center;
 }
 .col-actions {
