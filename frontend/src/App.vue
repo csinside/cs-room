@@ -2,7 +2,7 @@
   <div id="app">
     <NavAdmin v-if="currentRole === 'admin'" />
 
-    <NavTeacher v-else-if="currentRole === 'teacher'" />
+    <NavTeacher v-else-if="currentRole === 'professor'" />
 
     <NavUser v-else />
 
@@ -10,7 +10,7 @@
       <router-view />
     </main>
 
-    <div class="dev-tools-panel">
+    <!-- <div class="dev-tools-panel">
       <div class="card border-0 shadow-sm">
         <div class="card-header bg-dark text-white py-1 px-3">
           <small class="fw-bold">🛠 Dev Tools (Role Switcher)</small>
@@ -46,7 +46,7 @@
           </button>
         </div>
       </div>
-    </div>
+    </div> -->
 
   </div>
 </template>

@@ -76,9 +76,9 @@ router.beforeEach((to, from, next) => {
     alert('⛔ Access Denied: สำหรับ Admin เท่านั้น');
     next('/dashboard'); // เตะกลับหน้าหลัก
   }
-  // 2. ถ้าหน้านี้ต้องการ role 'teacher'
-  else if (to.meta.role === 'teacher' && userRole !== 'teacher' && userRole !== 'admin') {
-    alert('⛔ Access Denied: สำหรับ Teacher เท่านั้น');
+  // 2. ถ้าหน้านี้ต้องการ role 'professor'
+  else if (to.meta.role === 'professor' && userRole !== 'professor' && userRole !== 'admin') {
+    alert('⛔ Access Denied: สำหรับ Professor เท่านั้น');
     next('/dashboard');
   }
   else if(to.meta.role === 'unverified' && userRole != 'unverified'){
