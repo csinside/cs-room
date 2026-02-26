@@ -22,6 +22,7 @@ router = APIRouter(tags=["Professor"], prefix="/professor", dependencies=[Depend
 
 class RequestList(BaseModel):
     request_id: int
+    request_by: str
     request_at: datetime
     is_multiple_request : bool
     multiple_request_details: dict = {}
@@ -32,6 +33,7 @@ class RequestList(BaseModel):
     start_time: time
     end_time: time
     professor_approved: str
+    rejected_reason: str
 
     model_config = ConfigDict(from_attributes=True)
 
