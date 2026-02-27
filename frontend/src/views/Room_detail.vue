@@ -281,22 +281,33 @@
       </transition>
     </div>
   </div>
-  <!-- CALENDAR -->
-  <div class="calendar calendar-inner flex-grow-1" style="min-height: 1000px;">
-    <vue-cal
-      class="custom-theme"
-      active-view="week"
-      :time-from="7 * 60"
-      :time-to="21 * 60"
-      :time-step="60"
-      :events="calendarEvents"
-      :on-event-click="handleEventClick"
+
+    <div
+      class="calendar calendar-inner flex-grow-1 d-flex flex-column"
+      style="min-height: 800px; padding: 20px 10%"
     >
-      <template #no-event>
-        <span class="text-muted small">No reservations</span>
-      </template>
-    </vue-cal>
+      <div
+        v-if="googleCalendarUrl"
+        class="w-100 h-100 bg-white rounded-4 shadow-sm overflow-hidden"
+        style="border: 1px solid #ececec"
+      >
+        <iframe
+          :src="googleCalendarUrl"
+          style="border: 0; width: 100%; height: 100%; min-height: 800px"
+          frameborder="0"
+          scrolling="no"
+        >
+        </iframe>
+      </div>
+      <div
+        v-else
+        class="w-100 h-100 d-flex justify-content-center align-items-center bg-light rounded-4 text-muted"
+      >
+        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+        Loading calendar...
+      </div>
   </div>
+
 </template>
 
 <script setup>
@@ -354,7 +365,7 @@ const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
 const justFocusedProfessor = ref(false);
-const roomName = ref('')
+const googleCalendarId = ref('');
 
 const activeProfessors = ref({});
 const fetchActiveProfessors = async () => {
@@ -377,44 +388,24 @@ const filteredProfessors = computed(() => {
   );
 });
 
-// FOR-CALENDER
-const fetchRoomSchedule = async () => {
-  try {
-    roomName.value = route.params.id;
-    const response = await api.get(`/room/${roomName.value}/reservation`);
-    
-    calendarEvents.value = response.data.events.map(event => {
-      return {
-        start: event.start.replace('T', ' '), 
-        end: event.end.replace('T', ' '),
-        title: event.title,
-        content: `By: ${event.extendedProps.owner.split('@')[0]}`,
-        class: 'custom-blue-event', 
-        originalData: event.extendedProps 
-      };
-    });
-  } catch (err) {
-    console.error("Failed to load room schedule:", err);
-  }
-};
+const googleCalendarUrl = computed(() => {
+  if (!googleCalendarId.value) return '';
+  const encodedId = encodeURIComponent(googleCalendarId.value);
+  const targetDate = new Date();
+  targetDate.setDate(targetDate.getDate() + 3);
+  const year = targetDate.getFullYear();
+  const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+  const day = String(targetDate.getDate()).padStart(2, '0');
+  const formattedDate = `${year}${month}${day}/${year}${month}${day}`;
+  return `https://calendar.google.com/calendar/embed?src=${encodedId}&mode=WEEK&dates=${formattedDate}&ctz=Asia/Bangkok&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23ffffff`;
+});
 
-const handleEventClick = (event, e) => {
-  e.stopPropagation();
-  const owner = event.originalData.owner;
-  const propose = event.originalData.propose;
-  alert(`Reserved by: ${owner}\nPurpose: ${propose}`);
-};
-
-// --- Computed ---
-const fetchRooms = async () => {
-  error_message.value = "";
+const fetchRoomsCalendar = async () => {
   try {
-    // ดึงห้องทั้งหมดมาทีเดียว
     const response = await api.get(`/room?room_name=${room_name}`);
-    rooms.value = response.data;
+    googleCalendarId.value = response.data[0].google_calendar_id;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
-    error_message.value = error.response?.data?.detail || "We have problem at server";
   }
 };
 
@@ -496,7 +487,7 @@ const closePopups = () => {
 onMounted(() => {
   document.addEventListener('click', closePopups);
   fetchActiveProfessors();
-  fetchRoomSchedule();
+  fetchRoomsCalendar();
 });
 
 onUnmounted(() => {
@@ -847,113 +838,6 @@ const confirmRequest = async () => {
   0% { transform: translateY(0); opacity: 1; }
   100% { transform: translateY(100%); opacity: 0; }
 }
-
-/* =========================================
-   VUE-CAL CSS OVERRIDES
-   ========================================= */
-
-/* Main calendar container styling */
-.custom-theme.vuecal {
-  height: 10%;
-  border-radius: 8px;
-  border: 1px solid #ECECEC;
-  box-shadow: none;
-}
-
-/* Top menu buttons (Day / Week / Month) */
-:deep(.vuecal__menu) {
-  background-color: transparent;
-  border-bottom: 1px solid #ECECEC;
-}
-
-:deep(.vuecal__menu button) {
-  color: #626067;
-  font-weight: 600;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s;
-}
-
-:deep(.vuecal__menu button.active) {
-  color: #4C67EB;
-  border-bottom: 2px solid #4C67EB;
-  background-color: rgba(76, 103, 235, 0.05);
-}
-
-/* Header bar with the current Date/Month text */
-:deep(.vuecal__title-bar) {
-  background-color: transparent;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-/* Day column headers */
-:deep(.vuecal__heading) {
-  color: #626067;
-  font-weight: 600;
-}
-
-/* Time axis text on the left */
-:deep(.vuecal__time-column .vuecal__time-cell) {
-  color: #000000;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-/* Grid lines */
-:deep(.vuecal__cell) {
-  border-color: #ECECEC;
-}
-
-/* Today's column highlight */
-:deep(.vuecal__now-line) {
-  color: #4C67EB;
-}
-:deep(.vuecal__cell--today) {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-/* Individual Event Blocks */
-:deep(.vuecal__event.custom-blue-event) {
-  background-color: #4C67EB;
-  color: white;
-  border-radius: 6px;
-  border: 1px solid #3b52c0;
-  box-shadow: 0 2px 4px rgba(76, 103, 235, 0.2);
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  transition: transform 0.1s ease-in, background-color 0.2s;
-}
-
-:deep(.vuecal__event.custom-blue-event:hover) {
-  background-color: #3b52c0;
-  transform: scale(1.02);
-  z-index: 5;
-}
-
-/* Event Title Text */
-:deep(.vuecal__event-title) {
-  font-weight: 700;
-  font-size: 17px;
-  margin-bottom: 2px;
-}
-
-/* Event Content Text (Owner) */
-:deep(.vuecal__event-content) {
-  font-size: 15px;
-  font-weight: 500;
-  opacity: 0.9;
-}
-
-.calendar {
-  padding-left: 10%;
-  padding-right: 10%;
-}
-
 </style>
 
 <style>

@@ -3,13 +3,14 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from app.db.models import ReservedData, ReservationRequest, User
+from app.db.models import ReservedData, ReservationRequest, RoomData, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from sqlalchemy.orm import Session
 from datetime import time, date, datetime
 from dateutil.rrule import *
 from dateutil.parser import *
+from routers.google_cal import get_calendar_service 
 
 router = APIRouter(
     prefix="/users",
@@ -108,6 +109,28 @@ def get_your_request_list(
 
 @router.delete('/request_delete')
 def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
+    reservations = db.execute(select(ReservedData).where(ReservedData.reserved_id == request_id)).scalars().all()
+    if reservations:
+        room_name = reservations[0].room_name 
+        room_info = db.execute(select(RoomData).where(RoomData.room_name == room_name)).scalars().first() 
+        if room_info and room_info.google_calendar_id:
+            try:
+                service = get_calendar_service() 
+                print(len(reservations))
+                for res in reservations:
+                    if res.google_event_id:
+                        print(res.google_event_id)
+                        try:
+                            service.events().delete(
+                                calendarId=room_info.google_calendar_id, 
+                                eventId=res.google_event_id
+                            ).execute() 
+                        except Exception as e:
+                            print(f"GCal Sync Warning: Could not delete event {res.google_event_id}: {e}")
+            except Exception as e:
+                print(f"GCal Service Error: {e}")
+    
+    
     delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         func.lower(ReservationRequest.admin_approved).in_(["pending", "approved"]))
@@ -124,7 +147,6 @@ def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
-        return {"message" : e}
 
 
 @router.get("/profile")

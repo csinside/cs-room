@@ -13,6 +13,7 @@ from dateutil.relativedelta import relativedelta
 from dateutil.rrule import *
 from dateutil.parser import *
 import calendar
+from routers.google_cal import get_calendar_service
 
 router = APIRouter(tags=["Reservation"], prefix="/reservation")
 
@@ -254,11 +255,8 @@ def confirm_request(
     role = user.role.lower()
 
     if role == "admin":
-        requests.title = "[By Admin] " + requests.title
         p_status, a_status = "Approved", "Approved"
-
     elif role == "professor":
-        requests.title = "[By Professor] " + requests.title
         p_status, a_status = "Approved", "Pending"
     else:
         p_status, a_status = "Pending", "Pending"
@@ -279,23 +277,59 @@ def confirm_request(
         professor_approved=p_status,
         admin_approved=a_status,
         rejected_reason="",
-        to_professor = requests.to_professor
+        to_professor=requests.to_professor
     )
+
     db.add(new_request)
     db.flush()
     if role == "admin":
         clean_up_overlapping_request(requests, db, new_request.request_id)
-        for date in requests.more_details["all_date"]:
-            requests.date = date
+        room_data = db.execute(select(RoomData).where(RoomData.room_name == requests.room_name)).scalars().first() 
+        calendar_id = room_data.google_calendar_id if room_data else None 
+        
+        for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
+            parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date() #
+            
+            google_event_id, google_event_link = None, None
+            
+            parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+            requests.date = parsed_date 
+            room_data = db.execute(select(RoomData).where(RoomData.room_name == requests.room_name)).scalars().first()
+            calendar_id = room_data.google_calendar_id if room_data else None
+            print(calendar_id)
+            google_event_id = None
+            google_event_link = None
+            if calendar_id:
+                try:
+                    service = get_calendar_service() #
+                    start_dt = datetime.combine(parsed_date, requests.start_time).isoformat() #
+                    end_dt = datetime.combine(parsed_date, requests.end_time).isoformat() #
+                    
+                    event_body = {
+                        'summary': requests.title,
+                        'description': f"Requested by: {user.cmu_email}\nPurpose: {requests.propose}",
+                        'colorId': "11", # Tomato Red for Admin
+                        'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
+                        'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
+                    }
+                    
+                    created_event = service.events().insert(calendarId=calendar_id, body=event_body).execute() #
+                    google_event_id = created_event.get('id') #
+                    google_event_link = created_event.get('htmlLink') #
+                except Exception as e:
+                    print(f"GCal Sync Error: {e}")
+            
             db.add(ReservedData(
                 reserved_id=new_request.request_id,
-                owner=user["email"],
-                date=date,
+                owner=user.cmu_email,
+                date=date_str,
                 room_name=requests.room_name,
                 start_time=requests.start_time,
                 end_time=requests.end_time,
                 propose=requests.propose,
-                title=requests.title
+                title=requests.title,
+                google_event_id=google_event_id,   
+                google_event_link=google_event_link 
             ))
 
     try:
