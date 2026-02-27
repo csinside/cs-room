@@ -4,15 +4,14 @@ from typing import List, Optional
 import datetime
 from .database import Base
 import uuid
-
-APP_NAMESPACE = uuid.UUID('123e4567-e89b-12d3-a456-426614174000')
+from app.config import settings
 
 def generate_uid(context):
     email = context.get_current_parameters().get("email")
     if not email:
         return None
     normalized = email.lower().strip()
-    return str(uuid.uuid5(APP_NAMESPACE, normalized))
+    return str(uuid.uuid5(settings.UID_MASK, normalized))
 class User(Base):
     __tablename__ = "users"
 
@@ -28,8 +27,6 @@ class ReservationRequest(Base):
     __tablename__ = "request_data"
 
     request_id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
-    # TODO cmu_email veriy
-    #request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     request_by: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     request_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
     is_multiple_request: so.Mapped[bool] = so.mapped_column(sa.Boolean, default=False)
@@ -57,8 +54,6 @@ class ReservedData(Base):
     reserved_id: so.Mapped[int] = so.mapped_column(
         sa.ForeignKey("request_data.request_id", ondelete="CASCADE")
     )
-    # TODO cmu_email veriy
-    #owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     owner: so.Mapped[str] = so.mapped_column(sa.ForeignKey("users.cmu_email"))
     date: so.Mapped[datetime.date] = so.mapped_column(sa.Date)
     room_name: so.Mapped[str] = so.mapped_column(sa.String)
@@ -66,6 +61,8 @@ class ReservedData(Base):
     end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     propose: so.Mapped[str] = so.mapped_column(sa.String)
     title: so.Mapped[str] = so.mapped_column(sa.String)
+    google_event_id: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
+    google_event_link: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
 
 class RoomData(Base):
     __tablename__ = "rooms_data"
@@ -74,10 +71,12 @@ class RoomData(Base):
     capacity: so.Mapped[int] = so.mapped_column(sa.Integer)
     type: so.Mapped[str] = so.mapped_column(sa.String)
     description: so.Mapped[str] = so.mapped_column(sa.String)
+    
+    google_calendar_id: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
 
     # Relationships
     requests: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="room")
-    images: so.Mapped[List["RoomImage"]] = so.relationship(back_populates="room")
+    images: so.Mapped[List["RoomImage"]] = so.relationship(back_populates="room", cascade="all, delete-orphan")
 
 class RoomImage(Base):
     __tablename__ = "room_images"
