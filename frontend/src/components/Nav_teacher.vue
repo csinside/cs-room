@@ -97,13 +97,13 @@ const isLoggedIn = computed(() => {
 const userName = computed(() => {
   const labels = {
     admin: "ADMIN",
-    teacher: "TEACHER",
+    professor: "PROFESSOR",
     unverified: "UNVERIFIED USER",
     user: "STUDENT",
   };
 
   const userNameFromStorage = localStorage.getItem("userName");
-  const roleLabel = labels[currentRole.value] || "TEACHER";
+  const roleLabel = labels[currentRole.value] || "PROFESSOR";
 
   // ถ้ามีชื่อในระบบ ให้แสดง Role ขึ้นบรรทัดใหม่ตามด้วยชื่อ
   if (userNameFromStorage) {

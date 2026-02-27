@@ -42,7 +42,9 @@
           >
             <template v-if="isLoggedIn">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
-                <span class="fw-bold text-dark" style="white-space: pre-line;">{{ userName }}</span>
+                <span class="fw-bold text-dark" style="white-space: pre-line">{{
+                  userName
+                }}</span>
               </li>
 
               <template v-if="currentRole === 'unverified'">
@@ -54,7 +56,9 @@
               </template>
 
               <template v-else>
-                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2 text-success fw-bold">
+                <li
+                  class="px-3 py-2 text-center bg-gray-50 rounded mb-2 text-success fw-bold"
+                >
                   Verified
                 </li>
               </template>
@@ -111,11 +115,11 @@ const currentRole = computed(() => userRoleRef.value);
 const userName = computed(() => {
   const labels = {
     admin: "ADMIN",
-    teacher: "TEACHER",
+    professor: "PROFESSOR",
     unverified: "UNVERIFIED USER",
     user: "STUDENT",
   };
-  
+
   const userNameFromStorage = localStorage.getItem("userName");
   const roleLabel = labels[currentRole.value];
 

@@ -1,8 +1,10 @@
 <template>
-  <div class="page-container d-flex flex-column justify-content-start align-items-center">
+  <div
+    class="page-container d-flex flex-column justify-content-start align-items-center"
+  >
     <div>
       <h3 class="fw-bold text-primary mb-4">
-        {{ isEditMode ? "Edit Room" : "Create New Room" }}
+        {{ is_edit_mode ? "Edit Room" : "Create New Room" }}
       </h3>
 
       <div class="card main-card border-0 shadow-sm p-4 p-md-5">
@@ -19,7 +21,9 @@
                 <i class="fas fa-cloud-upload-alt text-white"></i>
               </div>
               <h6 class="fw-bold mb-1">Click or drag images to upload</h6>
-              <small class="text-muted">PNG, JPG or JPEG (Max. 10MB per file)</small>
+              <small class="text-muted"
+                >PNG, JPG or JPEG (Max. 10MB per file)</small
+              >
               <input
                 type="file"
                 class="file-input"
@@ -35,11 +39,16 @@
                 :key="index"
                 class="file-item d-flex align-items-center px-3 py-2"
               >
-                <button class="btn delete-file-btn me-3" @click="removeFile(index)">
+                <button
+                  class="btn delete-file-btn me-3"
+                  @click="removeFile(index)"
+                >
                   <i class="fas fa-times"></i>
                 </button>
 
-                <span class="text-secondary text-truncate">{{ file.name }}</span>
+                <span class="text-secondary text-truncate">{{
+                  file.name
+                }}</span>
               </div>
             </div>
           </div>
@@ -144,34 +153,6 @@ import { useRoute, useRouter } from "vue-router";
 const route = useRoute();
 const router = useRouter();
 
-// Mock Data (จำลองฐานข้อมูล)
-// const mockDatabase = [
-//   {
-//     id: 1,
-//     name: "CSB100",
-//     type: "Lecture",
-//     capacity: 200,
-//     floor: "1st floor",
-//     details: "Projector included",
-//   },
-//   {
-//     id: 2,
-//     name: "LAB202",
-//     type: "Laboratory",
-//     capacity: 40,
-//     floor: "2nd floor",
-//     details: "Mac computers",
-//   },
-//   {
-//     id: 3,
-//     name: "MTG301",
-//     type: "Meeting",
-//     capacity: 10,
-//     floor: "3rd floor",
-//     details: "Whiteboard available",
-//   },
-// ];
-
 const uploadedFiles = ref([]);
 const form = ref({
   name: "",
@@ -181,26 +162,49 @@ const form = ref({
   details: "",
 });
 
-// ตรวจสอบว่ามี ID ส่งมาหรือไม่ (ถ้ามี = Edit Mode)
-const isEditMode = computed(() => !!route.params.id);
+const is_edit_mode = computed(() => !!route.params.id);
 
-// เมื่อเข้าหน้านี้ ให้เช็คข้อมูล
+// --- ฟังก์ชันดึงข้อมูลจาก API ---
+const fetchRoomData = async () => {
+  const room_name = route.params.id;
+  try {
+    // ยิงไปที่ Path หลังบ้านของคุณ (ตัวอย่าง: GET /room/CSB100)
+    const response = await api.get(`/room/?room_name=${room_name}`);
+    const images_response = await api.get(`/room/get_all_images/${room_name}`);
+
+    const data = response.data[0]; // สมมติว่า API ส่งกลับมาเป็น array ของห้อง
+
+    // นำข้อมูลมาใส่ใน Form
+    form.value = {
+      name: data.room_name,
+      type: data.type,
+      capacity: data.capacity,
+      floor: get_floor_from_name(data.room_name), // คำนวณชั้นจากชื่อห้อง
+      details: data.description || "",
+    };
+  } catch (error) {
+    console.error("Error fetching room:", error);
+    alert("ไม่พบข้อมูลห้องนี้ หรือเซสชันหมดอายุ");
+    router.push("/dashboard");
+  }
+};
+
+const get_floor_from_name = (name) => {
+  if (!name) return "";
+  const match = name.match(/\d/);
+  if (match) {
+    const floor = match[0];
+    const suffix =
+      floor === "1" ? "st" : floor === "2" ? "nd" : floor === "3" ? "rd" : "th";
+    return `${floor}${suffix} floor`;
+  }
+  return "";
+};
+
+// --- รันเมื่อโหลด Component ---
 onMounted(() => {
-  if (isEditMode.value) {
-    const room_id = Number(route.params.id);
-    // หาข้อมูลจาก Mock DB (ของจริงคือยิง API ตรงนี้)
-    const room_data = mockDatabase.find((r) => r.id === room_id);
-
-    if (room_data) {
-      // เอาข้อมูลเก่ามาใส่ฟอร์ม
-      form.value = { ...room_data };
-
-      // (Optional) จำลองรูปภาพเก่าถ้ามี
-      uploadedFiles.value = [
-        { name: `${room_data.name}-image-1.png` },
-        { name: `${room_data.name}-image-2.png` },
-      ];
-    }
+  if (is_edit_mode.value) {
+    fetchRoomData();
   }
 });
 
@@ -237,7 +241,7 @@ class Room_dataForm(BaseModel):
 */
 
 const handleSubmit = async () => {
-  if (isEditMode.value) {
+  if (is_edit_mode.value) {
     // Logic การอัปเดต (PUT)
     console.log("UPDATING Room ID:", route.params.id);
     console.log("Data:", form.value);
@@ -250,7 +254,7 @@ const handleSubmit = async () => {
       });
       alert(`Update Room ${form.value.name} Success!`);
     } catch (error) {
-      console.error("Failed to creating:", error);
+      console.error("Failed to update room:", error);
     }
   } else {
     // Logic การสร้างใหม่ (POST)
@@ -280,7 +284,7 @@ const handleSubmit = async () => {
         alert(`Create Room ${form.value.name} Success!`);
       }
     } catch (error) {
-      console.error("Failed to creating:", error);
+      console.error("Failed to create room:", error);
     }
   }
 
