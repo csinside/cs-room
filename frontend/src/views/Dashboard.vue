@@ -166,7 +166,7 @@
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
                     <img
-                      :src="`http://localhost:8000/room/get_single_images/${room.room_name}`"
+                      :src="room.thumbnail"
                       :alt="room.room_name"
                       class="room-img"
                     />
@@ -367,16 +367,50 @@ const currentDate = computed(() => {
 //   }
 // };
 
+//const fetchRooms = async () => {
+//  error_message.value = "";
+//  try {
+//    // ดึงห้องทั้งหมดมาทีเดียว
+//    const response = await api.get(`/room`);
+//    rooms.value = response.data;
+//  } catch (error) {
+//    console.error("Room Fetching Error:", error.response?.data);
+//    error_message.value = error.response?.data?.detail || "We have problem at server";
+//  }
+//};
+
+// TODO Not Finish
 const fetchRooms = async () => {
   error_message.value = "";
   try {
-    // ดึงห้องทั้งหมดมาทีเดียว
     const response = await api.get(`/room`);
-    rooms.value = response.data;
+    // Map rooms and pre-fetch/assign thumbnail property
+    const roomsData = response.data;
+    
+    // Assigning a placeholder initially or fetching properly
+    rooms.value = roomsData.map(room => ({
+      ...room,
+      thumbnail: "" // We will fill this next
+    }));
+
+    // Fetch thumbnails for each room
+    const imagePromises = rooms.value.forEach(async (room, index) => {
+      try {
+        console.log(room.room_id);
+        const imgRes = await api.get(`/room/get_single_image/${room.room_name}`, {
+          responseType: 'blob' // <--- THIS IS CRITICAL
+        });
+        rooms.value[index].thumbnail = imgRes.data; 
+      } catch (error) {
+        // Fallback image if API fails
+        rooms.value[index].thumbnail = "https://imgs.search.brave.com/F5w78kXbCdkZHcXN0rXhPvNhj17qqORY6d8aqScVwDw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMud2JtLmltL3B3/L3NtYWxsLzEyN2Fh/MjAwZTdjZTgzNGM4/NzAxYzA5MzAwN2Yw/ODgwLmpwZw";
+        console.error("Fetching Room Image Error:", error.response?.data);
+      }
+    });
+    await Promise.all(imagePromises);
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
-    error_message.value =
-      error.response?.data?.detail || "We have problem at server";
+    error_message.value = error.response?.data?.detail || "Server Error";
   }
 };
 
@@ -491,21 +525,25 @@ const toggleSelectAll = () => {
   }
 };
 
-const deleteSelected = () => {
-  if (
-    confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)
-  ) {
-    rooms.value = rooms.value.filter(
-      (r) => !selectedRoomIds.value.includes(r.room_name),
-    );
+const deleteSelected = async() => {
+  if (!confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) return;
+  try {
+    await Promise.all(selectedRoomIds.value.map((id) => api.delete(`/admin/${id}`)));
+    await fetchRooms();
     cancelSelection();
+  } catch (error) {
+    console.error("Failed to bulk delete:", error);
   }
 };
 
-const deleteSingle = (room_name) => {
-  if (confirm(`Delete this ${room_name} room?`)) {
-    rooms.value = rooms.value.filter((r) => r.room_name !== room_name);
-  }
+const deleteSingle = async(room_name) => {
+  if (!confirm(`Delete this ${room_name} room?`)) return;
+    try {
+      const response = await api.delete(`/admin/${room_name}`)
+      await fetchRooms();
+    } catch (error) {
+      console.error("Failed to delete:", error);
+    }
 };
 
 onMounted(() => {
