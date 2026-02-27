@@ -9,6 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fullcalendar/core": "^6.1.20",
+    "@fullcalendar/daygrid": "^6.1.20",
+    "@fullcalendar/timegrid": "^6.1.20",
+    "@fullcalendar/vue3": "^6.1.20",
     "@popperjs/core": "^2.11.8",
     "axios": "^1.13.2",
     "bootstrap": "^5.3.8",
@@ -16,6 +20,7 @@
     "ogl": "^1.0.11",
     "v-calendar": "^3.1.2",
     "vue": "^3.2.13",
+    "vue-cal": "^5.0.1-rc.34",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
