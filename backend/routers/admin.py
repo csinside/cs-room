@@ -24,6 +24,7 @@ router = APIRouter(tags=["Admins"], prefix='/admin',
 class RequestList(BaseModel):
     request_id: int
     request_at: datetime
+    request_by: str
     is_multiple_request: bool
     multiple_request_details: dict = {}
     title: str
@@ -32,6 +33,7 @@ class RequestList(BaseModel):
     date: date
     start_time: time
     end_time: time
+    professor_approved: str
     admin_approved: str
 
     model_config = ConfigDict(from_attributes=True)
@@ -121,7 +123,7 @@ def add_room(
             status_code=500, detail=f"Database error: {str(e)}")
 
 
-@router.post('/approval')
+@router.post('/approved')
 def request_permit(
     request_id: list[int],
     action: str, comment: AdminCommentForm,
@@ -135,6 +137,8 @@ def request_permit(
     request = request[0]
     date_list = request.multiple_request_details.get(
         "all_date", [request.date])
+    print("HEREEEEEEEEEEEEEEEEEEEEE")
+    
     if action.lower() == "approved":
         request.admin_approved = action.capitalize()
         for date in date_list:
