@@ -686,17 +686,17 @@
           <div class="d-flex gap-3 mt-4">
             <button
               @click="showEditModal = false"
-              class="btn btn-light text-secondary w-100 py-3 fw-bold"
+              class="btn btn-light text-secondary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
               style="border-radius: 12px"
             >
               Cancel
             </button>
             <button
               @click="handleEditRequest"
-              class="btn btn-primary w-100 py-3 fw-bold shadow-sm"
+              class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center shadow-sm"
               style="border-radius: 12px"
             >
-              New Request
+              Confirm Edit
             </button>
           </div>
         </div>
