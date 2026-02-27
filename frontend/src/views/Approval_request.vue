@@ -134,7 +134,7 @@
         </div>
 
         <div class="col-actions">
-          <template v-if="item.filterCategory === 'Pending'">
+          <template v-if="item.canAction">
             <button class="btn btn-approve" @click.stop="handleApprove(item)">
               Approve
             </button>
@@ -142,9 +142,198 @@
               Reject
             </button>
           </template>
+          <template v-else-if="item.filterCategory === 'Pending'">
+            <span class="text-secondary fw-medium" style="font-size: 14px;">
+              <i class="fas fa-clock me-1"></i> Waiting
+            </span>
+          </template>
+        </div>
+        <div v-if="form.to_professor && form.to_professor !== '-'" class="mb-3">
+          <label
+            class="fw-bold text-uppercase d-block mb-1"
+            style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+            >Professor</label
+          >
+          <div class="text-secondary" style="font-size: 15px">
+            {{ form.to_professor }}
+          </div>
         </div>
       </div>
     </div>
+
+    <transition name="modal-slide">
+      <div
+        v-if="showConfirmModal"
+        class="modal-overlay"
+        @click.self="showConfirmModal = false"
+      >
+        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px">
+          <h4 class="fw-bold text-center mb-1" style="color: #4c67eb">
+            {{ isDeleteMode ? "Cancel Reservation for" : "Reservation Detail for" }}
+            {{ selected_room_name }}
+          </h4>
+          <p
+            class="text-center text-secondary small mb-3 mt-2 pb-1"
+            style="font-size: 16px"
+          >
+            Please review your reservation details
+          </p>
+          <div
+            class="border p-4 mb-4"
+            style="
+              border-width: 1px;
+              border-radius: 16px;
+              background-color: #f9fafb;
+              border-color: #f5f6f7 !important;
+            "
+          >
+            <div class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Title</label
+              >
+              <div class="fw-bold text-secondary" style="font-size: 15px">
+                {{ form.title }}
+              </div>
+            </div>
+            <div class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Purpose</label
+              >
+              <div class="text-secondary" style="font-size: 15px; line-height: 1.5">
+                {{ form.purpose }}
+              </div>
+            </div>
+            <div v-if="form.to_professor && form.to_professor !== '-'" class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Professor</label
+              >
+              <div class="text-secondary" style="font-size: 15px">
+                {{ form.to_professor }}
+              </div>
+            </div>
+
+            <hr class="text-black-50 opacity-20 my-4" />
+
+            <div class="row g-3">
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Frequency</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ form.frequency }} for {{ form.every }} {{ unitLabel }}
+                </div>
+              </div>
+              <div v-if="form.frequency !== 'Daily'" class="col-6">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >
+                  {{
+                    form.frequency === "Weekly"
+                      ? "Each Day"
+                      : form.frequency === "Monthly"
+                      ? "Each Date"
+                      : "Each Month"
+                  }}
+                </label>
+                <div
+                  class="text-secondary fw-medium text-break"
+                  style="font-size: 15px; line-height: 1.4"
+                >
+                  {{
+                    form.condition
+                      ? formattedConditionText
+                      : form.frequency === "Weekly"
+                      ? selectedDaysText
+                      : form.frequency === "Monthly"
+                      ? monthText
+                      : selectedMonthsText
+                  }}
+                </div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Start Date</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ formattedStartDate }}
+                </div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Time</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ form.start_time }} — {{ form.end_time }}
+                </div>
+              </div>
+            </div>
+
+            <div v-if="previewData && previewData.length > 1" class="mt-4">
+              <label
+                class="fw-bold text-uppercase d-block mb-2"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+              >
+                {{ previewData.length }} Requested Dates
+              </label>
+              <div
+                class="bg-white border rounded-3 p-3 pt-1 pb-1 custom-scroll"
+                style="max-height: 131px; overflow-y: auto"
+              >
+                <div
+                  v-for="(req, index) in previewData"
+                  :key="index"
+                  class="py-1 text-secondary border-bottom last-border-0"
+                  style="font-size: 15px"
+                >
+                  <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                  {{ formatDate(req.date) }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
+          <!-- BUTTON - detail, delete  -->
+          <div v-if="isDeleteMode" class="d-flex gap-3">
+            <button
+              @click="showConfirmModal = false"
+              class="btn btn-light text-secondary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
+              style="border-radius: 10px; font-size: 16px"
+            >
+              Cancel
+            </button>
+            <button
+              @click="confirmDelete"
+              class="btn btn-danger fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
+              style="border-radius: 10px; font-size: 16px"
+            >
+              Delete
+            </button>
+          </div>
+          <div v-else class="d-flex justify-content-center">
+            <button
+              @click="showConfirmModal = false"
+              class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
+              style="border-radius: 10px; font-size: 16px"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
 
     <transition name="modal-slide">
       <div
@@ -419,8 +608,13 @@ const setFilter = (status) => {
 
 const fetchRequests = async () => {
   try {
-    const response = await api.get("/professor/request_list");
-    requests.value = response.data;
+    if (user_role === "professor") {
+      const response = await api.get("/professor/request_list");
+      requests.value = response.data;
+    } else {
+      const response = await api.get("/admin/request_list");
+      requests.value = response.data;
+    }
   } catch (error) {
     console.error("Failed to load reservations:", error);
   }
@@ -475,22 +669,49 @@ const allReservations = computed(() => {
     let statusClass = "pending";
     let filterCategory = "Pending";
 
-    const p = (req.professor_approved || "pending").toLowerCase();
+    const p = req.professor_approved ? req.professor_approved.toLowerCase() : "pending";
+    const a = req.admin_approved ? req.admin_approved.toLowerCase() : "pending";
 
-    if (p === "pending") {
-      status = "Pending Approval";
-      statusClass = "pending";
-      filterCategory = "Pending";
-    } else if (p === "approved") {
-      status = "Approved";
-      statusClass = "approve"; // Links to the green styling
-      filterCategory = "Approve"; // Links to the "Approved" tab
-    } else if (p === "rejected") {
-      status = "Rejected";
-      statusClass = "rejected";
-      filterCategory = "Rejected";
+    console.log(`Request ID ${req.request_id}: Professor - ${p}, Admin - ${a}`);
+
+    if(user_role == "professor"){
+      if (p === "pending") {
+        status = "Pending Professor's Approval";
+        statusClass = "pending";
+        filterCategory = "Pending";
+      } else if (p === "approved") {
+        status = "Approved";
+        statusClass = "approve";
+        filterCategory = "Approve";
+      } else if (p === "rejected") {
+        status = "Reject";
+        statusClass = "rejected";
+        filterCategory = "Rejected";
+      }
+    } 
+      else if(user_role == "admin"){
+        if (p === "approved" && a === "pending") {
+          status = "Pending Admin's Approval";
+          statusClass = "pending";
+          filterCategory = "Pending";
+        } else if (p === "approved" && a === "approved") {
+          status = "Approve";
+          statusClass = "approve";
+          filterCategory = "Approve";
+        } else if (p === "approved" && a === "rejected") {
+          status = "Reject";
+          statusClass = "rejected";
+          filterCategory = "Rejected";
+        }
+      }
+    let canAction = false;
+    if (user_role === "professor" && p === "pending") {
+      canAction = true;
+    } else if (user_role === "admin" && a === "pending") {
+      if (p === "approved") {
+        canAction = true;
+      }
     }
-
     // Email (request_by)
     const email =
       users.value.succeeded_requests && users.value.succeeded_requests.length > 0
@@ -500,6 +721,7 @@ const allReservations = computed(() => {
     return {
       id: req.request_id,
       title: req.title,
+      canAction: canAction,
       room_name: req.room_name,
       room_type: roomType,
       floor: floor,
@@ -535,6 +757,38 @@ const showDetailModal = ref(false);
 const detailReason = ref("");
 const rejectReason = ref("");
 const selectedItem = ref(null);
+const selected_room_name = ref("");
+const isDeleteMode = ref(false); 
+const previewData = ref([]);
+const showConfirmModal = ref(false);
+const user_role = localStorage.getItem("userRole").toLowerCase();
+const form = ref({
+  frequency: "",
+  every: 1,
+  days_of_the_weeks: [],
+  days_of_the_months: [],
+  month: [],
+  condition: "",
+});
+
+const formattedStartDate = computed(() => {
+  if (!form.value.date) return "";
+  const dateObj = new Date(form.value.date);
+  return dateObj.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+});
+
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 // Approve Flow
 const handleApprove = (item) => {
@@ -542,16 +796,70 @@ const handleApprove = (item) => {
   showConfirmApprove.value = true;
 };
 
+const openDetailModal = (item) => {
+  isDeleteMode.value = false;
+  selected_room_name.value = item.room_name;
+
+  form.value = {
+    title: item.title,
+    purpose: item.purpose || "-",
+    user_role: localStorage.getItem("userRole"),
+    to_professor: item.to_professor || "-",
+    frequency: item.frequency || "Daily",
+    every: item.every || 1,
+    date: item.rawDate,
+    start_time: item.start_time,
+    end_time: item.end_time,
+    days_of_the_weeks: item.days_of_the_weeks || [-1, 0, 0, 0, 0, 0, 0, 0],
+    days_of_the_months: item.days_of_the_months || [-1, ...Array(31).fill(0)],
+    month: item.months || [-1, ...Array(12).fill(0)],
+    condition: "",
+  };
+
+  if (item.is_multiple_request && item.multiple_request_details) {
+    previewData.value = item.multiple_request_details.all_date.map((d) => ({ date: d }));
+    if (item.multiple_request_details.frequency) {
+      const freq = item.multiple_request_details.frequency;
+      form.value.frequency = freq.charAt(0).toUpperCase() + freq.slice(1);
+    }
+    if (item.multiple_request_details.every)
+      form.value.every = item.multiple_request_details.every;
+    if (item.multiple_request_details.days_of_the_weeks)
+      form.value.days_of_the_weeks = item.multiple_request_details.days_of_the_weeks;
+    if (item.multiple_request_details.days_of_the_months)
+      form.value.days_of_the_months = item.multiple_request_details.days_of_the_months;
+    if (item.multiple_request_details.months)
+      form.value.month = item.multiple_request_details.months;
+    if (item.multiple_request_details.condition)
+      form.value.condition = item.multiple_request_details.condition;
+  } else {
+    previewData.value = [{ date: item.rawDate }];
+  }
+
+  showConfirmModal.value = true;
+};
+
 const confirmApproved = async () => {
   try {
-    await api.post(
-      "/professor/approved",
-      {
-        request_id: [selectedItem.value.id],
-        comment: { reason: "" },
-      },
-      { params: { action: "Approved" } }
-    );
+    if(user_role === "professor"){
+      await api.post(
+        "/professor/approved",
+        {
+          request_id: [selectedItem.value.id],
+          comment: { reason: "" },
+        },
+        { params: { action: "Approved" } }
+      );
+    } else {
+      await api.post(
+        "/admin/approved",
+        {
+          request_id: [selectedItem.value.id],
+          comment: { reason: "" },
+        },
+        { params: { action: "Approved" } }
+      );
+    }
     await fetchRequests();
     showConfirmApprove.value = false;
     selectedItem.value = null;
@@ -572,30 +880,42 @@ const confirmReject = async () => {
     return;
   }
   try {
-    await api.post(
-      "/professor/approved",
-      {
-        request_id: [selectedItem.value.id],
-        comment: { reason: rejectReason.value },
-      },
-      { params: { action: "Rejected" } }
-    );
+    if(user_role === "professor"){
+      await api.post(
+        "/professor/approved",
+        {
+          request_id: [selectedItem.value.id],
+          comment: { reason: rejectReason.value },
+        },
+        { params: { action: "Rejected" } }
+      );
+    } else {
+      console.log("Admin rejecting request ID:", selectedItem.value.id);
+      await api.post(
+        "/admin/approved",
+        {
+          request_id: [selectedItem.value.id],
+          comment: { reason: rejectReason.value },
+        },
+        { params: { action: "Rejected" } }
+      );
+    }
     await fetchRequests();
     showConfirmReject.value = false;
-    selectedItem.value = null;
-    rejectReason.value = "";
+    selectedItem.value = null;  
   } catch (error) {
     console.error("Failed to reject:", error);
   }
 };
 
 // Read-Only Detail Modal (For checking reject reasons)
-const openDetailModal = (item) => {
-  if (item.filterCategory === "Rejected") {
-    detailReason.value = item.reason || "No specific reason provided.";
-    showDetailModal.value = true;
-  }
-};
+// const openDetailModal = (item) => {
+//   console.log("Opening detail modal for item:", item);
+//   if (item.filterCategory === "Rejected") {
+//     detailReason.value = item.reason || "No specific reason provided.";
+//     showDetailModal.value = true;
+//   }
+// };
 
 const closeDetailModal = () => {
   showDetailModal.value = false;

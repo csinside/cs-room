@@ -33,6 +33,7 @@ class RequestList(BaseModel):
     start_time: time
     end_time: time
     professor_approved: str
+    admin_approved: str
     rejected_reason: str
 
     model_config = ConfigDict(from_attributes=True)
