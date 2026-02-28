@@ -311,14 +311,16 @@
           </div>
 
           <div v-if="currentAction === 'reject'" class="mb-4">
-            <label class="fw-bold d-block mb-2" style="font-size: 14px; color: #4c67eb"
-              >Reason for Rejection <span class="text-danger">*</span></label
+            <label class="fw-bold d-block mb-2" style="font-size: 16px; color: #626067"
+              >Reason for Rejection
+              <span v-if="rejectReasonError" class="text-danger small" style="font-size: 14px;" >* Required</span></label
             >
             <textarea
               v-model="rejectReason"
-              class="form-control bg-light border-0 custom-scroll text-muted"
+              :class="['form-control bg-light custom-scroll text-muted', rejectReasonError ? 'border border-danger' : 'border-0']"
               rows="3"
               placeholder="Please enter the reason for rejecting this request..."
+              @input="rejectReasonError = false"
             ></textarea>
           </div>
 
@@ -622,6 +624,7 @@ const showActionModal = ref(false);
 const currentAction = ref(""); // 'approve', 'reject', 'undo', 'view'
 const detailReason = ref("");
 const rejectReason = ref("");
+const rejectReasonError = ref(false);
 const selectedItem = ref(null);
 const selected_room_name = ref("");
 const isDeleteMode = ref(false); 
@@ -728,7 +731,10 @@ const openActionModal = (item, action) => {
   selectedItem.value = item;
   currentAction.value = action;
   populateDetails(item);
-  if (action === "reject") rejectReason.value = "";
+  if (action === "reject") {
+    rejectReason.value = "";
+    rejectReasonError.value = false;
+  }
   showActionModal.value = true;
 };
 
@@ -758,7 +764,7 @@ const confirmAction = async () => {
       );
     } else if (currentAction.value === "reject") {
       if (!rejectReason.value.trim()) {
-        alert("Please enter a reason for rejection.");
+        rejectReasonError.value = true;
         return;
       }
       const endpoint = user_role === "professor" ? "/professor/approved" : "/admin/approved";

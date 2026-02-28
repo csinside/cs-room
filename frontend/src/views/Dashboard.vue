@@ -116,7 +116,7 @@
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
             <button
-              class="btn custom-btn-green px-4 shadow-sm"
+              class="btn custom-btn-green px-4shadow-sm"
               @click="createRoom"
             >
               Create
@@ -728,7 +728,7 @@ onMounted(() => {
 /* === Admin & Selection Styles === */
 .custom-btn-green {
   width: 125px;
-  height: 62px;
+  height: 55px;
   background-color: #55c02b;
   color: white;
   border: none;
@@ -747,7 +747,7 @@ onMounted(() => {
   font-weight: 600;
   border-radius: 13px;
   width: 125px;
-  height: 62px;
+  height: 55px;
 }
 .custom-btn-blue:hover {
   background-color: #3158b8;

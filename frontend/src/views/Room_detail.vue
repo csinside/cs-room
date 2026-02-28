@@ -5,10 +5,10 @@
       <h1 class="fw-bold mb-0" style="color: #4C67EB; font-size: 2.8rem;">{{ room_name }}</h1>
       <div class="d-flex gap-2">
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
-          <img src="../assets/Lecture-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> {{ roomData.capacity }}
+          <img :src="`../src/assets/${roomData.type}-blue.png`" class="w-6 h-6 object-fit-cover" alt="room type"> {{ roomData.type }}
         </span>
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
-          <img src="../assets/capacity-blue.png" class="w-6 h-5 object-fit-cover" alt="room type"> {{ roomData.type }}
+          <img src="../assets/capacity-blue.png" class="w-6 h-5 object-fit-cover" alt="room type"> {{ roomData.capacity }}
         </span>
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
           <img src="../assets/floor-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> {{ getFloor(room_name) }}
@@ -63,8 +63,11 @@
         </label>
         <input 
           v-model="form.title" type="text" 
-          :class="['form-control bg-light py-2', errors.title ? 'border border-danger' : 'border-0']" placeholder="e.g. lecture for 204212" 
+          maxlength="25"
+          :class="['form-control bg-light py-2', errors.title ? 'border border-danger' : 'border-0']" 
+          placeholder="e.g. Lecture for 204212" 
           @input="errors.title = ''">
+        <!-- <div class="text-end text-muted small mt-1" style="font-size: 12px;">{{ form.title.length }}/25</div> -->
       </div>
 
       <div class="mb-2">
@@ -74,7 +77,7 @@
         <textarea 
           v-model="form.purpose" 
           :class="['form-control bg-light custom-scroll', form.user_role === 'user' ? (isWeekly ? 'purpose-sm' : 'purpose-md') : (isWeekly ? 'purpose-md' : 'purpose-lg'), errors.purpose ? 'border border-danger' : 'border-0']" 
-          placeholder="e.g. lectures for course 204212 every Tuesday and Friday for 20 weeks."
+          placeholder="e.g. Lectures for course 204212 every Tuesday and Friday for 20 weeks."
           @input="errors.purpose = ''">
         </textarea>
       </div>

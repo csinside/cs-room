@@ -318,7 +318,7 @@
               class="btn btn-danger fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
               style="border-radius: 10px; font-size: 16px"
             >
-              Delete
+              Widhdraw
             </button>
           </div>
           <div v-else class="d-flex justify-content-center">
@@ -1907,8 +1907,8 @@ onUnmounted(() => document.removeEventListener("click", closePopups));
   border-radius: 10px;
   padding: 12px 40px;
   font-weight: 700;
-  text-transform: uppercase;
-  font-size: 14px;
+  text-transform: none;
+  font-size: 15px;
   height: 45px;
   width: 280px;
   /* box-shadow: 0 4px 6px rgba(230, 57, 70, 0.2); */
