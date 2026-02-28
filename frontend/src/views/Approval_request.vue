@@ -313,7 +313,7 @@
           <div v-if="currentAction === 'reject'" class="mb-4">
             <label class="fw-bold d-block mb-2" style="font-size: 16px; color: #626067"
               >Reason for Rejection
-              <span v-if="rejectReasonError" class="text-danger small" style="font-size: 14px;" >* Required</span></label
+              <span v-if="rejectReasonError" class="text-danger small" style="font-size: 15px;" >* Required</span></label
             >
             <textarea
               v-model="rejectReason"

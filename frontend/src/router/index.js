@@ -60,6 +60,17 @@ const routes = [
     name: 'verify', 
     component: () => import('@/views/Verify.vue'),
     meta: { role: 'unverified' }
+  },
+  { 
+    path: '/my_calendar', 
+    name: 'my-calendar', 
+    component: () => import('@/views/My_calendar.vue'),
+    meta: { role: 'user' }
+  },{ 
+    path: '/Calendar', 
+    name: 'Calendar', 
+    component: () => import('@/views/Calendar.vue'),
+    meta: { role: 'user' }
   }
 ];
 

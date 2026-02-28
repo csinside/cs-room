@@ -793,7 +793,7 @@ onMounted(() => {
   font-weight: 600;
   border-radius: 13px;
   width: 125px;
-  height: 62px;
+  height: 55px;
 }
 
 /* เพิ่ม CSS ใหม่สำหรับ Dropdown */
