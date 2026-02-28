@@ -18,8 +18,8 @@
               </h4>
 
               <p
-                class="text-center text-white mb-3 fw-light"
-                style="font-size: 18px; opacity: 0.9"
+                class="text-center text-white mb-3 fw-bold"
+                style="font-size: 25px;"
               >
                 {{ currentDate }}
               </p>
@@ -35,7 +35,7 @@
                   placeholder="Search Room..."
                 />
                 <button
-                  class="btn btn-primary custom-search-btn equal-height"
+                  class="btn btn-primary custom-search-btn equal-height fw-bold"
                   @click="clearFilters"
                 >
                   Clear
