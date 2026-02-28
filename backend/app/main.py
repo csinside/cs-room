@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import (users, auth, admin, professor, room, reservation)
+from routers import (users, auth, admin, professor, room, reservation, google_cal)
 from contextlib import asynccontextmanager
 from .db.init_db import create_table
 from app.config import settings
@@ -30,6 +30,7 @@ app.include_router(users.router) # Route for users views
 app.include_router(admin.router)# Route for admin
 app.include_router(professor.router)# Route for professor
 app.include_router(room.router)# Route for room
+app.include_router(google_cal.router)# Route for google calendar
 
 
 @app.get("/")
