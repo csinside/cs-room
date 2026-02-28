@@ -481,13 +481,16 @@ const allReservations = computed(() => {
       const p = (req.professor_approved || "").toLowerCase();
       const a = (req.admin_approved || "pending").toLowerCase();
 
-      if (p === "approved" && a === "pending") return 1; // Pending Admin
-      if (p === "pending" && a === "pending") return 2; // Pending Professor
-      if (p === "approved" && a === "approved") return 3;
-      if (p === "rejected" || a === "rejected") return 4;
+      if (p === "pending") return 0; // Pending Professor & Admin
+      if (p === "rejected") return 4; // Rejected by Professor
+      if (a === "rejected") return 3; // Rejected by Admin
+      if (a === "pending") return 1; // Pending Admin
+      if (a === "approved") return 2; // Approved
+      
+      
       return 5;
     };
-
+    
     const priorityA = getPriority(a);
     const priorityB = getPriority(b);
 
@@ -499,6 +502,7 @@ const allReservations = computed(() => {
 
     return (b.start_time || "").localeCompare(a.start_time || "");
   });
+  console.log(sortedRequests);
 
   return sortedRequests.map((req) => {
     // Room Type
