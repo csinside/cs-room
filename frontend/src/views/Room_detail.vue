@@ -5,13 +5,13 @@
       <h1 class="fw-bold mb-0" style="color: #4C67EB; font-size: 2.8rem;">{{ room_name }}</h1>
       <div class="d-flex gap-2">
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
-          <img src="../assets/Lecture-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> Lecture
+          <img src="../assets/Lecture-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> {{ roomData.capacity }}
         </span>
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
-          <img src="../assets/capacity-blue.png" class="w-6 h-5 object-fit-cover" alt="room type"> 200
+          <img src="../assets/capacity-blue.png" class="w-6 h-5 object-fit-cover" alt="room type"> {{ roomData.type }}
         </span>
         <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
-          <img src="../assets/floor-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> 1st floor
+          <img src="../assets/floor-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> {{ getFloor(room_name) }}
         </span>
       </div>
     </div>
@@ -48,8 +48,7 @@
 
     <div class="card border border-light shadow-sm p-4 mb-3 custom-scroll" style="border-radius: 12px 12px 4px 4px; height: 125px; overflow-y: auto;">
       <p class="mb-0 text-secondary " style="font-size: 16px; line-height: 1.6; text-indent: 30px;">
-        A spacious lecture room designed for effective teaching. Equipped with tiered seating for 50 people.
-        A spacious lecture room designed for effective teaching. Equipped with tiered seating for 50 people.
+        {{ roomData.description || " No Details "}} 
       </p>
     </div>
 
@@ -378,9 +377,6 @@ const req_at = new Date();
 const router = useRouter();
 const route = useRoute();
 const room_name = route.params.id || '';
-const room_type = route.query.type || '';
-const room_capacity = route.query.capacity || 0;
-const room_floor = route.query.floor || '';
 const user_role = localStorage.getItem("userRole");
 
 // --- Data ---
@@ -423,6 +419,7 @@ const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
 const justFocusedProfessor = ref(false);
 const googleCalendarId = ref('');
+const roomData = ref([]);
 
 const activeProfessors = ref({});
 const fetchActiveProfessors = async () => {
@@ -457,13 +454,28 @@ const googleCalendarUrl = computed(() => {
   return `https://calendar.google.com/calendar/embed?src=${encodedId}&mode=WEEK&dates=${formattedDate}&ctz=Asia/Bangkok&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23ffffff`;
 });
 
-const fetchRoomsCalendar = async () => {
+const fetchRoomsData = async () => {
   try {
     const response = await api.get(`/room?room_name=${room_name}`);
+    roomData.value = response.data[0];
     googleCalendarId.value = response.data[0].google_calendar_id;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
   }
+};
+
+const getFloor = (room_name) => {
+  if (!room_name) return "-";
+
+  const match = room_name.match(/\d/);
+  if (match) {
+    const floor_num = match[0];
+    if (floor_num === "1") return "1st floor";
+    if (floor_num === "2") return "2nd floor";
+    if (floor_num === "3") return "3rd floor";
+    return `${floor_num}th floor`;
+  }
+  return "-";
 };
 
 const isWeekly = computed(() => form.value.frequency === 'Weekly');
@@ -544,7 +556,7 @@ const closePopups = () => {
 onMounted(() => {
   document.addEventListener('click', closePopups);
   fetchActiveProfessors();
-  fetchRoomsCalendar();
+  fetchRoomsData();
 });
 
 onUnmounted(() => {
