@@ -127,7 +127,7 @@
                   type="submit"
                   class="btn btn-primary custom-btn-primary flex-grow-0 px-4"
                 >
-                  {{ isEditMode ? "Update Room" : "Create Room" }}
+                  {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
                 </button>
                 <button
                   type="button"
@@ -193,7 +193,7 @@ const fetchRoomData = async () => {
   try {
     // ยิงไปที่ Path หลังบ้านของคุณ (ตัวอย่าง: GET /room/CSB100)
     const response = await api.get(`/room/?room_name=${room_name}`);
-    const images_response = await api.get(`/room/get_all_images/${room_name}`);
+    // const images_response = await api.get(`/room/get_all_images/${room_name}`);
 
     const data = response.data[0]; // สมมติว่า API ส่งกลับมาเป็น array ของห้อง
 
@@ -254,7 +254,6 @@ const clearAll = () => {
 const goBack = () => {
   router.push("/dashboard"); // หรือ router.back()
 };
-
 /*
 class Room_dataForm(BaseModel):
     room_name: str
@@ -265,11 +264,8 @@ class Room_dataForm(BaseModel):
 
 const handleSubmit = async () => {
   if (is_edit_mode.value) {
-    // Logic การอัปเดต (PUT)
-    console.log("UPDATING Room ID:", route.params.id);
-    console.log("Data:", form.value);
     try {
-      const response = await api.post("/admin/add_room", {
+      await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
@@ -282,9 +278,6 @@ const handleSubmit = async () => {
     }
   } else {
     // Logic การสร้างใหม่ (POST)
-    console.log("CREATING New Room");
-    console.log("Data:", form.value);
-    console.log("IMG", uploadedFiles.value[0]);
     try {
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
