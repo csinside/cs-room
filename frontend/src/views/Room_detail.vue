@@ -1,62 +1,55 @@
 <template>
   <div class="d-flex justify-content-center p-4 bg-light min-vh-100">
     <div class="room-info-container flex-grow-1" style="max-width: 650px;">
-    <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="d-flex align-items-center gap-4 mb-3">
       <h1 class="fw-bold mb-0" style="color: #4C67EB; font-size: 2.8rem;">{{ room_name }}</h1>
       <div class="d-flex gap-2">
-        <span class="badge bg-white text-secondary border px-3 py-2 shadow-sm d-flex align-items-center gap-2" style="border-radius: 12px; font-size: 14px; font-weight: 500;">
-          <i class="fas fa-chalkboard-teacher"></i> Lecture
+        <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
+          <img src="../assets/Lecture-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> Lecture
         </span>
-        <span class="badge bg-white text-secondary border px-3 py-2 shadow-sm d-flex align-items-center gap-2" style="border-radius: 12px; font-size: 14px; font-weight: 500;">
-          <i class="fas fa-users"></i> 200
+        <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
+          <img src="../assets/capacity-blue.png" class="w-6 h-5 object-fit-cover" alt="room type"> 200
         </span>
-        <span class="badge bg-white text-secondary border px-3 py-2 shadow-sm d-flex align-items-center gap-2" style="border-radius: 12px; font-size: 14px; font-weight: 500;">
-          <i class="fas fa-layer-group"></i> 1st floor
+        <span class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;">
+          <img src="../assets/floor-blue.png" class="w-6 h-6 object-fit-cover" alt="room type"> 1st floor
         </span>
       </div>
     </div>
 
     <div class="position-relative mb-3 rounded-4 overflow-hidden shadow-sm" style="height: 400px; background-color: #eee;">
-      <img src="https://via.placeholder.com/800x500" class="w-100 h-100 object-fit-cover" alt="Main Room View">
+      <img src="@/assets/temp-room/DSCF1144.jpg" class="w-100 h-100 object-fit-cover" alt="Main Room View">
       
-      <button class="btn position-absolute top-50 start-0 translate-middle-y border-0 bg-transparent ps-3" style="z-index: 10;">
-        <i class="fas fa-chevron-left text-white opacity-50" style="font-size: 3rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);"></i>
+      <button class="btn position-absolute top-50 start-0 translate-middle-y border-0 bg-transparent ps-3 shadow-none nav-btn" style="z-index: 10;">
+        <i class="fas fa-chevron-left text-white opacity-80" style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8);"></i>
       </button>
-      <button class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent pe-3" style="z-index: 10;">
-        <i class="fas fa-chevron-right text-white opacity-50" style="font-size: 3rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);"></i>
+      <button class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent pe-3 shadow-none nav-btn" style="z-index: 10;">
+        <i class="fas fa-chevron-right text-white opacity-80" style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8);"></i>
       </button>
-
-      <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3 d-flex gap-2" style="z-index: 10;">
-        <span class="rounded-circle bg-white shadow-sm" style="width: 8px; height: 8px;"></span>
-        <span class="rounded-circle bg-white opacity-50 shadow-sm" style="width: 8px; height: 8px;"></span>
-        <span class="rounded-circle bg-white opacity-50 shadow-sm" style="width: 8px; height: 8px;"></span>
-        <span class="rounded-circle bg-white opacity-50 shadow-sm" style="width: 8px; height: 8px;"></span>
-      </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-3">
       <div class="col-4">
         <div class="rounded-3 overflow-hidden shadow-sm" style="height: 120px; background-color: #eee;">
-          <img src="https://via.placeholder.com/400x250" class="w-100 h-100 object-fit-cover" alt="Thumbnail 1">
+          <img src="@/assets/temp-room/DSCF1133.jpg" class="w-100 h-100 object-fit-cover" alt="Thumbnail 1">
         </div>
       </div>
       <div class="col-4">
         <div class="rounded-3 overflow-hidden shadow-sm" style="height: 120px; background-color: #eee;">
-          <img src="https://via.placeholder.com/400x250" class="w-100 h-100 object-fit-cover" alt="Thumbnail 2">
+          <img src="@/assets/temp-room/DSCF1138.jpg" class="w-100 h-100 object-fit-cover" alt="Thumbnail 2">
         </div>
       </div>
       <div class="col-4">
         <div class="position-relative rounded-3 overflow-hidden shadow-sm bg-dark" style="height: 120px;">
-          <img src="https://via.placeholder.com/400x250" class="w-100 h-100 object-fit-cover opacity-50" alt="Thumbnail 3">
+          <img src="@/assets/temp-room/DSCF1139.jpg" class="w-100 h-100 object-fit-cover opacity-50" alt="Thumbnail 3">
           <div class="position-absolute top-50 start-50 translate-middle text-white fw-bold display-5">+3</div>
         </div>
       </div>
     </div>
 
-    <div class="card border border-light shadow-sm rounded-4 p-4 mb-4">
-      <p class="mb-0 text-secondary text-center" style="font-size: 1.15rem; line-height: 1.6;">
-        A spacious lecture room designed for effective teaching. Equipped with tiered seating for 50 people, a high-definition projector, screen, 
-        <span class="text-black-50" style="cursor: pointer;">Read more...</span>
+    <div class="card border border-light shadow-sm p-4 mb-3 custom-scroll" style="border-radius: 12px 12px 4px 4px; height: 125px; overflow-y: auto;">
+      <p class="mb-0 text-secondary " style="font-size: 16px; line-height: 1.6; text-indent: 30px;">
+        A spacious lecture room designed for effective teaching. Equipped with tiered seating for 50 people.
+        A spacious lecture room designed for effective teaching. Equipped with tiered seating for 50 people.
       </p>
     </div>
 
@@ -385,6 +378,9 @@ const req_at = new Date();
 const router = useRouter();
 const route = useRoute();
 const room_name = route.params.id || '';
+const room_type = route.query.type || '';
+const room_capacity = route.query.capacity || 0;
+const room_floor = route.query.floor || '';
 const user_role = localStorage.getItem("userRole");
 
 // --- Data ---
@@ -908,6 +904,11 @@ const confirmRequest = async () => {
   transition: opacity 0.2s;
 }
 
+.nav-btn:active i {
+  transform: scale(0.9);
+  opacity: 0.5 !important;
+}
+
 .text-black-50:hover {
   color: #4C67EB !important;
   text-decoration: underline;
@@ -915,7 +916,7 @@ const confirmRequest = async () => {
 }
 
 .d-flex.justify-content-center {
-  gap: 3rem; /* dis of box and form */
+  gap: 2rem; /* dis of box and form */
   align-items: flex-start;
 }
 </style>

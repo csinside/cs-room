@@ -687,16 +687,16 @@
             <button
               @click="showEditModal = false"
               class="btn btn-light text-secondary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
-              style="border-radius: 12px"
+              style="border-radius: 12px; font-size: 16px"
             >
               Cancel
             </button>
             <button
               @click="handleEditRequest"
               class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center shadow-sm"
-              style="border-radius: 12px"
+              style="border-radius: 12px; font-size: 16px"
             >
-              Confirm Edit
+              Edit
             </button>
           </div>
         </div>
@@ -868,15 +868,27 @@ const confirmDelete = async () => {
 // Transform Data
 const allReservations = computed(() => {
   const sortedRequests = [...requests.value].sort((a, b) => {
-    const isAPending =
-      a.professor_approved !== "Rejected" && a.admin_approved === "Pending";
-    const isBPending =
-      b.professor_approved !== "Rejected" && b.admin_approved === "Pending";
+    const getPriority = (req) => {
+      const p = req.professor_approved;
+      const a = req.admin_approved;
 
-    if (isAPending && !isBPending) return -1;
-    if (!isAPending && isBPending) return 1;
+      if (p === "Approved" && a === "Pending") return 1;
+      if (p === "Pending" && a === "Pending") return 2;
+      if (p === "Approved" && a === "Approved") return 3;
+      if (p === "Rejected" || a === "Rejected") return 4;
+      return 5;
+    };
 
-    return new Date(a.date) - new Date(b.date);
+    const priorityA = getPriority(a);
+    const priorityB = getPriority(b);
+
+    if (priorityA !== priorityB) return priorityA - priorityB;
+
+    const dateA = new Date(a.date);
+    const dateB = new Date(b.date);
+    if (dateA.getTime() !== dateB.getTime()) return dateA - dateB;
+
+    return a.start_time.localeCompare(b.start_time);
   });
 
   return sortedRequests.map((req) => {

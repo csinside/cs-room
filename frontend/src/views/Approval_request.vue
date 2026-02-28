@@ -353,10 +353,10 @@
             <button
               v-if="currentAction === 'undo'"
               @click="confirmAction"
-              class="btn btn-secondary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
+              class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
               style="border-radius: 10px; font-size: 16px;"
             >
-              Confirm Undo
+              Undo
             </button>
 
             <!-- Close Button (for view) -->
@@ -477,19 +477,27 @@ const fetchRequests = async () => {
 // Transform Data
 const allReservations = computed(() => {
   const sortedRequests = [...requests.value].sort((a, b) => {
-    // Safely handle missing data and force lowercase for comparison
-    const pA = (a.professor_approved || "").toLowerCase();
-    const aA = (a.admin_approved || "pending").toLowerCase();
-    const pB = (b.professor_approved || "").toLowerCase();
-    const aB = (b.admin_approved || "pending").toLowerCase();
+    const getPriority = (req) => {
+      const p = (req.professor_approved || "").toLowerCase();
+      const a = (req.admin_approved || "pending").toLowerCase();
 
-    const isAPending = pA !== "rejected" && (pA === "pending" || aA === "pending");
-    const isBPending = pB !== "rejected" && (pB === "pending" || aB === "pending");
+      if (p === "approved" && a === "pending") return 1; // Pending Admin
+      if (p === "pending" && a === "pending") return 2; // Pending Professor
+      if (p === "approved" && a === "approved") return 3;
+      if (p === "rejected" || a === "rejected") return 4;
+      return 5;
+    };
 
-    if (isAPending && !isBPending) return -1;
-    if (!isAPending && isBPending) return 1;
+    const priorityA = getPriority(a);
+    const priorityB = getPriority(b);
 
-    return new Date(a.date) - new Date(b.date);
+    if (priorityA !== priorityB) return priorityA - priorityB;
+
+    const dateA = new Date(a.date);
+    const dateB = new Date(b.date);
+    if (dateA.getTime() !== dateB.getTime()) return dateB - dateA;
+
+    return (b.start_time || "").localeCompare(a.start_time || "");
   });
 
   return sortedRequests.map((req) => {
