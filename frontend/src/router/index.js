@@ -66,9 +66,10 @@ const routes = [
     name: 'my-calendar', 
     component: () => import('@/views/My_calendar.vue'),
     meta: { role: 'user' }
-  },{ 
-    path: '/Calendar', 
-    name: 'Calendar', 
+  },
+  { 
+    path: '/calendar', 
+    name: 'calendar', 
     component: () => import('@/views/Calendar.vue'),
     meta: { role: 'user' }
   }
