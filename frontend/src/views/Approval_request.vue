@@ -142,11 +142,16 @@
               Reject
             </button>
           </template>
-          <template v-else-if="user_role === 'admin' && (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected')">
+          <template
+            v-else-if="
+              user_role === 'admin' &&
+              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected')
+            "
+          >
             <button class="btn btn-undo" @click.stop="handleUndo(item)">Undo</button>
           </template>
           <template v-else-if="item.filterCategory === 'Pending'">
-            <span class="text-secondary fw-medium" style="font-size: 14px;">
+            <span class="text-secondary fw-medium" style="font-size: 14px">
               <i class="fas fa-clock me-1"></i> Waiting
             </span>
           </template>
@@ -162,21 +167,20 @@
             {{ item.to_professor }}
           </div>
         </div> -->
-
       </div>
     </div>
 
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- POP UP - Room detail modal -->
     <transition name="modal-slide">
-      <div
-        v-if="showActionModal"
-        class="modal-overlay"
-        @click.self="closeActionModal"
-      >
+      <div v-if="showActionModal" class="modal-overlay" @click.self="closeActionModal">
         <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px">
-          <h4 class="fw-bold text-center mb-1" :style="{ color: modalHeaderColor }" :class="modalHeaderClass">
-            {{ modalTitle }} 
+          <h4
+            class="fw-bold text-center mb-1"
+            :style="{ color: modalHeaderColor }"
+            :class="modalHeaderClass"
+          >
+            {{ modalTitle }}
           </h4>
 
           <p
@@ -315,11 +319,19 @@
           <div v-if="currentAction === 'reject'" class="mb-4">
             <label class="fw-bold d-block mb-2" style="font-size: 16px; color: #626067"
               >Reason for Rejection
-              <span v-if="rejectReasonError" class="text-danger small" style="font-size: 15px;" >* Required</span></label
+              <span
+                v-if="rejectReasonError"
+                class="text-danger small"
+                style="font-size: 15px"
+                >* Required</span
+              ></label
             >
             <textarea
               v-model="rejectReason"
-              :class="['form-control bg-light custom-scroll text-muted', rejectReasonError ? 'border border-danger' : 'border-0']"
+              :class="[
+                'form-control bg-light custom-scroll text-muted',
+                rejectReasonError ? 'border border-danger' : 'border-0',
+              ]"
               rows="3"
               placeholder="Please enter the reason for rejecting this request..."
               @input="rejectReasonError = false"
@@ -342,7 +354,7 @@
               v-if="currentAction === 'approve'"
               @click="confirmAction"
               class="btn btn-con-approve fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
-              style="border-radius: 10px; font-size: 16px;"
+              style="border-radius: 10px; font-size: 16px"
             >
               Approve
             </button>
@@ -358,9 +370,9 @@
               v-if="currentAction === 'undo'"
               @click="confirmAction"
               class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
-              style="border-radius: 10px; font-size: 16px;"
+              style="border-radius: 10px; font-size: 16px"
             >
-              Undo {{ selectedItem?.filterCategory === 'Approve' ? 'Approve' : 'Reject' }}
+              Undo {{ selectedItem?.filterCategory === "Approve" ? "Approve" : "Reject" }}
             </button>
 
             <!-- Close Button (for view) -->
@@ -376,6 +388,13 @@
         </div>
       </div>
     </transition>
+
+    <LoadingScreen
+      :isLoading="isSendingData"
+      message="Confirming Action . . ."
+      mode="spin"
+      speed="0.5s"
+    />
 
     <div
       v-if="showDetailModal"
@@ -434,6 +453,8 @@ import api from "@/services/api";
 
 import allRoom from "@/moc-data/all_room.json";
 import allUser from "@/moc-data/user_request.json";
+import LoadingScreen from "@/components/Loading_screen.vue";
+const isSendingData = ref(false);
 
 // State
 const requests = ref([]);
@@ -471,7 +492,7 @@ const fetchRequests = async () => {
     console.error("Failed to load reservations:", error);
   }
 
-    try {
+  try {
     const response = await api.get("/room");
     rooms.value = response.data;
   } catch (error) {
@@ -490,11 +511,10 @@ const allReservations = computed(() => {
       if (a === "rejected") return 3; // Rejected by Admin
       if (a === "pending") return 1; // Pending Admin
       if (a === "approved") return 2; // Approved
-      
-      
+
       return 5;
     };
-    
+
     const priorityA = getPriority(a);
     const priorityB = getPriority(b);
 
@@ -545,7 +565,7 @@ const allReservations = computed(() => {
 
     console.log(`Request ID ${req.request_id}: Professor - ${p}, Admin - ${a}`);
 
-    if(user_role == "professor"){
+    if (user_role == "professor") {
       if (p === "pending") {
         status = "Pending Professor's Approval";
         statusClass = "pending";
@@ -559,22 +579,21 @@ const allReservations = computed(() => {
         statusClass = "rejected";
         filterCategory = "Rejected";
       }
-    } 
-      else if(user_role == "admin"){
-        if (p === "approved" && a === "pending") {
-          status = "Pending Admin's Approval";
-          statusClass = "pending";
-          filterCategory = "Pending";
-        } else if (p === "approved" && a === "approved") {
-          status = "Approve";
-          statusClass = "approve";
-          filterCategory = "Approve";
-        } else if (p === "approved" && a === "rejected") {
-          status = "Reject";
-          statusClass = "rejected";
-          filterCategory = "Rejected";
-        }
+    } else if (user_role == "admin") {
+      if (p === "approved" && a === "pending") {
+        status = "Pending Admin's Approval";
+        statusClass = "pending";
+        filterCategory = "Pending";
+      } else if (p === "approved" && a === "approved") {
+        status = "Approve";
+        statusClass = "approve";
+        filterCategory = "Approve";
+      } else if (p === "approved" && a === "rejected") {
+        status = "Reject";
+        statusClass = "rejected";
+        filterCategory = "Rejected";
       }
+    }
     let canAction = false;
     if (user_role === "professor" && p === "pending") {
       canAction = true;
@@ -629,7 +648,7 @@ const rejectReason = ref("");
 const rejectReasonError = ref(false);
 const selectedItem = ref(null);
 const selected_room_name = ref("");
-const isDeleteMode = ref(false); 
+const isDeleteMode = ref(false);
 const previewData = ref([]);
 const user_role = localStorage.getItem("userRole").toLowerCase();
 
@@ -665,18 +684,25 @@ const formatDate = (dateStr) => {
 // Computed properties for Modal UI
 const modalTitle = computed(() => {
   switch (currentAction.value) {
-    case "approve": return `Approve Reservation for ${selected_room_name.value}`;
-    case "reject": return `Reject Reservation for ${selected_room_name.value}`;;
-    case "undo": return `Undo Reservation for ${selected_room_name.value}`;
-    case "view": return `Reservation Detail for ${selected_room_name.value}`;
-    default: return "";
+    case "approve":
+      return `Approve Reservation for ${selected_room_name.value}`;
+    case "reject":
+      return `Reject Reservation for ${selected_room_name.value}`;
+    case "undo":
+      return `Undo Reservation for ${selected_room_name.value}`;
+    case "view":
+      return `Reservation Detail for ${selected_room_name.value}`;
+    default:
+      return "";
   }
 });
 
 const modalHeaderClass = computed(() => {
   switch (currentAction.value) {
-    case "reject": return "text-danger";
-    default: return "";
+    case "reject":
+      return "text-danger";
+    default:
+      return "";
   }
 });
 
@@ -685,8 +711,10 @@ const modalHeaderColor = computed(() => {
     // case "approve": return "#4c67eb";
     // case "undo": return "#f36f45";
     // case "view": return "#4c67eb";
-    case "reject": return ""; // handled by class
-    default: return "#4c67eb";
+    case "reject":
+      return ""; // handled by class
+    default:
+      return "#4c67eb";
   }
 });
 
@@ -757,7 +785,10 @@ const openDetailModal = (item) => openActionModal(item, "view");
 const confirmAction = async () => {
   try {
     if (currentAction.value === "approve") {
-      const endpoint = user_role === "professor" ? "/professor/approved" : "/admin/approved";
+      isSendingData.value = true;
+      showActionModal.value = false;    
+      const endpoint =
+        user_role === "professor" ? "/professor/approved" : "/admin/approved";
       await api.post(
         endpoint,
         {
@@ -771,7 +802,10 @@ const confirmAction = async () => {
         rejectReasonError.value = true;
         return;
       }
-      const endpoint = user_role === "professor" ? "/professor/approved" : "/admin/approved";
+      isSendingData.value = true;
+      showActionModal.value = false;    
+      const endpoint =
+        user_role === "professor" ? "/professor/approved" : "/admin/approved";
       await api.post(
         endpoint,
         {
@@ -781,6 +815,8 @@ const confirmAction = async () => {
         { params: { action: "Rejected" } }
       );
     } else if (currentAction.value === "undo") {
+      isSendingData.value = true;
+      showActionModal.value = false; 
       await api.post(
         "/admin/approved",
         {
@@ -792,6 +828,7 @@ const confirmAction = async () => {
     }
 
     await fetchRequests();
+    isSendingData.value = false;
     closeActionModal();
   } catch (error) {
     console.error(`Failed to ${currentAction.value}:`, error);
@@ -808,7 +845,7 @@ const confirmAction = async () => {
 // };
 
 const showDetailModal = ref(false); // Kept for the small red modal if needed, though openDetailModal above overrides it for the main view.
-// If the user wants to see the rejection reason in a separate modal, that logic might need adjustment, 
+// If the user wants to see the rejection reason in a separate modal, that logic might need adjustment,
 // but based on the request, we are unifying the main action modals.
 
 const closeDetailModal = () => {
@@ -1134,13 +1171,13 @@ onMounted(() => {
   flex: 1.2;
 }
 .col-datetime {
-  flex: 1.0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .col-username {
-  flex: 1.0;
+  flex: 1;
   text-align: center;
 }
 .col-request-size {

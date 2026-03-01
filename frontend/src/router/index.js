@@ -24,7 +24,7 @@ const routes = [
   },
 
   { 
-    path: '/my_reservation/calendar', 
+    path: '/my_reservation/my_calendar', 
     component: () => import('@/views/Personal_calendar.vue'),
     meta: { requiresAuth: true }
   },
@@ -68,15 +68,9 @@ const routes = [
     meta: { role: 'unverified' }
   },
   { 
-    path: '/my_calendar', 
-    name: 'my-calendar', 
-    component: () => import('@/views/My_calendar.vue'),
-    meta: { role: 'user' }
-  },
-  { 
-    path: '/calendar', 
-    name: 'calendar', 
-    component: () => import('@/views/Calendar.vue'),
+    path: '/main_calendar', 
+    name: 'main-calendar', 
+    component: () => import('@/views/Main_Calendar.vue'),
     meta: { role: 'user' }
   }
 ];

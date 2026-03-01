@@ -10,8 +10,8 @@
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
-          <router-link to="/calendar" class="nav-link">
-            Calendar
+          <router-link to="/main_calendar" class="nav-link">
+            Main Calendar
           </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation

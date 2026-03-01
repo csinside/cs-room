@@ -114,6 +114,7 @@
       </div>
 
       <div class="room-list-container mt-4">
+        <LoadingScreen :isLoading="isLoading"message="Loading Data . . ." mode="spin" speed="0.1s"/>
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
             <button
@@ -286,7 +287,7 @@
           </div>
         </div>
 
-        <div v-else class="text-center py-5 not-found-wrapper">
+        <div v-else-if="!isLoading" class="text-center py-5 not-found-wrapper">
           <i
             class="fas fa-box-open text-muted mb-3"
             style="font-size: 40px"
@@ -330,6 +331,8 @@ import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
+import LoadingScreen from '@/components/Loading_screen.vue';
+const isLoading = ref(true); 
 
 const router = useRouter();
 const { currentRole } = useAuth();
@@ -575,8 +578,9 @@ const confirmDeleteAction = async () => {
   }
 };
 
-onMounted(() => {
-  fetchRooms();
+onMounted( async () => {
+  await fetchRooms();
+  isLoading.value = false;
 });
 </script>
 
@@ -592,6 +596,14 @@ onMounted(() => {
   display: flex;
   justify-content: center;
 }
+
+.room-list-container {
+  margin-top: 1.5rem;
+  position: relative; 
+  min-height: 450px;   
+  width: 100%;
+}
+
 @media (min-width: 992px) {
   .page-container {
     padding-top: 80px;

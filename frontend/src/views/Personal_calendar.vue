@@ -1,4 +1,5 @@
 <template>
+  <LoadingScreen :isLoading="isLoading" message="Loading Calendar..." speed="0.001s"/>
   <div
     v-if="googleCalendarUrl"
     class="w-100 h-100 bg-white rounded-4 shadow-sm overflow-hidden"
@@ -17,6 +18,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import api from "@/services/api";
+import LoadingScreen from "@/components/Loading_screen.vue";
+const isLoading = ref(true);
 
 const googleCalendarId = ref('');
 const googleCalendarUrl = computed(() => {
@@ -51,8 +54,9 @@ const fetchSyncCalendar = async () => {
     }
 }
 
-onMounted(() => {
-    fetchCalendarId();
-    fetchSyncCalendar();
+onMounted( async () => {
+    await fetchCalendarId();
+    await fetchSyncCalendar();
+    isLoading.value=false;
 });
 </script>

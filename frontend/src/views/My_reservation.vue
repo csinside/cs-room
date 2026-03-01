@@ -334,6 +334,12 @@
       </div>
     </transition>
 
+    <LoadingScreen
+      :isLoading="isSendingData"
+      message="Sending data . . ."
+      mode="spin"
+      speed="0.5s"
+    />
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- POP UP - Edit Reservation-->
     <transition name="modal-slide">
@@ -658,26 +664,53 @@
               }}</span></label
             >
             <div class="position-relative">
-              <div @click.stop
-                :class="['form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
-                activePopup === 'professor' ? 'input-active' : '', 
-                errors.to_professor ? 'border border-danger' : 'border']">
+              <div
+                @click.stop
+                :class="[
+                  'form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
+                  activePopup === 'professor' ? 'input-active' : '',
+                  errors.to_professor ? 'border border-danger' : 'border',
+                ]"
+              >
                 <i class="fas fa-user-tie me-2" style="color: #626067"></i>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   v-model="professorSearch"
                   @focus="handleProfessorFocus"
                   @input="onSearchInput"
                   class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
-                  style="outline: none; color: #626067;"
+                  style="outline: none; color: #626067"
                   placeholder="Select Professor"
                 />
-                <i class="fas fa-chevron-down small ms-2" style="cursor: pointer;" @click.stop="togglePopup('professor')"></i>
+                <i
+                  class="fas fa-chevron-down small ms-2"
+                  style="cursor: pointer"
+                  @click.stop="togglePopup('professor')"
+                ></i>
               </div>
-              <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden w-100">
+              <div
+                v-if="activePopup === 'professor'"
+                @click.stop
+                class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden w-100"
+              >
                 <div class="list-scroll custom-scroll">
-                  <div v-for="prof in filteredProfessors" :key="prof.email" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof.email ? 'active' : '']">{{ prof.name }}</div>
-                  <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
+                  <div
+                    v-for="prof in filteredProfessors"
+                    :key="prof.email"
+                    @click.stop="selectProfessor(prof)"
+                    :class="[
+                      'popup-item list-item',
+                      form.to_professor === prof.email ? 'active' : '',
+                    ]"
+                  >
+                    {{ prof.name }}
+                  </div>
+                  <div
+                    v-if="filteredProfessors.length === 0"
+                    class="p-2 text-muted text-center small"
+                  >
+                    No results found
+                  </div>
                 </div>
               </div>
             </div>
@@ -764,6 +797,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import api from "@/services/api";
 import { useAuth } from "@/services/useAuth";
+import LoadingScreen from "@/components/Loading_screen.vue";
+const isSendingData = ref(false);
 
 import requestList from "@/moc-data/user_request_list.json";
 import allRoom from "@/moc-data/all_room.json";
@@ -854,14 +889,18 @@ const handleCancel = (item) => {
 };
 
 const confirmDelete = async () => {
+  showConfirmModal.value = false;
+  isSendingData.value = true;
   try {
     const response = await api.delete("/users/request_delete", {
       params: { request_id: requestIdToDelete.value },
     });
     await fetchRequests();
-    showConfirmModal.value = false;
+    isSendingData.value = false;
   } catch (error) {
     console.error("Failed to delete:", error);
+    isSendingData.value = false;
+    showConfirmModal.value = false;
   }
 };
 
@@ -1041,12 +1080,15 @@ const hasSecondColumn = computed(() =>
 );
 
 const filteredProfessors = computed(() => {
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
+    email,
+    name,
+  }));
   if (justFocusedProfessor.value) {
     return profArray;
   }
   if (!professorSearch.value) return profArray;
-  return profArray.filter(p => 
+  return profArray.filter((p) =>
     p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
@@ -1272,18 +1314,23 @@ const selectProfessor = (prof) => {
 };
 
 const onSearchInput = () => {
-  activePopup.value = 'professor';
+  activePopup.value = "professor";
   justFocusedProfessor.value = false;
 
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({ email, name }));
-  const isMatch = profArray.some(p => p.name === professorSearch.value && p.email === form.value.to_professor);
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
+    email,
+    name,
+  }));
+  const isMatch = profArray.some(
+    (p) => p.name === professorSearch.value && p.email === form.value.to_professor
+  );
   if (!isMatch) {
-    form.value.to_professor = '';
+    form.value.to_professor = "";
   }
 };
 
 const handleProfessorFocus = () => {
-  activePopup.value = 'professor';
+  activePopup.value = "professor";
   justFocusedProfessor.value = true;
 };
 const toggleDay = (day) => {
@@ -1320,6 +1367,8 @@ const validateForm = () => {
 };
 
 const handleEditRequest = async () => {
+  showEditModal.value = false;
+  isSendingData.value = true;
   if (!validateForm()) return;
   try {
     const payload = {
@@ -1355,9 +1404,11 @@ const handleEditRequest = async () => {
     } else {
       alert(`Room unavailable on: ${previewRes.data.failed_requests.join(", ")}`);
     }
+    isSendingData.value = false;
   } catch (error) {
     console.error(error);
     alert("Failed to update reservation.");
+    isSendingData.value = false;
   }
 };
 
