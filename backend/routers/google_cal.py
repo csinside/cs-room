@@ -323,11 +323,13 @@ from googleapiclient.errors import HttpError
 from time import sleep
 
 @router.delete('/admin/calendars/{calendar_id}/empty')
-def empty_calendar_events(calendar_id: str):
+def empty_calendar_events(calendar_id: str, user: User = Depends(get_current_user)):
     """
     Deletes every event in a specific calendar.
     Uses .clear() for the primary bot calendar, and a deletion loop for secondary calendars.
     """
+    if user.role.lower() != "admin":
+        return {"message" : "Access denied. Admin only"}
     service = get_calendar_service()
     
     # 1. Check if it is the Primary Calendar
