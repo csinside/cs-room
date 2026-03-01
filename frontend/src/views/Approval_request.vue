@@ -151,16 +151,18 @@
             </span>
           </template>
         </div>
-        <div v-if="form.to_professor && form.to_professor !== '-'" class="mb-3">
+
+        <!-- <div v-if="item.to_professor && item.to_professor !== '-'" class="mb-3">
           <label
             class="fw-bold text-uppercase d-block mb-1"
             style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
             >Professor</label
           >
           <div class="text-secondary" style="font-size: 15px">
-            {{ form.to_professor }}
+            {{ item.to_professor }}
           </div>
-        </div>
+        </div> -->
+
       </div>
     </div>
 
@@ -358,7 +360,7 @@
               class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
               style="border-radius: 10px; font-size: 16px;"
             >
-              Undo
+              Undo {{ selectedItem?.filterCategory === 'Approve' ? 'Approve' : 'Reject' }}
             </button>
 
             <!-- Close Button (for view) -->
@@ -630,6 +632,7 @@ const selected_room_name = ref("");
 const isDeleteMode = ref(false); 
 const previewData = ref([]);
 const user_role = localStorage.getItem("userRole").toLowerCase();
+
 const form = ref({
   frequency: "",
   every: 1,
@@ -637,6 +640,7 @@ const form = ref({
   days_of_the_months: [],
   month: [],
   condition: "",
+  // to_professor: "",
 });
 
 const formattedStartDate = computed(() => {

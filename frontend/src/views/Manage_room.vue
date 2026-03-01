@@ -271,7 +271,7 @@ const handleSubmit = async () => {
         type: form.value.type,
         description: form.value.details,
       });
-      successMessage.value = `Update Room ${form.value.name}`;
+      successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
       showSuccessModal.value = true;
     } catch (error) {
       console.error("Failed to update room:", error);
@@ -298,7 +298,7 @@ const handleSubmit = async () => {
             });
           }
         }
-        successMessage.value = `Create Room ${form.value.name}`;
+        successMessage.value = `Create ${form.value.type} Room ${form.value.name}`;
         showSuccessModal.value = true;
       }
     } catch (error) {
