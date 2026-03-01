@@ -114,7 +114,7 @@
       </div>
 
       <div class="room-list-container mt-4">
-        <LoadingScreen :isLoading="isLoading"message="Loading Data . . ." mode="spin" speed="0.1s"/>
+        <LoadingScreen :isLoading="isLoading"message="Loading Data . . ." mode="spin" speed="4s"/>
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
             <button

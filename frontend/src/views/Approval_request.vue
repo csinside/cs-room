@@ -393,7 +393,7 @@
       :isLoading="isSendingData"
       message="Confirming Action . . ."
       mode="spin"
-      speed="0.5s"
+      speed="4s"
     />
 
     <div
@@ -1168,7 +1168,7 @@ onMounted(() => {
   flex: 0.5;
 }
 .col-title {
-  flex: 1.2;
+  flex: 1.3;
 }
 .col-datetime {
   flex: 1;

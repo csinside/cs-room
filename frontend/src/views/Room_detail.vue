@@ -1,5 +1,17 @@
 <template>
-  <div class="d-flex justify-content-center p-4 bg-light min-vh-100">
+  <div class="d-flex justify-content-center p-20 bg-light min-vh-100 position-relative">
+    <LoadingScreen
+      :isLoading="isLoading"
+      message="Loading Room Detail . . ."
+      mode="spin"
+      speed="4s"
+    />
+    <LoadingScreen
+      :isLoading="isSendingData"
+      message="Sending data . . ."
+      mode="spin"
+      speed="4s"
+    />
     <div class="room-info-container flex-grow-1" style="max-width: 650px">
       <div class="d-flex align-items-center gap-4 mb-3">
         <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem">
@@ -146,6 +158,21 @@
         </p>
       </div>
     </div>
+
+    <div
+      v-if="googleCalendarUrl"
+      class="w-50 h-100 bg-white rounded-4 shadow-sm overflow-hidden position-relative"
+      style="border: 1px solid #ececec"
+    >
+      <iframe
+        :src="googleCalendarUrl"
+        style="border: 0; width: 100%; height: 99%; min-height: 750px"
+        frameborder="0"
+        scrolling="no"
+      >
+      </iframe>
+    </div>
+
     <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
       <h4 class="fw-bold mb-3" style="color: #4c67eb">
         Room {{ room_name }} Reservation
@@ -573,6 +600,7 @@
       <div class="card-footer-action">
         <button
           @click="handleRequest"
+          :disabled="isPreviewLoading"
           :class="[
             'btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0',
             form.user_role === 'admin' ? 'btn-success' : 'btn-primary',
@@ -585,7 +613,11 @@
             class="fas me-2"
             style="width: 25px; height: 25px"
           />
-          {{ form.user_role === "admin" ? "Approve Reservation" : "Request Reservation" }}
+          {{
+            isPreviewLoading
+              ? (form.user_role === "admin" ? "Approving Reservation..." : "Requesting Reservation...")
+              : (form.user_role === "admin" ? "Approve Reservation" : "Request Reservation")
+          }}
         </button>
       </div>
       <transition name="modal-slide">
@@ -727,36 +759,30 @@
             </div>
           </div>
         </div>
-        <LoadingScreen
-          v-else
-          :isLoading="isSendingData"
-          message="Sending data . . ."
-          mode="spin"
-          speed="0.5s"
-        />
       </transition>
     </div>
-    <div
-      v-if="googleCalendarUrl"
-      class="w-50 h-100 bg-white rounded-4 shadow-sm overflow-hidden position-relative"
-      style="border: 1px solid #ececec"
-    >
-      <LoadingScreen
-        :isLoading="isLoading"
-        message="Loading Calendar . . ."
-        mode="spin"
-        speed="0.1s"
-      />
 
-      <iframe
-        :src="googleCalendarUrl"
-        @load="isLoading = false"
-        style="border: 0; width: 100%; height: 99%; min-height: 750px"
-        frameborder="0"
-        scrolling="no"
-      >
-      </iframe>
+    <!-- Error/Warning Modal -->
+    <div
+      v-if="showErrorModal"
+      class="custom-modal-overlay"
+      @click.self="showErrorModal = false"
+    >
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper warning-bg">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="modal-title">Unavailable!</h2>
+        <p class="modal-description" style="font-size: 16px;">{{ errorMessage }}</p>
+        <div class="room-list-scroll custom-scroll mb-3">
+          <div v-for="(err, index) in errorList" :key="index" :class="['text-secondary fw-bold py-1', index !== errorList.length - 1 ? 'border-bottom' : '']">
+            {{ formatDate(err) }}
+          </div>
+        </div>
+        <button @click="showErrorModal = false" class="btn-modal-action btn-warning-action fw-bold" style="font-size: 16px;">Close</button>
+      </div>
     </div>
+    
   </div>
 </template>
 <script setup>
@@ -767,6 +793,7 @@ import api from "@/services/api";
 import LoadingScreen from "@/components/Loading_screen.vue";
 const isLoading = ref(true);
 const isSendingData = ref(false);
+const isPreviewLoading = ref(false);
 
 const req_by = "";
 const req_at = new Date();
@@ -822,6 +849,9 @@ const form = ref({
   to_professor: "",
 });
 
+const showErrorModal = ref(false);
+const errorList = ref([]);
+const errorMessage = ref("");
 const errors = ref({});
 const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
@@ -965,6 +995,15 @@ const formattedStartDate = computed(() => {
   });
 });
 
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
 const end_timeSlots = computed(() => {
   const startIndex = timeSlots.indexOf(form.value.start_time);
   if (startIndex === -1) return timeSlots;
@@ -1090,6 +1129,7 @@ const previewData = ref(null);
 const handleRequest = async () => {
   if (!validateForm()) return;
 
+  isPreviewLoading.value = true;
   try {
     // Prepare the data to match your FastAPI "ReservationForm" Pydantic model
     const payload = {
@@ -1118,13 +1158,15 @@ const handleRequest = async () => {
       console.log("Preview Response:", response.data);
       showConfirmModal.value = true;
     } else {
-      const failedDates = response.data.failed_requests.join(", ");
-      errors.value.general = `Room unavailable on: ${failedDates}`;
-      alert(errors.value.general);
+      errorList.value = response.data.failed_requests;
+      errorMessage.value = `The room is unavailable from ${form.value.start_time} - ${form.value.end_time}`;
+      showErrorModal.value = true;
     }
   } catch (error) {
     console.error("Preview Error:", error);
     errors.value.general = error.response?.data?.detail || "Connection failed";
+  } finally {
+    isPreviewLoading.value = false;
   }
 };
 
@@ -1154,7 +1196,7 @@ const confirmRequest = async () => {
 <style scoped>
 /* Card Structure */
 .reservation-card {
-  width: 420px;
+  min-width: 370px;
   /* Fixed height ensures no jumping */
   /* min-height: 680px;  */
   height: 750px;
@@ -1394,5 +1436,101 @@ const confirmRequest = async () => {
   --vc-blue-600: #4c67eb;
   --vc-blue-500: #4c67eb;
   --vc-blue-700: #3b52c0;
+}
+
+/* Warning Modal Styles */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2100;
+}
+
+.custom-modal-content {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  padding: 60px 30px 30px 30px;
+  border-radius: 20px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+}
+
+.modal-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 35px;
+}
+
+.warning-bg {
+  background-color: #ffc107;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.modal-description {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.room-list-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-modal-action {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  font-weight: 700;
+  font-size: 15px;
+  width: 100%;
+  transition: background-color 0.2s;
+  color: white;
+}
+
+.btn-warning-action {
+  background-color: #ffc107;
+  color: #333;
+}
+.btn-warning-action:hover {
+  background-color: #e0a800;
+}
+
+.animate-pop {
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 </style>

@@ -338,7 +338,7 @@
       :isLoading="isSendingData"
       message="Sending data . . ."
       mode="spin"
-      speed="0.5s"
+      speed="4s"
     />
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- POP UP - Edit Reservation-->

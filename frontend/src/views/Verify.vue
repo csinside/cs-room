@@ -226,7 +226,7 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <div v-if="error_message" class="alert alert-danger py-3 small border-0 text-center mb-4 rounded-3">
+                <div v-if="error_message" class="alert alert-danger py-2 small border-0 text-center mb-4 rounded-3">
                   <i class="fas fa-exclamation-circle me-1"></i> {{ error_message }}
                 </div>
 
@@ -238,14 +238,14 @@ onMounted(() => {
             </div>
 
             <div v-else key="otp-step" class="text-center w-100">
-              <div class="mx-auto mb-4 justify-content-center d-flex">
-                 <img src="@/assets/Outlook-icon.png" alt="Verify Icon" class="img-fluid" style="max-width: 60px;">
+              <div class="icon-circle bg-primary text-white shadow-sm mx-auto mb-4">
+                <i class="fas fa-shield-check fs-2"></i>
               </div>
               
-              <h3 class="fw-bold text-muted mb-2">Enter OTP Code</h3>
-              <p class="text-muted mb-4 small" style="font-size: 16px;">
-                A 6-digit authentication code has been sent to <br>
-                <span class="fw-bold" style="font-size: 16px; color: #4c67eb;">{{ cmuForm.cmu_email }}</span>
+              <h3 class="fw-bold text-dark mb-2">Enter OTP Code</h3>
+              <p class="text-muted mb-4 small">
+                We've sent a 6-digit code to <br>
+                <span class="fw-bold text-primary">{{ cmuForm.cmu_email }}</span>
               </p>
 
               <form @submit.prevent="handleVerify">
@@ -268,8 +268,8 @@ onMounted(() => {
                   <i class="fas fa-exclamation-circle me-1"></i> {{ error_message }}
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 shadow-sm auth-btn mb-3" style="font-size: 16px;" :disabled="loading">
-                  <span v-if="loading" class="spinner-border spinner-border-sm me-2"  role="status" aria-hidden="true"></span>
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 shadow-sm auth-btn mb-3" :disabled="loading">
+                  <span v-if="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                   {{ loading ? "Verifying..." : "Verify OTP" }}
                 </button>
 
@@ -277,7 +277,7 @@ onMounted(() => {
                   <button type="button" class="btn btn-link text-decoration-none text-muted small p-0" @click="resetToEmail" :disabled="loading">
                     <i class="fas fa-arrow-left me-1"></i> Change Email
                   </button>
-                  <button type="button" class="btn btn-link text-decoration-none small fw-bold p-0" style="color: #4c67eb;" @click="handleRequestOTP" :disabled="loading">
+                  <button type="button" class="btn btn-link text-decoration-none text-primary small fw-bold p-0" @click="handleRequestOTP" :disabled="loading">
                     Resend Code
                   </button>
                 </div>
