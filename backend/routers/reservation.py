@@ -13,7 +13,7 @@ from dateutil.relativedelta import relativedelta
 from dateutil.rrule import *
 from dateutil.parser import *
 import calendar
-from routers.google_cal import get_calendar_service
+from routers.google_cal import create_event, delete_calendar_events
 
 router = APIRouter(tags=["Reservation"], prefix="/reservation")
 
@@ -101,6 +101,8 @@ def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
         return {"status": "success", "message": "No conflicts found"}
 
     try:
+        for overlap_id in overlapping_request_ids:
+            delete_calendar_events(overlap_id, db)
         db.execute(
             update(ReservationRequest)
             .where(ReservationRequest.request_id.in_(overlapping_request_ids))
@@ -284,41 +286,7 @@ def confirm_request(
     db.flush()
     if role == "admin":
         clean_up_overlapping_request(requests, db, new_request.request_id)
-        room_data = db.execute(select(RoomData).where(RoomData.room_name == requests.room_name)).scalars().first() 
-        calendar_id = room_data.google_calendar_id if room_data else None 
-        
         for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
-            parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date() #
-            
-            google_event_id, google_event_link = None, None
-            
-            parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date()
-            requests.date = parsed_date 
-            room_data = db.execute(select(RoomData).where(RoomData.room_name == requests.room_name)).scalars().first()
-            calendar_id = room_data.google_calendar_id if room_data else None
-            print(calendar_id)
-            google_event_id = None
-            google_event_link = None
-            if calendar_id:
-                try:
-                    service = get_calendar_service() #
-                    start_dt = datetime.combine(parsed_date, requests.start_time).isoformat() #
-                    end_dt = datetime.combine(parsed_date, requests.end_time).isoformat() #
-                    
-                    event_body = {
-                        'summary': requests.title,
-                        'description': f"Requested by: {user.cmu_email}\nPurpose: {requests.propose}",
-                        'colorId': "11", # Tomato Red for Admin
-                        'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
-                        'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
-                    }
-                    
-                    created_event = service.events().insert(calendarId=calendar_id, body=event_body).execute() #
-                    google_event_id = created_event.get('id') #
-                    google_event_link = created_event.get('htmlLink') #
-                except Exception as e:
-                    print(f"GCal Sync Error: {e}")
-            
             db.add(ReservedData(
                 reserved_id=new_request.request_id,
                 owner=user.cmu_email,
@@ -328,9 +296,9 @@ def confirm_request(
                 end_time=requests.end_time,
                 propose=requests.propose,
                 title=requests.title,
-                google_event_id=google_event_id,   
-                google_event_link=google_event_link 
             ))
+            db.flush()
+        create_event(new_request.request_id, db)
 
     try:
         db.commit()

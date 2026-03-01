@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from datetime import time, date, datetime
 from dateutil.rrule import *
 from dateutil.parser import *
-from routers.google_cal import get_calendar_service 
+from routers.google_cal import delete_calendar_events, get_calendar_service 
 
 router = APIRouter(
     prefix="/users",
@@ -109,27 +109,8 @@ def get_your_request_list(
 
 @router.delete('/request_delete')
 def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
-    reservations = db.execute(select(ReservedData).where(ReservedData.reserved_id == request_id)).scalars().all()
-    if reservations:
-        room_name = reservations[0].room_name 
-        room_info = db.execute(select(RoomData).where(RoomData.room_name == room_name)).scalars().first() 
-        if room_info and room_info.google_calendar_id:
-            try:
-                service = get_calendar_service() 
-                print(len(reservations))
-                for res in reservations:
-                    if res.google_event_id:
-                        print(res.google_event_id)
-                        try:
-                            service.events().delete(
-                                calendarId=room_info.google_calendar_id, 
-                                eventId=res.google_event_id
-                            ).execute() 
-                        except Exception as e:
-                            print(f"GCal Sync Warning: Could not delete event {res.google_event_id}: {e}")
-            except Exception as e:
-                print(f"GCal Service Error: {e}")
-    
+
+    delete_calendar_events(request_id, db)
     
     delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
@@ -152,6 +133,11 @@ def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
     return {"username" : current_user.email, "role" : current_user.role}
+
+@router.get("/get_calendar_id")
+def read_user_me(current_user: User = Depends(get_current_user)):
+    return current_user.google_calendar_id
+
 
 professor_list = {
     "ratsameetip.w@cmu.ac.th": "Assistant Professor Dr. Ratsameetip Wita",

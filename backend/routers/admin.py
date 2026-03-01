@@ -7,7 +7,7 @@ from app.db.database import get_db
 from app.db.models import ReservationRequest, ReservedData, RoomData, RoomImage, User
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
-from routers.google_cal import create_google_cal_id, create_event, EventFormData, get_calendar_service
+from routers.google_cal import create_google_cal_id, create_event, EventFormData, delete_calendar_events, get_calendar_service
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user.role != "admin":
@@ -150,16 +150,6 @@ def request_permit(
                 parsed_date = datetime.strptime(d_item, "%Y-%m-%d").date()
             else:
                 parsed_date = d_item
-            event_data = EventFormData(
-                owner=request.request_by,
-                title=request.title,
-                propose=request.propose,
-                room_name=request.room_name,
-                date=parsed_date,
-                start_time=request.start_time,
-                end_time=request.end_time,
-            )
-            google_event_id, google_event_link = create_event(event_data, db)
             db.add(ReservedData(
                 reserved_id=request.request_id,
                 owner=request.request_by,
@@ -169,8 +159,6 @@ def request_permit(
                 end_time=request.end_time,
                 propose=request.propose,
                 title=request.title,
-                google_event_id=google_event_id,   
-                google_event_link=google_event_link 
             ))
             clean_up_invalid_request(
                 date=request.date,
@@ -182,25 +170,14 @@ def request_permit(
             )
         try:
             db.commit()
+            create_event(request.request_id, db)
             return {"status": "success", "message": f"{action} {request_id} request(s)"}
         except Exception as e:
             db.rollback()
             raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
-        
     elif action.lower() == "cancel":
         if request.admin_approved.lower() == "approved":
-            linked_reservations = db.execute(
-                select(ReservedData).where(ReservedData.reserved_id.in_(request_id))
-            ).scalars().all()
-            room_info = db.execute(select(RoomData).where(RoomData.room_name == request.room_name)).scalars().first()
-            if room_info and room_info.google_calendar_id:
-                service = get_calendar_service()
-                for res in linked_reservations:
-                    if res.google_event_id:
-                        try:
-                            service.events().delete(calendarId=room_info.google_calendar_id, eventId=res.google_event_id).execute()
-                        except Exception as e:
-                            print(f"GCal Delete Error: {e}")
+            delete_calendar_events(request_id[0], db)
             db.execute(delete(ReservedData).where(ReservedData.reserved_id.in_(request_id)))
         db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
             "rejected_reason": "",
@@ -262,6 +239,9 @@ def delete_room(
     
     
     
+    
+    
+    
     check_stmt = select(ReservationRequest).where(ReservationRequest.room_name == room_name)
     existing_request = db.execute(check_stmt).scalars().first()
 
@@ -273,6 +253,9 @@ def delete_room(
 
     statement = select(RoomData).where(RoomData.room_name == room_name)
     room = db.execute(statement).scalar_one_or_none()
+    
+    if not room:
+        return {"message": "No room found"}
 
     if room.google_calendar_id:
         try:
@@ -331,3 +314,7 @@ async def upload_room_images(
         
     db.commit()
     return {"message": "Photos saved directly to database", "files": uploaded_files_info}
+
+
+
+

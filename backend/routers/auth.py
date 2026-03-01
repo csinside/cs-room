@@ -21,6 +21,7 @@ from app.db.database import get_db
 from app.db.models import User
 from app.authentication.users_handler import (get_password_hash, verify_password, create_access_token, settings, get_current_user)
 from app.mail import mailService,create_msg
+from routers.google_cal import create_google_cal_id
 
 
 router = APIRouter(tags=['Authentication'])
@@ -69,6 +70,8 @@ def register(user: CreateUser, db: Session = Depends(get_db)):
     new_user = User(
             email=user.email, 
             hashed_password=hashed, 
+            cmu_email="",
+            google_calendar_id=create_google_cal_id(user.email),
             role="unverified")
     db.add(new_user)
     db.commit()

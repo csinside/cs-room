@@ -1,15 +1,16 @@
 import os
 from datetime import date, time, datetime
 from google.oauth2 import service_account
-from googleapiclient.discovery import build
+from googleapiclient.discovery import HttpError, build
 from fastapi import Depends, HTTPException, APIRouter
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.config import settings
-from app.db.models import ReservedData, RoomData
+from app.db.models import GoogleEventData, ReservedData, RoomData, User
 from app.db.database import get_db
 from time import sleep
+from app.authentication.users_handler import get_current_user
 router = APIRouter(tags=["Google Calendar"])
 class EventFormData(BaseModel):
     owner: str
@@ -36,12 +37,11 @@ def get_calendar_service():
         cred_path, scopes=SCOPES)
     return build('calendar', 'v3', credentials=creds)
 
-def create_google_cal_id(room_name: str):
-    """Creates a new calendar for a room and makes it public."""
+def create_google_cal_id(name: str):
     try:
         service = get_calendar_service()
         calendar_body = {
-            'summary': f"Room: {room_name}",
+            'summary': f"{name}",
             'timeZone': 'Asia/Bangkok'
         }
         public_rule = {
@@ -55,87 +55,193 @@ def create_google_cal_id(room_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to create Google Calendar: {str(e)}")
 
-def create_event(formData: EventFormData, db: Session):
-    """Creates an event on Google Calendar with dynamic coloring."""
-    room_data = db.execute(
-        select(RoomData).where(RoomData.room_name == formData.room_name)
-    ).scalars().first()
-    
-    calendar_id = room_data.google_calendar_id if room_data else None
-    
-    if not calendar_id:
-        print(f"Warning: No Google Calendar linked to room {formData.room_name}")
+def create_event(res_id: int, db: Session):
+    all_data = db.execute(select(ReservedData).where(ReservedData.reserved_id == res_id)).scalars().all()
+    if not all_data:
+        print(f"Error: Reservation {res_id} not found")
         return None, None
-    try:
-        service = get_calendar_service()
-        start_dt = datetime.combine(formData.date, formData.start_time).isoformat()
-        end_dt = datetime.combine(formData.date, formData.end_time).isoformat()
-        
-        event_body = {
-            'summary': formData.title,
-            'description': f"Requested by: {formData.owner}\nPurpose: {formData.propose}",
-            'colorId': 5,  # This changes the block color
-            'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
-            'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
-        }
-        
-        created_event = service.events().insert(
-            calendarId=calendar_id, 
-            body=event_body
-        ).execute()
-        
-        return created_event.get('id'), created_event.get('htmlLink')
+    for res in all_data:
+        print(res.date)
+        try:
+            service = get_calendar_service()
+            start_dt = datetime.combine(res.date, res.start_time).isoformat()
+            end_dt = datetime.combine(res.date, res.end_time).isoformat()
+            
+            event_body = {
+                'summary': res.title,
+                'location': res.room_name,
+                'description': f"Purpose: {res.propose}",
+                'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
+                'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
+            }
+            
+            created_event = service.events().insert(
+                calendarId=settings.MASTER_CALENDAR_ID, 
+                body=event_body
+            ).execute()
+            
+            g_event_id = created_event.get('id')
+            sync_log = GoogleEventData(
+                reserved_id=res.reserved_id,
+                room_name=res.room_name,
+                google_event_id=g_event_id,
+                google_calendar_id=settings.MASTER_CALENDAR_ID,
+                is_user_sync=False,
+                is_room_sync=False,      
+            )
+            db.add(sync_log)
+            db.commit() 
+        except Exception as e:
+            db.rollback()
+            print(f"Google Calendar Event Creation Error: {e}")
+            return None, None
 
-    except Exception as e:
-        print(f"Google Calendar Event Creation Error: {e}")
-        return None, None
+@router.post('/room_calendar/sync_data/{room_name}')
+def sync_room_events_to_google(room_name: str, db: Session = Depends(get_db)):
+    service = get_calendar_service()
+
+    target_room = db.execute(
+        select(RoomData).where(RoomData.room_name == room_name)
+    ).scalar_one_or_none()
+    
+    if not target_room or not target_room.google_calendar_id:
+        return {"message": f"No Google Calendar linked to room {room_name}"}
+
+    pending_syncs = db.execute(
+        select(GoogleEventData.reserved_id)
+        .where(
+            GoogleEventData.room_name == room_name,
+            GoogleEventData.is_room_sync == False
+        )
+        .distinct()
+    ).scalars().all()
+
+    if not pending_syncs:
+        return {"message": "No reservations found to sync for this room."}
+
+    success_count = 0
+    error_count = 0
+    for res_id in pending_syncs:
+        res_dates = db.execute(
+            select(ReservedData)
+            .where(ReservedData.reserved_id == res_id)
+            .order_by(ReservedData.date, ReservedData.start_time)
+        ).scalars().all()
+        sync_logs = db.execute(
+            select(GoogleEventData)
+            .where(
+                GoogleEventData.reserved_id == res_id,
+                GoogleEventData.room_name == room_name,
+                GoogleEventData.is_room_sync == False
+            )
+            .order_by(GoogleEventData.id)
+        ).scalars().all()
+
+        for res, sync_row in zip(res_dates, sync_logs):
+            try:
+                start_dt = datetime.combine(res.date, res.start_time).isoformat()
+                end_dt = datetime.combine(res.date, res.end_time).isoformat()
+                
+                event_body = {
+                    'id': sync_row.google_event_id, 
+                    'summary': res.title,
+                    'location': res.room_name,
+                    'description': f"Purpose: {res.propose}",
+                    'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
+                    'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
+                }
+
+                # Insert into the Room Calendar
+                service.events().insert(
+                    calendarId=target_room.google_calendar_id, 
+                    body=event_body
+                ).execute()
+                
+                sync_row.is_room_sync = True
+                success_count += 1
+                
+            except Exception as e:
+                print(f"Failed to sync reservation {res_id} on {res.date}: {e}")
+                error_count += 1
+        db.commit()
+        sleep(0.25)
+
+    return {
+        "status": "completed",
+        "message": f"Successfully synced {success_count} events to {room_name}. Failed: {error_count}."
+    }
+    
+@router.post('/user_calendar/sync_data')
+def sync_user_events_to_google(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    service = get_calendar_service()
+    
+    if not current_user or not current_user.google_calendar_id:
+        return {"message": f"No Google Calendar linked to user {current_user.cmu_email}"}
+
+    pending_syncs = db.execute(
+        select(GoogleEventData.reserved_id)
+        .join(ReservedData, GoogleEventData.reserved_id == ReservedData.reserved_id)
+        .where(
+            ReservedData.owner == current_user.cmu_email,
+            GoogleEventData.is_user_sync == False
+        )
+        .distinct()
+    ).scalars().all()
+
+    if not pending_syncs:
+        return {"message": "No events to sync."}
+
+    success_count = 0
+    error_count = 0
+    for res_id in pending_syncs:
+        res_dates = db.execute(
+            select(ReservedData)
+            .where(ReservedData.reserved_id == res_id)
+            .order_by(ReservedData.date, ReservedData.start_time)
+        ).scalars().all()
+
+        sync_logs = db.execute(
+            select(GoogleEventData)
+            .where(
+                GoogleEventData.reserved_id == res_id,
+                GoogleEventData.is_user_sync == False
+            )
+            .order_by(GoogleEventData.id)
+        ).scalars().all()
+
+        for res, sync_row in zip(res_dates, sync_logs):
+            try:
+                start_dt = datetime.combine(res.date, res.start_time).isoformat()
+                end_dt = datetime.combine(res.date, res.end_time).isoformat()
+                
+                event_body = {
+                    'id': sync_row.google_event_id, 
+                    'summary': res.title,
+                    'location': res.room_name,
+                    'description': f"Purpose: {res.propose}",
+                    'start': {'dateTime': start_dt, 'timeZone': 'Asia/Bangkok'},
+                    'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
+                }
+
+                service.events().insert(
+                    calendarId=current_user.google_calendar_id, 
+                    body=event_body
+                ).execute()
+                
+                sync_row.is_user_sync = True
+                success_count += 1
+                
+            except Exception as e:
+                print(f"Failed to sync user reservation {res_id} on {res.date}: {e}")
+                error_count += 1
+        db.commit()
+        sleep(0.25)
+
+    return {
+        "status": "completed",
+        "message": f"Successfully synced {success_count} events to {current_user.cmu_email}. Failed: {error_count}."
+    }
     
 @router.get('/master_calendar/id')
 def get_master_calendar_id():
     return settings.MASTER_CALENDAR_ID;
-
-@router.post('/master_calendar/sync-all')
-def sync_all_events_to_google(db: Session = Depends(get_db)):
-    service = get_calendar_service()
-    all_reservations = db.execute(select(ReservedData)).scalars().all()
-    
-    if not all_reservations:
-        return {"message": "No reservations found to sync."}
-        
-    success_count = 0
-    error_count = 0
-
-    for res in all_reservations:
-        event_body = {
-            'summary': res.title,
-            'location': res.room_name,
-            'description': f"Owner: {res.owner}\nPurpose: {res.propose}",
-            'start': {
-                'dateTime': f"{res.date}T{res.start_time}",
-                'timeZone': 'Asia/Bangkok',
-            },
-            'end': {
-                'dateTime': f"{res.date}T{res.end_time}",
-                'timeZone': 'Asia/Bangkok',
-            },
-        }
-        master_event_body = event_body.copy()
-        master_event_body['summary'] = f"[{res.room_name}] {res.title}"
-        
-        try:
-            service.events().insert(
-                calendarId=settings.MASTER_CALENDAR_ID, 
-                body=master_event_body
-            ).execute()
-            
-            success_count += 1
-            
-        except Exception as e:
-            print(f"Failed to sync reservation {res.id}: {e}")
-            error_count += 1
-        sleep(0.15)
-
-    return {
-        "status": "completed",
-        "message": f"Successfully synced {success_count} events. Failed: {error_count}."
-    }
