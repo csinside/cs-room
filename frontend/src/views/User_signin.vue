@@ -4,6 +4,8 @@ import { useRouter, useRoute } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 import Iridescence from "@/components/Iridescence.vue";
+import eyeOpen from "@/assets/eye-open.png";
+import eyeClose from "@/assets/eye-close.png";
 
 const router = useRouter();
 const route = useRoute();
@@ -157,10 +159,11 @@ const loginAsTeacher = () => {
               class="toggle-password-btn"
               @click="togglePassword"
             >
-              <i
-                class="fas"
-                :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
-              ></i>
+              <img
+                :src="showPassword ? eyeClose : eyeOpen"
+                alt="toggle password"
+                style="width: 20px; height: 20px;"
+              />
             </button>
           </div>
 
