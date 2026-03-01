@@ -242,6 +242,79 @@ def sync_user_events_to_google(current_user: User = Depends(get_current_user), d
         "message": f"Successfully synced {success_count} events to {current_user.cmu_email}. Failed: {error_count}."
     }
     
+
+def delete_calendar_events(reserved_id: int, db: Session):
+    service = get_calendar_service()
+    
+    sync_records = db.execute(
+        select(GoogleEventData).where(GoogleEventData.reserved_id == reserved_id)
+    ).scalars().all()
+        
+    if not sync_records:
+        return {"message": f"No calendar events found for reservation {reserved_id}."}
+
+    deleted_count = 0
+    error_count = 0
+
+    for record in sync_records:
+        room_calendar_id = None
+        user_calendar_id = None
+        
+        if record.room_name:
+            room_data = db.execute(
+                select(RoomData).where(RoomData.room_name == record.room_name)
+            ).scalar_one_or_none()
+            if room_data:
+                room_calendar_id = room_data.google_calendar_id
+                
+        if record.reserved_id:
+            user_data = db.execute(
+                select(ReservedData).where(ReservedData.reserved_id == record.reserved_id)
+            ).scalars().first()
+            
+            if user_data:
+                user_record = db.execute(
+                    select(User).where(User.cmu_email == user_data.owner)
+                ).scalars().first()
+                
+                if user_record: 
+                    user_calendar_id = user_record.google_calendar_id
+
+        def safe_delete(target_calendar_id, target_name):
+            nonlocal deleted_count, error_count
+            if not target_calendar_id:
+                return 
+                
+            try:
+                service.events().delete(
+                    calendarId=target_calendar_id,
+                    eventId=record.google_event_id
+                ).execute()
+                deleted_count += 1
+                
+            except HttpError as e:
+                if e.resp.status == 404:
+                    print(f"Event already missing from {target_name} calendar. Proceeding.")
+                    deleted_count += 1 
+                else:
+                    print(f"Google API Error deleting from {target_name} calendar: {e}")
+                    error_count += 1
+            except Exception as e:
+                print(f"Unexpected error on {target_name} calendar: {e}")
+                error_count += 1
+                
+        safe_delete(settings.MASTER_CALENDAR_ID, "Master")
+        safe_delete(room_calendar_id, f"Room {record.room_name}")
+        safe_delete(user_calendar_id, "User")
+        db.delete(record)
+        sleep(0.25)
+    db.commit()
+
+    return {
+        "status": "completed",
+        "message": f"Successfully cleared {deleted_count} calendar instances. DB cleaned. Errors: {error_count}."
+    }
+    
 @router.get('/master_calendar/id')
 def get_master_calendar_id():
     return settings.MASTER_CALENDAR_ID;
