@@ -21,7 +21,8 @@ class User(Base):
     cmu_email: so.Mapped[Optional[str]] = so.mapped_column(sa.String(100), unique=True)
     role: so.Mapped[str] = so.mapped_column(sa.String)
 
-    request_data: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="requester")
+    google_calendar_id: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
+    request_data: so.Mapped[List["ReservationRequest"]] = so.relationship(back_populates="requester", cascade="all, delete-orphan")
 
 class ReservationRequest(Base):
     __tablename__ = "request_data"
@@ -41,7 +42,6 @@ class ReservationRequest(Base):
     admin_approved: so.Mapped[str] = so.mapped_column(sa.String)
     rejected_reason: so.Mapped[str] = so.mapped_column(sa.String)
     to_professor: so.Mapped[str] = so.mapped_column(sa.String)
-    
 
     # Relationships
     requester: so.Mapped["User"] = so.relationship(back_populates="request_data")
@@ -61,9 +61,6 @@ class ReservedData(Base):
     end_time: so.Mapped[datetime.time] = so.mapped_column(sa.Time)
     propose: so.Mapped[str] = so.mapped_column(sa.String)
     title: so.Mapped[str] = so.mapped_column(sa.String)
-    google_event_id: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
-    google_event_link: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True)
-
 class RoomData(Base):
     __tablename__ = "rooms_data"
 
@@ -88,3 +85,13 @@ class RoomImage(Base):
     content_type: so.Mapped[str] = so.mapped_column(sa.String, nullable=False)
 
     room: so.Mapped["RoomData"] = so.relationship(back_populates="images")
+
+class GoogleEventData(Base):
+    __tablename__ = "events_data"
+
+    id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True)
+    reserved_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("request_data.request_id", ondelete="CASCADE"))
+    room_name: so.Mapped[int] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
+    google_event_id: so.Mapped[str] = so.mapped_column(sa.String, unique=True)
+    is_user_sync: so.Mapped[bool] = so.mapped_column(sa.Boolean)
+    is_room_sync: so.Mapped[bool] = so.mapped_column(sa.Boolean)
