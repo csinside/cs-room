@@ -467,6 +467,15 @@ const fetchRoomsData = async () => {
   }
 };
 
+const fetchSyncCalendar = async () => {
+  console.log("SYNC")
+  try {
+    await api.post(`/room_calendar/sync_data/${room_name}`);
+  } catch (error) {
+    console.error("Calendar Syncing Error:", error.response?.data);
+  }
+};
+
 const getFloor = (room_name) => {
   if (!room_name) return "-";
 
@@ -560,6 +569,7 @@ onMounted(() => {
   document.addEventListener('click', closePopups);
   fetchActiveProfessors();
   fetchRoomsData();
+  fetchSyncCalendar();
 });
 
 onUnmounted(() => {

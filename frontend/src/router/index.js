@@ -24,6 +24,12 @@ const routes = [
   },
 
   { 
+    path: '/my_reservation/calendar', 
+    component: () => import('@/views/Personal_calendar.vue'),
+    meta: { requiresAuth: true }
+  },
+
+  { 
     path: '/test', 
     component: () => import('@/views/Test.vue'),
     meta: { role: 'user' }
