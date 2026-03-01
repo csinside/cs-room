@@ -17,6 +17,8 @@ def get_all_room_data(
     capacity: Optional[int] = None,
 ):
     statement = select(RoomData).order_by(RoomData.room_name)
+    if isinstance(room_type, str):
+        room_type = [room_type]
     if room_type:
         room_type = [r.lower() for r in room_type] 
     
