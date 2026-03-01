@@ -85,7 +85,6 @@ def create_event(res_id: int, db: Session):
                 reserved_id=res.reserved_id,
                 room_name=res.room_name,
                 google_event_id=g_event_id,
-                google_calendar_id=settings.MASTER_CALENDAR_ID,
                 is_user_sync=False,
                 is_room_sync=False,      
             )
@@ -318,3 +317,73 @@ def delete_calendar_events(reserved_id: int, db: Session):
 @router.get('/master_calendar/id')
 def get_master_calendar_id():
     return settings.MASTER_CALENDAR_ID;
+
+from fastapi import APIRouter, HTTPException, Depends
+from googleapiclient.errors import HttpError
+from time import sleep
+
+@router.delete('/admin/calendars/{calendar_id}/empty')
+def empty_calendar_events(calendar_id: str):
+    """
+    Deletes every event in a specific calendar.
+    Uses .clear() for the primary bot calendar, and a deletion loop for secondary calendars.
+    """
+    service = get_calendar_service()
+    
+    # 1. Check if it is the Primary Calendar
+    try:
+        calendar = service.calendars().get(calendarId=calendar_id).execute()
+        
+        if calendar.get('primary'):
+            # Fast path: Clear the primary calendar instantly
+            service.calendars().clear(calendarId=calendar_id).execute()
+            return {"status": "success", "message": "Primary calendar cleared successfully."}
+            
+    except HttpError as e:
+        raise HTTPException(status_code=400, detail=f"Error accessing calendar: {str(e)}")
+
+    # 2. Slow path: Secondary calendar (Master Calendar, Room Calendars, etc.)
+    page_token = None
+    deleted_count = 0
+    error_count = 0
+
+    try:
+        while True:
+            # Fetch a batch of active events
+            events_result = service.events().list(
+                calendarId=calendar_id,
+                pageToken=page_token,
+                maxResults=2500,
+                showDeleted=False
+            ).execute()
+            
+            events = events_result.get('items', [])
+            
+            # Loop through and snipe them one by one
+            for event in events:
+                try:
+                    service.events().delete(
+                        calendarId=calendar_id,
+                        eventId=event['id']
+                    ).execute()
+                    deleted_count += 1
+                    
+                    # Mandatory sleep to respect Google API rate limits
+                    sleep(0.15) 
+                    
+                except HttpError as e:
+                    print(f"Failed to delete event {event['id']}: {e}")
+                    error_count += 1
+            
+            # Check for the next page of events
+            page_token = events_result.get('nextPageToken')
+            if not page_token:
+                break 
+
+        return {
+            "status": "completed",
+            "message": f"Successfully wiped {deleted_count} events from {calendar.get('summary', 'the calendar')}. Errors: {error_count}."
+        }
+
+    except HttpError as e:
+         raise HTTPException(status_code=500, detail=f"Failed to fetch/delete events: {str(e)}")
