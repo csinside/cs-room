@@ -129,7 +129,8 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         new_user = User(
             email=google_user.email, 
             hashed_password=random_password,
-            #cmu_email="none",
+            cmu_email="",
+            google_calendar_id=create_google_cal_id(google_user.email),
             role="unverified"
         )
 
@@ -167,7 +168,8 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
         new_user = User(
             email=github_user.email, 
             hashed_password=random_password,
-            #cmu_email="none",
+            google_calendar_id=create_google_cal_id(github_user.email),
+            cmu_email="",
             role="unverified"
         )
         db.add(new_user)
