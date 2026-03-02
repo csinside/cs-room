@@ -33,8 +33,7 @@ class Settings(BaseSettings):
     UID_MASK: uuid.UUID = uuid.UUID('00000000-0000-0000-0000-000000000000')
     
     MASTER_CALENDAR_ID: str = ""
-
+    GOOGLE_CREDENTIAL:str = ""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
 settings = Settings()
 
