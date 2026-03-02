@@ -2,6 +2,12 @@
   <div
     class="page-container d-flex flex-column justify-content-start align-items-center"
   >
+    <LoadingScreen
+      :isLoading="isLoading"
+      message="Saving Data . . ."
+      mode="spin"
+      speed="4s"
+    />
     <div>
       <h3 class="fw-bold text-primary mb-4">
         {{ is_edit_mode ? "Edit Room" : "Create New Room" }}
@@ -100,17 +106,14 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label">Room Floor</label>
-                  <select
-                    class="form-select custom-input text-muted select-dropdown"
-                    v-model="form.floor"
-                    required
-                  >
-                    <option value="" disabled selected>Select Floor</option>
-                    <option value="1st floor">1st floor</option>
-                    <option value="2nd floor">2nd floor</option>
-                    <option value="3rd floor">3rd floor</option>
-                    <option value="4th floor">4th floor</option>
-                  </select>
+                  <input
+                    type="text"
+                    class="form-control custom-input text-muted"
+                    :value="get_floor_from_name(form.name)"
+                    disabled
+                    placeholder="Enter room name"
+                    style="background-color: #e9ecef; cursor: not-allowed"
+                  />
                 </div>
 
                 <div class="col-12">
@@ -168,6 +171,9 @@
 import { ref, computed, onMounted } from "vue";
 import api from "@/services/api";
 import { useRoute, useRouter } from "vue-router";
+import LoadingScreen from "@/components/Loading_screen.vue";
+
+const isLoading = ref(false);
 
 const route = useRoute();
 const router = useRouter();
@@ -270,6 +276,8 @@ class Room_dataForm(BaseModel):
 */
 
 const handleSubmit = async () => {
+  isLoading.value = true;
+
   if (is_edit_mode.value) {
     // Logic การอัปเดต (PUT)
     console.log("UPDATING Room ID:", route.params.id);
@@ -318,6 +326,8 @@ const handleSubmit = async () => {
       }
     } catch (error) {
       console.error("Failed to create room:", error);
+    } finally {
+      isLoading.value = false;
     }
   }
 
