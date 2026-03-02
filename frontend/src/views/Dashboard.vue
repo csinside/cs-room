@@ -168,8 +168,8 @@
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
                     <img
-                      :src="`${baseURL}/room/get_single_image/${room.room_name}`"
-                      @error="$event.target.src = 'https://imgs.search.brave.com/F5w78kXbCdkZHcXN0rXhPvNhj17qqORY6d8aqScVwDw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMud2JtLmltL3B3/L3NtYWxsLzEyN2Fh/MjAwZTdjZTgzNGM4/NzAxYzA5MzAwN2Yw/ODgwLmpwZw'"
+                      :src="`${baseURL}/room/get_thumbnail_image/${room.room_name}`"
+                      @error="$event.target.src = '/src/assets/duck.png'"
                       :alt="room.room_name"
                       class="room-img"
                     />
