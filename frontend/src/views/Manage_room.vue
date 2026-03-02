@@ -125,17 +125,17 @@
 
               <div class="d-flex gap-3 mt-4">
                 <button
-                  type="submit"
-                  class="btn btn-primary custom-btn-primary flex-grow-1"
-                >
-                  {{ isEditMode ? "Update Room" : "Create Room" }}
-                </button>
-                <button
                   type="button"
                   class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
                   @click="goBack"
                 >
                   Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary custom-btn-primary flex-grow-1"
+                >
+                  {{ isEditMode ? "Update Room" : "Create Room" }}
                 </button>
               </div>
             </form>
@@ -170,25 +170,25 @@ const fetchRoomData = async () => {
   const room_name = route.params.id;
   try {
     const response = await api.get(`/room/?room_name=${room_name}`);
-    
+
     if (!response.data || response.data.length === 0) {
-      router.replace('/404');
+      router.replace("/404");
       return;
     }
 
-    const data = response.data[0]; 
+    const data = response.data[0];
 
     form.value = {
       name: data.room_name,
       type: data.type,
       capacity: data.capacity,
-      floor: get_floor_from_name(data.room_name), 
+      floor: get_floor_from_name(data.room_name),
       details: data.description || "",
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-    
-    router.replace('/404');
+
+    router.replace("/404");
   }
 };
 
@@ -259,10 +259,8 @@ const handleSubmit = async () => {
     } catch (error) {
       console.error("Failed to update room:", error);
       alert("Update failed. Room currently in use or reserved.");
-      
     }
-  } 
-  else {
+  } else {
     // Logic การสร้างใหม่ (POST)
     console.log("CREATING New Room");
     console.log("Data:", form.value);
