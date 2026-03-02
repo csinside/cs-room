@@ -168,7 +168,8 @@
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
                   <div class="img-wrapper h-100">
                     <img
-                      :src="room.thumbnail"
+                      :src="`${baseURL}/room/get_single_image/${room.room_name}`"
+                      @error="$event.target.src = 'https://imgs.search.brave.com/F5w78kXbCdkZHcXN0rXhPvNhj17qqORY6d8aqScVwDw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMud2JtLmltL3B3/L3NtYWxsLzEyN2Fh/MjAwZTdjZTgzNGM4/NzAxYzA5MzAwN2Yw/ODgwLmpwZw'"
                       :alt="room.room_name"
                       class="room-img"
                     />
@@ -336,6 +337,7 @@ const isLoading = ref(true);
 
 const router = useRouter();
 const { currentRole } = useAuth();
+const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 // --- Reactive State ---
 const searchQuery = ref("");
@@ -409,35 +411,11 @@ const currentDate = computed(() => {
 //  }
 //};
 
-// TODO Not Finish
 const fetchRooms = async () => {
   error_message.value = "";
   try {
     const response = await api.get(`/room`);
-    // Map rooms and pre-fetch/assign thumbnail property
-    const roomsData = response.data;
-    
-    // Assigning a placeholder initially or fetching properly
-    rooms.value = roomsData.map(room => ({
-      ...room,
-      thumbnail: "" // We will fill this next
-    }));
-
-    // Fetch thumbnails for each room
-    const imagePromises = rooms.value.forEach(async (room, index) => {
-      try {
-        console.log(room.room_id);
-        const imgRes = await api.get(`/room/get_single_image/${room.room_name}`, {
-          responseType: 'blob' // <--- THIS IS CRITICAL
-        });
-        rooms.value[index].thumbnail = imgRes.data; 
-      } catch (error) {
-        // Fallback image if API fails
-        rooms.value[index].thumbnail = "https://imgs.search.brave.com/F5w78kXbCdkZHcXN0rXhPvNhj17qqORY6d8aqScVwDw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMud2JtLmltL3B3/L3NtYWxsLzEyN2Fh/MjAwZTdjZTgzNGM4/NzAxYzA5MzAwN2Yw/ODgwLmpwZw";
-        console.error("Fetching Room Image Error:", error.response?.data);
-      }
-    });
-    await Promise.all(imagePromises);
+    rooms.value = response.data;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
     error_message.value = error.response?.data?.detail || "Server Error";

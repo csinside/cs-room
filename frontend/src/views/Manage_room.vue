@@ -125,13 +125,13 @@
               <div class="d-flex gap-3 mt-4">
                 <button
                   type="submit"
-                  class="btn btn-primary custom-btn-primary flex-grow-0 px-4"
+                  class="btn btn-primary custom-btn-primary flex-grow-1"
                 >
                   {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
                 </button>
                 <button
                   type="button"
-                  class="btn btn-secondary custom-btn-secondary flex-grow-1"
+                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
                   @click="goBack"
                 >
                   Cancel
@@ -207,7 +207,7 @@ const fetchRoomData = async () => {
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-    alert("ไม่พบข้อมูลห้องนี้ หรือเซสชันหมดอายุ");
+    alert("Failed to load room data. Returning to dashboard.");
     router.push("/dashboard");
   }
 };
@@ -275,8 +275,11 @@ const handleSubmit = async () => {
       showSuccessModal.value = true;
     } catch (error) {
       console.error("Failed to update room:", error);
+      alert("Update failed. Room currently in use or reserved.");
+      
     }
-  } else {
+  } 
+  else {
     // Logic การสร้างใหม่ (POST)
     try {
       const response = await api.post("/admin/add_room", {
