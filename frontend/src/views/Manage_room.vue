@@ -93,6 +93,7 @@
                     class="form-control custom-input"
                     placeholder="50"
                     v-model="form.capacity"
+                    min="1"
                     required
                   />
                 </div>
@@ -124,17 +125,17 @@
 
               <div class="d-flex gap-3 mt-4">
                 <button
-                  type="submit"
-                  class="btn btn-primary custom-btn-primary flex-grow-1"
-                >
-                  {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
-                </button>
-                <button
                   type="button"
                   class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
                   @click="goBack"
                 >
                   Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary custom-btn-primary flex-grow-1"
+                >
+                  {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
                 </button>
               </div>
             </form>
@@ -155,7 +156,9 @@
         </div>
         <h2 class="modal-title">Success!</h2>
         <p class="modal-description">{{ successMessage }}</p>
-        <button @click="closeSuccessModal" class="btn-modal-action success-btn">Close</button>
+        <button @click="closeSuccessModal" class="btn-modal-action success-btn">
+          Close
+        </button>
       </div>
     </div>
   </div>
@@ -276,10 +279,8 @@ const handleSubmit = async () => {
     } catch (error) {
       console.error("Failed to update room:", error);
       alert("Update failed. Room currently in use or reserved.");
-      
     }
-  } 
-  else {
+  } else {
     // Logic การสร้างใหม่ (POST)
     try {
       const response = await api.post("/admin/add_room", {
@@ -545,7 +546,9 @@ const handleSubmit = async () => {
   font-size: 15px;
   height: 45px;
   width: 100%;
-  transition: transform 0.2s, background-color 0.2s;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
 }
 
 .success-btn {

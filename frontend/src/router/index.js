@@ -72,6 +72,11 @@ const routes = [
     name: 'main-calendar', 
     component: () => import('@/views/Main_Calendar.vue'),
     meta: { role: 'user' }
+  },
+  {
+    path: '/:pathMatch(.*)*', 
+    name: 'not-found',
+    component: () => import('@/views/Not_found.vue'),
   }
 ];
 
