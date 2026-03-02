@@ -93,7 +93,6 @@
                     class="form-control custom-input"
                     placeholder="50"
                     v-model="form.capacity"
-                    min="1"
                     required
                   />
                 </div>
@@ -125,40 +124,22 @@
 
               <div class="d-flex gap-3 mt-4">
                 <button
+                  type="submit"
+                  class="btn btn-primary custom-btn-primary flex-grow-1"
+                >
+                  {{ isEditMode ? "Update Room" : "Create Room" }}
+                </button>
+                <button
                   type="button"
                   class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
                   @click="goBack"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  class="btn btn-primary custom-btn-primary flex-grow-1"
-                >
-                  {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
-                </button>
               </div>
             </form>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Success Modal -->
-    <div
-      v-if="showSuccessModal"
-      class="custom-modal-overlay"
-      @click.self="closeSuccessModal"
-    >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper success-bg">
-          <i class="fas fa-check"></i>
-        </div>
-        <h2 class="modal-title">Success!</h2>
-        <p class="modal-description">{{ successMessage }}</p>
-        <button @click="closeSuccessModal" class="btn-modal-action success-btn">
-          Close
-        </button>
       </div>
     </div>
   </div>
@@ -180,13 +161,6 @@ const form = ref({
   floor: "",
   details: "",
 });
-const showSuccessModal = ref(false);
-const successMessage = ref("");
-
-const closeSuccessModal = () => {
-  showSuccessModal.value = false;
-  router.push("/dashboard");
-};
 
 const is_edit_mode = computed(() => !!route.params.id);
 
@@ -194,24 +168,26 @@ const is_edit_mode = computed(() => !!route.params.id);
 const fetchRoomData = async () => {
   const room_name = route.params.id;
   try {
-    // ยิงไปที่ Path หลังบ้านของคุณ (ตัวอย่าง: GET /room/CSB100)
     const response = await api.get(`/room/?room_name=${room_name}`);
-    // const images_response = await api.get(`/room/get_all_images/${room_name}`);
+    
+    if (!response.data || response.data.length === 0) {
+      router.replace('/404');
+      return;
+    }
 
-    const data = response.data[0]; // สมมติว่า API ส่งกลับมาเป็น array ของห้อง
+    const data = response.data[0]; 
 
-    // นำข้อมูลมาใส่ใน Form
     form.value = {
       name: data.room_name,
       type: data.type,
       capacity: data.capacity,
-      floor: get_floor_from_name(data.room_name), // คำนวณชั้นจากชื่อห้อง
+      floor: get_floor_from_name(data.room_name), 
       details: data.description || "",
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-    alert("Failed to load room data. Returning to dashboard.");
-    router.push("/dashboard");
+    
+    router.replace('/404');
   }
 };
 
@@ -257,6 +233,7 @@ const clearAll = () => {
 const goBack = () => {
   router.push("/dashboard"); // หรือ router.back()
 };
+
 /*
 class Room_dataForm(BaseModel):
     room_name: str
@@ -267,21 +244,28 @@ class Room_dataForm(BaseModel):
 
 const handleSubmit = async () => {
   if (is_edit_mode.value) {
+    // Logic การอัปเดต (PUT)
+    console.log("UPDATING Room ID:", route.params.id);
+    console.log("Data:", form.value);
     try {
-      await api.post(`/admin/edit/${route.params.id}`, {
+      const response = await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
-      successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
-      showSuccessModal.value = true;
+      alert(`Update Room ${form.value.name} Success!`);
     } catch (error) {
       console.error("Failed to update room:", error);
       alert("Update failed. Room currently in use or reserved.");
+      
     }
-  } else {
+  } 
+  else {
     // Logic การสร้างใหม่ (POST)
+    console.log("CREATING New Room");
+    console.log("Data:", form.value);
+    console.log("IMG", uploadedFiles.value[0]);
     try {
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
@@ -302,13 +286,15 @@ const handleSubmit = async () => {
             });
           }
         }
-        successMessage.value = `Create ${form.value.type} Room ${form.value.name}`;
-        showSuccessModal.value = true;
+        alert(`Create Room ${form.value.name} Success!`);
       }
     } catch (error) {
       console.error("Failed to create room:", error);
     }
   }
+
+  // กลับไปหน้า Dashboard
+  router.push("/dashboard");
 };
 </script>
 
@@ -476,102 +462,5 @@ const handleSubmit = async () => {
 
 .delete-file-btn:hover {
   transform: scale(1.1);
-}
-
-/* Modal Styles */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 350px;
-  padding: 60px 30px 30px 30px;
-  border-radius: 20px;
-  position: relative;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible;
-}
-
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: white;
-  font-size: 40px;
-}
-
-.success-bg {
-  background-color: #55c02b;
-}
-
-.modal-title {
-  font-weight: 800;
-  font-size: 28px;
-  color: #333;
-  margin-bottom: 15px;
-}
-
-.modal-description {
-  font-size: 16px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 25px;
-}
-
-.btn-modal-action {
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 40px;
-  font-weight: 700;
-  font-size: 15px;
-  height: 45px;
-  width: 100%;
-  transition:
-    transform 0.2s,
-    background-color 0.2s;
-}
-
-.success-btn {
-  background-color: #55c02b;
-}
-
-.success-btn:hover {
-  background-color: #46a322;
-  transform: translateY(-2px);
-}
-
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popIn {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 </style>
