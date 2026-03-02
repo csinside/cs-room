@@ -3,11 +3,14 @@ from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFil
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
+from datetime import date, time, datetime
+from routers.google_cal import create_google_cal_id, create_event, EventFormData, delete_calendar_events, get_calendar_service
+
 from app.db.database import get_db
 from app.db.models import ReservationRequest, ReservedData, RoomData, RoomImage, User
-from datetime import date, time, datetime
+from app.mail import mailService,create_msg
+from app.mail import mailService, create_msg, EmailModel, send_email_unapproved, send_email_approved, send_email_reject
 from app.authentication.users_handler import get_current_user
-from routers.google_cal import create_google_cal_id, create_event, EventFormData, delete_calendar_events, get_calendar_service
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user.role != "admin":
@@ -126,9 +129,8 @@ def add_room(
         raise HTTPException(
             status_code=500, detail=f"Database error: {str(e)}")
 
-
 @router.post('/approved')
-def request_permit(
+async def request_permit(
     request_id: list[int],
     action: str, comment: AdminCommentForm,
     db: Session = Depends(get_db)
@@ -142,9 +144,9 @@ def request_permit(
     date_list = request.multiple_request_details.get(
         "all_date", [request.date])
     
+    detail_str = f"<li>Room: {request.room_name} | Date: {request.date}</li>"
     if action.lower() == "approved":
         request.admin_approved = action.capitalize()
-        
         for d_item in date_list:
             if isinstance(d_item, str):
                 parsed_date = datetime.strptime(d_item, "%Y-%m-%d").date()
@@ -171,10 +173,12 @@ def request_permit(
         try:
             db.commit()
             create_event(request.request_id, db)
+            await send_email_approved(EmailModel(addresses=[request.request_by]), detail_str)
             return {"status": "success", "message": f"{action} {request_id} request(s)"}
         except Exception as e:
             db.rollback()
             raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
     elif action.lower() == "cancel":
         if request.admin_approved.lower() == "approved":
             delete_calendar_events(request_id[0], db)
@@ -184,7 +188,9 @@ def request_permit(
             "admin_approved": "Pending"
         }))
         db.commit()
+        await send_email_unapproved(EmailModel(addresses=[request.request_by]), detail_str)
         return {"status": "success", "message": "Canceled and removed from calendar"}
+
     else:
         rejected = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
             "rejected_reason": f"{comment.reason}",
@@ -193,6 +199,7 @@ def request_permit(
 
         try:
             db.commit()
+            await send_email_reject(EmailModel(addresses=[request.request_by]), comment.reason, detail_str)
             return {"status": "success", "message": f"{action} {rejected.rowcount} request(s)"}
         except Exception as e:
             db.rollback()
@@ -271,15 +278,6 @@ def delete_room(
     db: Session = Depends(get_db)
 ):
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
     check_stmt = select(ReservationRequest).where(ReservationRequest.room_name == room_name)
     existing_request = db.execute(check_stmt).scalars().first()
 
@@ -352,7 +350,3 @@ async def upload_room_images(
         
     db.commit()
     return {"message": "Photos saved directly to database", "files": uploaded_files_info}
-
-
-
-
