@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models import ReservationRequest, ReservedData, RoomData, RoomImage, User
@@ -202,19 +202,57 @@ def edit_room(
     formData: RoomDataForm,
     db: Session = Depends(get_db)
 ):
-    
+    check_for_pending_stmt = select(ReservationRequest).where(and_(
+        ReservationRequest.room_name == room_name,or_(
+        func.lower(ReservationRequest.admin_approved) != "rejected",
+        func.lower(ReservationRequest.professor_approved) != "rejected"  
+        )
+    ))
+    pending_request = db.execute(check_for_pending_stmt).scalars().first()
+
+    if pending_request:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot edit room because it has pending reservation requests."
+        )
+
+    new_room_name = formData.room_name.upper()
+    # Duping Checking
+    if new_room_name != room_name:
+        check_stmt = select(RoomData).where(RoomData.room_name == new_room_name)
+        existing_room = db.execute(check_stmt).scalars().first()
+        
+        if existing_room:
+            # ส่ง Error 400 กลับไปบอก Frontend ว่าชื่อนี้มีคนใช้แล้ว
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Room '{new_room_name}' already exist!"
+            )
+        
     statement = select(RoomData).where(RoomData.room_name == room_name)
     room = db.execute(statement).scalars().first()
 
     if not room:
         return {"status": "failed", "message": "No Room Found"}
 
-    room.room_name = formData.room_name.upper()
-    room.capacity = formData.capacity
-    room.type = formData.type.capitalize()
-    room.description = formData.description
+    # room.room_name = formData.room_name.upper()
+    # room.capacity = formData.capacity
+    # room.type = formData.type.capitalize()
+    # room.description = formData.description
 
     try:
+        update_stmt = (
+            update(RoomData)
+            .where(RoomData.room_name == room_name)
+            .values(
+                room_name=new_room_name,
+                capacity=formData.capacity,
+                type=formData.type.capitalize(),
+                description=formData.description
+            )
+        )
+        
+        db.execute(update_stmt)
         db.commit()
         return {"status": "success", "message": "Room updated"}
     except Exception as e:

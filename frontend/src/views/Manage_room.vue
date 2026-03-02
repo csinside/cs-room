@@ -125,13 +125,13 @@
               <div class="d-flex gap-3 mt-4">
                 <button
                   type="submit"
-                  class="btn btn-primary custom-btn-primary flex-grow-0 px-4"
+                  class="btn btn-primary custom-btn-primary flex-grow-1"
                 >
                   {{ isEditMode ? "Update Room" : "Create Room" }}
                 </button>
                 <button
                   type="button"
-                  class="btn btn-secondary custom-btn-secondary flex-grow-1"
+                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
                   @click="goBack"
                 >
                   Cancel
@@ -170,7 +170,7 @@ const fetchRoomData = async () => {
   try {
     // ยิงไปที่ Path หลังบ้านของคุณ (ตัวอย่าง: GET /room/CSB100)
     const response = await api.get(`/room/?room_name=${room_name}`);
-    const images_response = await api.get(`/room/get_all_images/${room_name}`);
+    // const images_response = await api.get(`/room/get_all_images/${room_name}`);
 
     const data = response.data[0]; // สมมติว่า API ส่งกลับมาเป็น array ของห้อง
 
@@ -184,7 +184,7 @@ const fetchRoomData = async () => {
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-    alert("ไม่พบข้อมูลห้องนี้ หรือเซสชันหมดอายุ");
+    alert("Failed to load room data. Returning to dashboard.");
     router.push("/dashboard");
   }
 };
@@ -246,7 +246,7 @@ const handleSubmit = async () => {
     console.log("UPDATING Room ID:", route.params.id);
     console.log("Data:", form.value);
     try {
-      const response = await api.post("/admin/add_room", {
+      const response = await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
@@ -255,8 +255,11 @@ const handleSubmit = async () => {
       alert(`Update Room ${form.value.name} Success!`);
     } catch (error) {
       console.error("Failed to update room:", error);
+      alert("Update failed. Room currently in use or reserved.");
+      
     }
-  } else {
+  } 
+  else {
     // Logic การสร้างใหม่ (POST)
     console.log("CREATING New Room");
     console.log("Data:", form.value);
