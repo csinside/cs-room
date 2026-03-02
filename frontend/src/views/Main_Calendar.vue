@@ -1,20 +1,22 @@
 <template>
   <LoadingScreen :isLoading="isLoading" message="Loading Calendar..." speed="4s"/>
-
-  <div
-    v-if="googleCalendarUrl"
-    class="w-100 h-100 bg-white rounded-4 shadow-sm overflow-hidden"
-    style="border: 1px solid #ececec"
-  >
-    <iframe
-      :src="googleCalendarUrl"
-      @load="onIframeLoad"
-      style="border: 0; width: 100%; height: 100%; min-height: 800px"
-      frameborder="0"
-      scrolling="no"
+  <div class="p-20">
+    <div
+      v-if="googleCalendarUrl"
+      class="w-100 h-100 bg-white rounded-4 shadow-sm overflow-hidden"
+      style="border: 1px solid #ececec"
     >
-    </iframe>
+      <iframe
+        :src="googleCalendarUrl"
+        @load="onIframeLoad"
+        style="border: 0; width: 100%; height: 100%; min-height: 800px"
+        frameborder="0"
+        scrolling="no"
+      >
+      </iframe>
+    </div>
   </div>
+  
 </template>
 
 <script setup>

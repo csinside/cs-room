@@ -70,7 +70,7 @@ def register(user: CreateUser, db: Session = Depends(get_db)):
     new_user = User(
             email=user.email, 
             hashed_password=hashed, 
-            cmu_email="",
+            cmu_email=None,
             google_calendar_id=create_google_cal_id(user.email),
             role="unverified")
     db.add(new_user)
@@ -129,7 +129,7 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
         new_user = User(
             email=google_user.email, 
             hashed_password=random_password,
-            cmu_email="",
+            cmu_email=None,
             google_calendar_id=create_google_cal_id(google_user.email),
             role="unverified"
         )
@@ -169,7 +169,7 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
             email=github_user.email, 
             hashed_password=random_password,
             google_calendar_id=create_google_cal_id(github_user.email),
-            cmu_email="",
+            cmu_email=None,
             role="unverified"
         )
         db.add(new_user)
