@@ -45,6 +45,7 @@ const formattedSize = computed(() => {
   height: 100%;
   min-height: 400px; 
   background-color: rgba(255, 255, 255, 0.7);
+  /* background-color: #ffffff; */
   display: flex;
   flex-direction: column;
   justify-content: center;
