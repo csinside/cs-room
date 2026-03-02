@@ -93,6 +93,7 @@
                     class="form-control custom-input"
                     placeholder="50"
                     v-model="form.capacity"
+                    min="1"
                     required
                   />
                 </div>
