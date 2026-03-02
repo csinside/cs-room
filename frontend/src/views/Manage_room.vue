@@ -143,6 +143,24 @@
         </div>
       </div>
     </div>
+
+    <!-- Success Modal -->
+    <div
+      v-if="showSuccessModal"
+      class="custom-modal-overlay"
+      @click.self="closeSuccessModal"
+    >
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper success-bg">
+          <i class="fas fa-check"></i>
+        </div>
+        <h2 class="modal-title">Success!</h2>
+        <p class="modal-description">{{ successMessage }}</p>
+        <button @click="closeSuccessModal" class="btn-modal-action success-btn">
+          Close
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -164,6 +182,14 @@ const form = ref({
 });
 
 const is_edit_mode = computed(() => !!route.params.id);
+
+const showSuccessModal = ref(false);
+const successMessage = ref("");
+
+const closeSuccessModal = () => {
+  showSuccessModal.value = false;
+  router.push("/dashboard");
+};
 
 // --- ฟังก์ชันดึงข้อมูลจาก API ---
 const fetchRoomData = async () => {
@@ -255,7 +281,9 @@ const handleSubmit = async () => {
         type: form.value.type,
         description: form.value.details,
       });
-      alert(`Update Room ${form.value.name} Success!`);
+
+      successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
+      showSuccessModal.value = true;
     } catch (error) {
       console.error("Failed to update room:", error);
       alert("Update failed. Room currently in use or reserved.");
@@ -285,7 +313,8 @@ const handleSubmit = async () => {
             });
           }
         }
-        alert(`Create Room ${form.value.name} Success!`);
+        successMessage.value = `Create ${form.value.type} Room ${form.value.name}`;
+        showSuccessModal.value = true;
       }
     } catch (error) {
       console.error("Failed to create room:", error);
@@ -293,7 +322,7 @@ const handleSubmit = async () => {
   }
 
   // กลับไปหน้า Dashboard
-  router.push("/dashboard");
+  // router.push("/dashboard");
 };
 </script>
 
@@ -461,5 +490,102 @@ const handleSubmit = async () => {
 
 .delete-file-btn:hover {
   transform: scale(1.1);
+}
+
+/* Modal Styles */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+.custom-modal-content {
+  background: white;
+  width: 90%;
+  max-width: 350px;
+  padding: 60px 30px 30px 30px;
+  border-radius: 20px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+}
+
+.modal-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 40px;
+}
+
+.success-bg {
+  background-color: #55c02b;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.modal-description {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.btn-modal-action {
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 40px;
+  font-weight: 700;
+  font-size: 15px;
+  height: 45px;
+  width: 100%;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+
+.success-btn {
+  background-color: #55c02b;
+}
+
+.success-btn:hover {
+  background-color: #46a322;
+  transform: translateY(-2px);
+}
+
+.animate-pop {
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 </style>
