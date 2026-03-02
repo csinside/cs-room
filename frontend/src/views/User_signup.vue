@@ -354,6 +354,7 @@ body {
   font-size: 1rem;
   outline: none;
   transition: border-color 0.3s;
+  box-shadow: none !important;
 }
 
 .input-group input:focus {

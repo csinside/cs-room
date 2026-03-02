@@ -74,6 +74,11 @@ const routes = [
     meta: { role: 'user' }
   },
   {
+    path: '/404',
+    name: '404-direct',
+    component: () => import('@/views/Not_found.vue')
+  },
+  {
     path: '/:pathMatch(.*)*', 
     name: 'not-found',
     component: () => import('@/views/Not_found.vue'),

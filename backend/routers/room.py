@@ -69,10 +69,18 @@ def get_reservation_data(
         })
     return {"events": formatted_events}
 
-@router.get("/get_single_image/{room_name}")
+@router.get("/get_thumbnail_image/{room_name}")
 def get_room_image(room_name: str, db: Session = Depends(get_db)):
     room_name = room_name.upper()
     image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name)).scalars().first()
+    if not image:
+        raise HTTPException(status_code=404, detail="No images for this room")
+    return Response(content=image.image_data, media_type=image.content_type)
+
+@router.get("/get_single_image/")
+def get_room_image(room_name: str, id : str,  db: Session = Depends(get_db)):
+    room_name = room_name.upper()
+    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name, RoomImage.id == id)).scalars().first()
     if not image:
         raise HTTPException(status_code=404, detail="No images for this room")
     return Response(content=image.image_data, media_type=image.content_type)
@@ -84,10 +92,13 @@ def get_room_images(room_name: str, db: Session = Depends(get_db)):
     if not image:
         raise HTTPException(status_code=404, detail="No images for this room")
     image_responses = []
+    #for img in image:
+    #    encoded_string = base64.b64encode(img.image_data).decode('utf-8')
+    #    image_responses.append({
+    #        "content_type": img.content_type,
+    #        "image_data": encoded_string
+    #    })
+    #return {"image": image_responses}
     for img in image:
-        encoded_string = base64.b64encode(img.image_data).decode('utf-8')
-        image_responses.append({
-            "content_type": img.content_type,
-            "image_data": encoded_string
-        })
-    return {"image": image_responses}
+        image_responses += [f"{img.id}"]
+    return {"images" : image_responses}

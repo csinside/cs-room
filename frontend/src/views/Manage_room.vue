@@ -135,7 +135,7 @@
                   type="submit"
                   class="btn btn-primary custom-btn-primary flex-grow-1"
                 >
-                  {{ is_edit_mode ? "Confirm Edit" : "Create Room" }}
+                  {{ isEditMode ? "Update Room" : "Create Room" }}
                 </button>
               </div>
             </form>
@@ -180,6 +180,9 @@ const form = ref({
   floor: "",
   details: "",
 });
+
+const is_edit_mode = computed(() => !!route.params.id);
+
 const showSuccessModal = ref(false);
 const successMessage = ref("");
 
@@ -188,30 +191,30 @@ const closeSuccessModal = () => {
   router.push("/dashboard");
 };
 
-const is_edit_mode = computed(() => !!route.params.id);
-
 // --- ฟังก์ชันดึงข้อมูลจาก API ---
 const fetchRoomData = async () => {
   const room_name = route.params.id;
   try {
-    // ยิงไปที่ Path หลังบ้านของคุณ (ตัวอย่าง: GET /room/CSB100)
     const response = await api.get(`/room/?room_name=${room_name}`);
-    // const images_response = await api.get(`/room/get_all_images/${room_name}`);
 
-    const data = response.data[0]; // สมมติว่า API ส่งกลับมาเป็น array ของห้อง
+    if (!response.data || response.data.length === 0) {
+      router.replace("/404");
+      return;
+    }
 
-    // นำข้อมูลมาใส่ใน Form
+    const data = response.data[0];
+
     form.value = {
       name: data.room_name,
       type: data.type,
       capacity: data.capacity,
-      floor: get_floor_from_name(data.room_name), // คำนวณชั้นจากชื่อห้อง
+      floor: get_floor_from_name(data.room_name),
       details: data.description || "",
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-    alert("Failed to load room data. Returning to dashboard.");
-    router.push("/dashboard");
+
+    router.replace("/404");
   }
 };
 
@@ -257,6 +260,7 @@ const clearAll = () => {
 const goBack = () => {
   router.push("/dashboard"); // หรือ router.back()
 };
+
 /*
 class Room_dataForm(BaseModel):
     room_name: str
@@ -267,13 +271,17 @@ class Room_dataForm(BaseModel):
 
 const handleSubmit = async () => {
   if (is_edit_mode.value) {
+    // Logic การอัปเดต (PUT)
+    console.log("UPDATING Room ID:", route.params.id);
+    console.log("Data:", form.value);
     try {
-      await api.post(`/admin/edit/${route.params.id}`, {
+      const response = await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
+
       successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
       showSuccessModal.value = true;
     } catch (error) {
@@ -282,6 +290,9 @@ const handleSubmit = async () => {
     }
   } else {
     // Logic การสร้างใหม่ (POST)
+    console.log("CREATING New Room");
+    console.log("Data:", form.value);
+    console.log("IMG", uploadedFiles.value[0]);
     try {
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
@@ -309,6 +320,9 @@ const handleSubmit = async () => {
       console.error("Failed to create room:", error);
     }
   }
+
+  // กลับไปหน้า Dashboard
+  // router.push("/dashboard");
 };
 </script>
 
