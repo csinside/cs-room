@@ -72,6 +72,27 @@
         </div>
       </div>
 
+      <!-- :TODO::TODO::TODO::TODO::TODO::TODO::TODO::TODO: -->
+      <!-- Example Call all image -->
+      <div class="row g-3 mb-3" v-if="roomImages.length > 0">
+        <div v-for="imgId in roomImages" :key="imgId" class="col-4">
+          <div class="rounded-3 overflow-hidden shadow-sm" style="height: 120px; background-color: #eee">
+            <img
+               :src="`${baseURL}/room/get_single_image?room_name=${room_name}&id=${imgId}`"
+              class="w-100 h-100 object-fit-cover"
+              @error="$event.target.src = require('@/assets/duck.png')" 
+              alt="Room Image"
+            />
+          </div>
+        </div>
+      </div>
+      <!-- :TODO::TODO::TODO::TODO::TODO::TODO::TODO::TODO: -->
+
+      <div v-else class="text-center p-4 border rounded-4 mb-3 text-muted">
+        <img src="@/assets/duck.png" style="width: 50px; opacity: 0.5;" />
+        <p>No images available for this room.</p>
+      </div>
+
       <div
         class="position-relative mb-3 rounded-4 overflow-hidden shadow-sm"
         style="height: 400px; background-color: #eee"
@@ -789,6 +810,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
+const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 import LoadingScreen from "@/components/Loading_screen.vue";
 const isLoading = ref(true);
@@ -800,6 +822,7 @@ const req_at = new Date();
 const router = useRouter();
 const route = useRoute();
 const room_name = route.params.id || "";
+const roomImages = ref([]);
 const user_role = localStorage.getItem("userRole");
 
 // --- Data ---
@@ -914,6 +937,15 @@ const fetchSyncCalendar = async () => {
   }
 };
 
+const fetchRoomImage = async () => {
+  try {
+    const res = await api.get(`/room/get_all_images/${room_name}`);
+    roomImages.value = res.data.images;
+  } catch (error) {
+    console.error("Failed to fetch room image ", error);
+  }
+}
+
 const getFloor = (room_name) => {
   if (!room_name) return "-";
 
@@ -1025,6 +1057,7 @@ onMounted(async () => {
   await fetchActiveProfessors();
   await fetchRoomsData();
   await fetchSyncCalendar();
+  await fetchRoomImage();
   isLoading.value = false;
 });
 
