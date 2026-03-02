@@ -1,6 +1,6 @@
 <template>
   <div
-    class="page-container d-flex flex-column justify-content-start align-items-center"
+    class="page-container d-flex flex-column justify-content-start align-items-center pt-5"
   >
     <LoadingScreen
       :isLoading="isLoading"
@@ -67,22 +67,38 @@
             <form @submit.prevent="handleSubmit">
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label">Room Name</label>
+                  <label class="form-label fw-semibold">
+                    Room Name
+                    <span v-if="errors.name" class="text-danger small ms-1">{{
+                      errors.name
+                    }}</span>
+                  </label>
                   <input
                     type="text"
-                    class="form-control custom-input"
+                    :class="[
+                      'form-control custom-input',
+                      errors.name ? 'border border-danger' : 'border-0',
+                    ]"
                     placeholder="E.g. CSB100"
                     v-model="form.name"
-                    required
+                    @input="errors.name = ''"
                   />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label">Room Type</label>
+                  <label class="form-label fw-semibold">
+                    Room Type
+                    <span v-if="errors.type" class="text-danger small ms-1">{{
+                      errors.type
+                    }}</span>
+                  </label>
                   <select
-                    class="form-select custom-input text-muted select-dropdown"
+                    :class="[
+                      'form-select custom-input text-muted select-dropdown',
+                      errors.type ? 'border border-danger' : 'border-0',
+                    ]"
                     v-model="form.type"
-                    required
+                    @change="errors.type = ''"
                   >
                     <option value="" disabled selected>Type</option>
                     <option value="Lecture">Lecture</option>
@@ -93,35 +109,46 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label">Room Capacity</label>
+                  <label class="form-label fw-semibold">
+                    Room Capacity
+                    <span
+                      v-if="errors.capacity"
+                      class="text-danger small ms-1"
+                      >{{ errors.capacity }}</span
+                    >
+                  </label>
                   <input
                     type="number"
-                    class="form-control custom-input"
+                    :class="[
+                      'form-control custom-input',
+                      errors.capacity ? 'border border-danger' : 'border-0',
+                    ]"
                     placeholder="50"
                     v-model="form.capacity"
                     min="1"
-                    required
+                    @input="errors.capacity = ''"
                   />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label">Room Floor</label>
+                  <label class="form-label fw-semibold">Room Floor</label>
                   <input
                     type="text"
-                    class="form-control custom-input text-muted"
+                    class="form-control custom-input text-muted border-0"
                     :value="get_floor_from_name(form.name)"
                     disabled
-                    placeholder="Enter room name"
+                    placeholder="Auto-generated from name"
                     style="background-color: #e9ecef; cursor: not-allowed"
                   />
                 </div>
 
                 <div class="col-12">
-                  <label class="form-label">Room Details</label>
+                  <label class="form-label fw-semibold">Room Details</label>
                   <textarea
-                    class="form-control custom-input"
+                    class="form-control custom-input border-0"
                     rows="5"
                     v-model="form.details"
+                    placeholder="Optional details about this room"
                   ></textarea>
                 </div>
               </div>
@@ -138,7 +165,7 @@
                   type="submit"
                   class="btn btn-primary custom-btn-primary flex-grow-1"
                 >
-                  {{ isEditMode ? "Update Room" : "Create Room" }}
+                  {{ is_edit_mode ? "Update Room" : "Create Room" }}
                 </button>
               </div>
             </form>
@@ -147,7 +174,6 @@
       </div>
     </div>
 
-    <!-- Success Modal -->
     <div
       v-if="showSuccessModal"
       class="custom-modal-overlay"
@@ -187,6 +213,8 @@ const form = ref({
   details: "",
 });
 
+const errors = ref({}); // เพิ่มตัวแปรสำหรับเก็บ Error
+
 const is_edit_mode = computed(() => !!route.params.id);
 
 const showSuccessModal = ref(false);
@@ -219,7 +247,6 @@ const fetchRoomData = async () => {
     };
   } catch (error) {
     console.error("Error fetching room:", error);
-
     router.replace("/404");
   }
 };
@@ -261,29 +288,35 @@ const clearAll = () => {
     details: "",
   };
   uploadedFiles.value = [];
+  errors.value = {}; // เคลียร์ Error ด้วย
 };
 
 const goBack = () => {
-  router.push("/dashboard"); // หรือ router.back()
+  router.push("/dashboard");
 };
 
-/*
-class Room_dataForm(BaseModel):
-    room_name: str
-    capacity: int
-    type: str
-    description: str
-*/
+// --- ฟังก์ชัน Validate ฟอร์มก่อน Submit ---
+const validateForm = () => {
+  errors.value = {}; // เคลียร์ Error เก่าทิ้งก่อนตรวจใหม่
+
+  if (!form.value.name.trim()) errors.value.name = "* Required";
+  if (!form.value.type) errors.value.type = "* Required";
+  if (!form.value.capacity || form.value.capacity <= 0)
+    errors.value.capacity = "* Required";
+
+  // ถ้าไม่มีคีย์ใดๆ ใน Object errors เลย แสดงว่าผ่าน
+  return Object.keys(errors.value).length === 0;
+};
 
 const handleSubmit = async () => {
+  // ตรวจสอบข้อมูลก่อน ถ้าไม่ผ่านให้หยุดการทำงานทันที
+  if (!validateForm()) return;
+
   isLoading.value = true;
 
   if (is_edit_mode.value) {
-    // Logic การอัปเดต (PUT)
-    console.log("UPDATING Room ID:", route.params.id);
-    console.log("Data:", form.value);
     try {
-      const response = await api.post(`/admin/edit/${route.params.id}`, {
+      await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
@@ -295,12 +328,10 @@ const handleSubmit = async () => {
     } catch (error) {
       console.error("Failed to update room:", error);
       alert("Update failed. Room currently in use or reserved.");
+    } finally {
+      isLoading.value = false;
     }
   } else {
-    // Logic การสร้างใหม่ (POST)
-    console.log("CREATING New Room");
-    console.log("Data:", form.value);
-    console.log("IMG", uploadedFiles.value[0]);
     try {
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
@@ -311,31 +342,28 @@ const handleSubmit = async () => {
       if (response.status >= 200 && response.status < 300) {
         if (uploadedFiles.value.length > 0) {
           const createdRoomName = form.value.name.trim().toUpperCase();
-          if (uploadedFiles.value.length > 0) {
-            const formData = new FormData();
-            uploadedFiles.value.forEach((file) => {
-              formData.append("upload_images", file);
-            });
-            await api.post(`/admin/add_images/${createdRoomName}`, formData, {
-              headers: { "Content-Type": "multipart/form-data" },
-            });
-          }
+          const formData = new FormData();
+          uploadedFiles.value.forEach((file) => {
+            formData.append("upload_images", file);
+          });
+          await api.post(`/admin/add_images/${createdRoomName}`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
         }
         successMessage.value = `Create ${form.value.type} Room ${form.value.name}`;
         showSuccessModal.value = true;
       }
     } catch (error) {
       console.error("Failed to create room:", error);
+      alert(
+        "Failed to create room. Please check if the room name already exists.",
+      );
     } finally {
       isLoading.value = false;
     }
   }
-
-  // กลับไปหน้า Dashboard
-  // router.push("/dashboard");
 };
 </script>
-
 <style scoped>
 /* Font Setup */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
@@ -343,10 +371,11 @@ const handleSubmit = async () => {
 .page-container {
   font-family: "Inter", sans-serif;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 70px);
   background-color: #f5f5f5;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 }
 
 /* Tablet & Desktop Layout */

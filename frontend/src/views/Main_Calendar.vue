@@ -1,6 +1,6 @@
 <template>
   <LoadingScreen :isLoading="isLoading" message="Loading Calendar..." speed="4s"/>
-  <div class="p-20">
+  <div class="p-5">
     <div
       v-if="googleCalendarUrl"
       class="w-100 h-100 bg-white rounded-4 shadow-sm overflow-hidden"

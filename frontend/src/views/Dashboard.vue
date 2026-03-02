@@ -136,7 +136,7 @@
               class="btn custom-btn-blue px-4 shadow-sm"
               @click="toggleSelectAll"
             >
-              {{ isAllSelected ? "Deselect All" : "Select All" }}
+              {{ isAllSelected ? "Deselect" : "Select All" }}
             </button>
             <button
               class="btn btn-danger px-4 shadow-sm button-size"
@@ -569,10 +569,11 @@ onMounted( async () => {
 .page-container {
   font-family: "Inter", sans-serif;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 70px);
   background-color: #f5f5f5;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 }
 
 .room-list-container {

@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="page-container pt-5">
     <div class="status-summary-cards">
       <div
         class="card-wrapper card-item"
@@ -1023,7 +1023,8 @@ onMounted(() => {
 .page-container {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 70px);
+  overflow: hidden;
   background-color: #f5f5f5;
   padding-top: 65px;
   padding-left: 110px;
