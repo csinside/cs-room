@@ -1,4 +1,5 @@
-import os
+import base64
+import json
 from datetime import date, time, datetime
 from google.oauth2 import service_account
 from googleapiclient.discovery import HttpError, build
@@ -9,8 +10,9 @@ from sqlalchemy import select
 from app.config import settings
 from app.db.models import GoogleEventData, ReservedData, RoomData, User
 from app.db.database import get_db
-from time import sleep
 from app.authentication.users_handler import get_current_user
+import asyncio
+
 router = APIRouter(tags=["Google Calendar"])
 class EventFormData(BaseModel):
     owner: str
@@ -24,17 +26,17 @@ class EventFormData(BaseModel):
 def get_calendar_service():
     """Authenticates and returns the Google Calendar API service."""
     SCOPES = ['https://www.googleapis.com/auth/calendar']
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    cred_path = os.path.join(current_dir, 'google_calendar_service.json')
-
-    if not os.path.exists(cred_path):
+    try:
+        cred_base64 = settings.GOOGLE_CREDENTIAL
+        cred_base64 = ''.join(cred_base64.split("\\"))
+        decode = (base64.b64decode(cred_base64)).decode('utf-8')
+        cred_json = json.loads(decode)
+    except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Google credentials not found. Expected at: {cred_path}"
+            detail=f"Google credentials error: {str(e)}"
         )
-
-    creds = service_account.Credentials.from_service_account_file(
-        cred_path, scopes=SCOPES)
+    creds = service_account.Credentials.from_service_account_info(cred_json, scopes=SCOPES)
     return build('calendar', 'v3', credentials=creds)
 
 def create_google_cal_id(name: str):
@@ -96,7 +98,7 @@ def create_event(res_id: int, db: Session):
             return None, None
 
 @router.post('/room_calendar/sync_data/{room_name}')
-def sync_room_events_to_google(room_name: str, db: Session = Depends(get_db)):
+async def sync_room_events_to_google(room_name: str, db: Session = Depends(get_db)):
     service = get_calendar_service()
 
     target_room = db.execute(
@@ -163,7 +165,7 @@ def sync_room_events_to_google(room_name: str, db: Session = Depends(get_db)):
                 print(f"Failed to sync reservation {res_id} on {res.date}: {e}")
                 error_count += 1
         db.commit()
-        sleep(0.25)
+        await asyncio.sleep(0.25)
 
     return {
         "status": "completed",
@@ -171,7 +173,7 @@ def sync_room_events_to_google(room_name: str, db: Session = Depends(get_db)):
     }
     
 @router.post('/user_calendar/sync_data')
-def sync_user_events_to_google(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+async def sync_user_events_to_google(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     service = get_calendar_service()
     
     if not current_user or not current_user.google_calendar_id:
@@ -234,7 +236,7 @@ def sync_user_events_to_google(current_user: User = Depends(get_current_user), d
                 print(f"Failed to sync user reservation {res_id} on {res.date}: {e}")
                 error_count += 1
         db.commit()
-        sleep(0.25)
+        await asyncio.sleep(0.25)
 
     return {
         "status": "completed",
@@ -242,7 +244,7 @@ def sync_user_events_to_google(current_user: User = Depends(get_current_user), d
     }
     
 
-def delete_calendar_events(reserved_id: int, db: Session):
+async def delete_calendar_events(reserved_id: int, db: Session):
     service = get_calendar_service()
     
     sync_records = db.execute(
@@ -306,7 +308,7 @@ def delete_calendar_events(reserved_id: int, db: Session):
         safe_delete(room_calendar_id, f"Room {record.room_name}")
         safe_delete(user_calendar_id, "User")
         db.delete(record)
-        sleep(0.25)
+        await asyncio.sleep(0.25)
     db.commit()
 
     return {
@@ -318,12 +320,8 @@ def delete_calendar_events(reserved_id: int, db: Session):
 def get_master_calendar_id():
     return settings.MASTER_CALENDAR_ID;
 
-from fastapi import APIRouter, HTTPException, Depends
-from googleapiclient.errors import HttpError
-from time import sleep
-
 @router.delete('/admin/calendars/{calendar_id}/empty')
-def empty_calendar_events(calendar_id: str, user: User = Depends(get_current_user)):
+async def empty_calendar_events(calendar_id: str, user: User = Depends(get_current_user)):
     """
     Deletes every event in a specific calendar.
     Uses .clear() for the primary bot calendar, and a deletion loop for secondary calendars.
@@ -371,7 +369,7 @@ def empty_calendar_events(calendar_id: str, user: User = Depends(get_current_use
                     deleted_count += 1
                     
                     # Mandatory sleep to respect Google API rate limits
-                    sleep(0.15) 
+                    await asyncio.sleep(0.25)
                     
                 except HttpError as e:
                     print(f"Failed to delete event {event['id']}: {e}")
