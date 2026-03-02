@@ -14,6 +14,9 @@
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
+          <router-link to="/main_calendar" class="nav-link">
+            Main Calendar
+          </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation
           </router-link>
@@ -42,34 +45,36 @@
           >
             <template v-if="isLoggedIn">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
-                <span class="fw-bold text-dark" style="white-space: pre-line">{{
+                <span class="fw-bold text-dark" style="white-space: pre-line;">{{
                   userName
                 }}</span>
               </li>
 
               <template v-if="currentRole === 'unverified'">
-                <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
-                  <router-link class="dropdown-item rounded px-3" to="/verify"
-                    >verify your account</router-link
+                <li class="px-1 py-1 text-center mb-2" >
+                  <router-link class="btn-verify text-decoration-none fw-bold" to="/verify"
+                    >Verify Your Account</router-link
                   >
                 </li>
               </template>
 
               <template v-else>
-                <li
-                  class="px-3 py-2 text-center bg-gray-50 rounded mb-2 text-success fw-bold"
-                >
-                  Verified
+                <li class="px-1 py-1 text-center mb-2">
+                  <span class="btn-verified fw-bold">
+                    <img src="../assets/correct.png" alt="Approve" class="fas me-1" style="width: 20px; height: 20px;">
+                    Verified
+                  </span>
                 </li>
               </template>
 
               <li>
                 <a
-                  class="dropdown-item text-danger fw-bold rounded px-3"
+                  class="dropdown-item text-danger fw-bold rounded px-3 py-2"
                   href="#"
                   @click.prevent="logout"
                 >
-                  <i class="fas fa-sign-out-alt me-2"></i>Logout
+                  <i class="fas fa-sign-out-alt me-2"></i>
+                  Logout
                 </a>
               </li>
             </template>
@@ -138,4 +143,31 @@ const logout = () => {
 
 <style>
 @import "@/css/navbar.css";
+
+.btn-verify {
+  background-color: #f36f45;
+  color: white !important;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.btn-verify:hover, .btn-verify:active {
+  background-color: #d65a32;
+}
+
+.btn-verified {
+  background-color: #55c02b;
+  color: white;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
 </style>

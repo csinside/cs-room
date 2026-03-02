@@ -90,3 +90,11 @@ pytest==8.3.4               # The core testing framework
 pytest-cov==6.0.0           # Generates test coverage reports
 pytest-mock==3.14.0         # Easily mock functions (like sending emails)
 pytest-env==1.1.5           # Safely inject dummy environment variables during tests
+
+
+# ==========================================
+# GOOGLE_CALENDAR
+# ==========================================
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib

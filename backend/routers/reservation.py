@@ -13,6 +13,7 @@ from dateutil.relativedelta import relativedelta
 from dateutil.rrule import *
 from dateutil.parser import *
 import calendar
+from routers.google_cal import create_event, delete_calendar_events
 
 router = APIRouter(tags=["Reservation"], prefix="/reservation")
 
@@ -100,6 +101,8 @@ def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
         return {"status": "success", "message": "No conflicts found"}
 
     try:
+        for overlap_id in overlapping_request_ids:
+            delete_calendar_events(overlap_id, db)
         db.execute(
             update(ReservationRequest)
             .where(ReservationRequest.request_id.in_(overlapping_request_ids))
@@ -254,11 +257,8 @@ def confirm_request(
     role = user.role.lower()
 
     if role == "admin":
-        requests.title = "[By Admin] " + requests.title
         p_status, a_status = "Approved", "Approved"
-
     elif role == "professor":
-        requests.title = "[By Professor] " + requests.title
         p_status, a_status = "Approved", "Pending"
     else:
         p_status, a_status = "Pending", "Pending"
@@ -279,24 +279,26 @@ def confirm_request(
         professor_approved=p_status,
         admin_approved=a_status,
         rejected_reason="",
-        to_professor = requests.to_professor
+        to_professor=requests.to_professor
     )
+
     db.add(new_request)
     db.flush()
     if role == "admin":
         clean_up_overlapping_request(requests, db, new_request.request_id)
-        for date in requests.more_details["all_date"]:
-            requests.date = date
+        for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
             db.add(ReservedData(
                 reserved_id=new_request.request_id,
-                owner=user["email"],
-                date=date,
+                owner=user.cmu_email,
+                date=date_str,
                 room_name=requests.room_name,
                 start_time=requests.start_time,
                 end_time=requests.end_time,
                 propose=requests.propose,
-                title=requests.title
+                title=requests.title,
             ))
+            db.flush()
+        create_event(new_request.request_id, db)
 
     try:
         db.commit()

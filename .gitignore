@@ -35,3 +35,4 @@ dist/
 .DS_Store
 *.db
 node_modules/
+google_calendar_service.json

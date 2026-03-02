@@ -3,13 +3,14 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from app.db.models import ReservedData, ReservationRequest, User
+from app.db.models import ReservedData, ReservationRequest, RoomData, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from sqlalchemy.orm import Session
 from datetime import time, date, datetime
 from dateutil.rrule import *
 from dateutil.parser import *
+from routers.google_cal import delete_calendar_events, get_calendar_service 
 
 router = APIRouter(
     prefix="/users",
@@ -108,6 +109,9 @@ def get_your_request_list(
 
 @router.delete('/request_delete')
 def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
+
+    delete_calendar_events(request_id, db)
+    
     delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         func.lower(ReservationRequest.admin_approved).in_(["pending", "approved"]))
@@ -124,12 +128,16 @@ def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
-        return {"message" : e}
 
 
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
     return {"username" : current_user.email, "role" : current_user.role}
+
+@router.get("/get_calendar_id")
+def read_user_me(current_user: User = Depends(get_current_user)):
+    return current_user.google_calendar_id
+
 
 professor_list = {
     "ratsameetip.w@cmu.ac.th": "Assistant Professor Dr. Ratsameetip Wita",

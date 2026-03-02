@@ -1,3 +1,5 @@
+import uuid
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -27,6 +29,10 @@ class Settings(BaseSettings):
     MAIL_SSL_TLS : bool = True
     USE_CREDENTIALS : bool = True
     VALIDATE_CERTS : bool = True
+    
+    UID_MASK: uuid.UUID = uuid.UUID('00000000-0000-0000-0000-000000000000')
+    
+    MASTER_CALENDAR_ID: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

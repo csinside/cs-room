@@ -6,20 +6,20 @@
           <div
             class="col-12 col-lg-6 mb-3 mb-lg-0 d-flex justify-content-center align-items-center"
           >
-            <img src="@/assets/search_duck.png" alt="Duck" class="duck-image" />
+            <img src="@/assets/duck.png" alt="Duck" class="duck-image" />
           </div>
 
           <div class="col-12 col-lg-6">
             <div
               class="content-wrapper d-flex flex-column justify-content-center"
             >
-              <h4 class="text-center mb-3 fw-bold title-text">
+              <h4 class="text-center mb-2 fw-bold title-text">
                 FIND YOUR ROOM
               </h4>
 
               <p
-                class="text-center text-white mb-3 fw-light"
-                style="font-size: 18px; opacity: 0.9"
+                class="text-center text-white mb-3 fw-bold"
+                style="font-size: 25px;"
               >
                 {{ currentDate }}
               </p>
@@ -35,7 +35,7 @@
                   placeholder="Search Room..."
                 />
                 <button
-                  class="btn btn-primary custom-search-btn equal-height"
+                  class="btn btn-primary custom-search-btn equal-height fw-bold"
                   @click="clearFilters"
                 >
                   Clear
@@ -54,11 +54,11 @@
                     >
                       <span
                         :class="selectedTypes.length === 0 ? 'text-muted' : ''"
-                        class="text-truncate pe-2"
+                        class="text-truncate pe-2 px-3"
                       >
                         {{
                           selectedTypes.length === 0
-                            ? "Type"
+                            ? "Room Type"
                             : selectedTypes.join(", ")
                         }}
                       </span>
@@ -101,9 +101,10 @@
                   <input
                     type="number"
                     v-model="capacity"
-                    placeholder="Capacity"
                     class="form-control custom-input equal-height w-100 text-start ps-3"
-                    min="0"
+                    placeholder="Capacity"
+                    min="1"
+                    style="text-indent: 12px;"
                   />
                 </div>
               </div>
@@ -113,10 +114,11 @@
       </div>
 
       <div class="room-list-container mt-4">
+        <LoadingScreen :isLoading="isLoading"message="Loading Data . . ." mode="spin" speed="4s"/>
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
             <button
-              class="btn custom-btn-green px-4 shadow-sm"
+              class="btn custom-btn-green px-4shadow-sm"
               @click="createRoom"
             >
               Create
@@ -286,7 +288,7 @@
           </div>
         </div>
 
-        <div v-else class="text-center py-5 not-found-wrapper">
+        <div v-else-if="!isLoading" class="text-center py-5 not-found-wrapper">
           <i
             class="fas fa-box-open text-muted mb-3"
             style="font-size: 40px"
@@ -298,6 +300,30 @@
         </div>
       </div>
     </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      v-if="showDeleteModal"
+      class="custom-modal-overlay"
+      @click.self="showDeleteModal = false"
+    >
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper delete-bg">
+          <i class="fas fa-trash-alt"></i>
+        </div>
+        <h2 class="modal-title">Delete Room</h2>
+        <p class="modal-description">Please confirm the deletion of the selected room.</p>
+        <div class="room-list-scroll custom-scroll mb-3">
+          <div v-for="(room, index) in roomsToDelete" :key="room" :class="['text-secondary fw-bold py-1', index !== roomsToDelete.length - 1 ? 'border-bottom' : '']">
+            {{ room }}
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <button @click="showDeleteModal = false" class="btn-modal-action btn-cancel">Cancel</button>
+          <button @click="confirmDeleteAction" class="btn-modal-action btn-delete">Delete</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -306,6 +332,8 @@ import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
+import LoadingScreen from '@/components/Loading_screen.vue';
+const isLoading = ref(true); 
 
 const router = useRouter();
 const { currentRole } = useAuth();
@@ -320,6 +348,8 @@ const selectedRoomIds = ref([]);
 const error_message = ref("");
 const rooms = ref([]);
 const roomImages = ref([]);
+const showDeleteModal = ref(false);
+const roomsToDelete = ref([]);
 
 const currentDate = computed(() => {
   const date = new Date();
@@ -503,29 +533,32 @@ const toggleSelectAll = () => {
   }
 };
 
-const deleteSelected = async() => {
-  if (!confirm(`Are you sure to delete ${selectedRoomIds.value.length} items?`)) return;
+const deleteSelected = () => {
+  if (selectedRoomIds.value.length === 0) return;
+  roomsToDelete.value = [...selectedRoomIds.value];
+  showDeleteModal.value = true;
+};
+
+const deleteSingle = (room_name) => {
+  roomsToDelete.value = [room_name];
+  showDeleteModal.value = true;
+};
+
+const confirmDeleteAction = async () => {
   try {
-    await Promise.all(selectedRoomIds.value.map((id) => api.delete(`/admin/${id}`)));
+    await Promise.all(roomsToDelete.value.map((name) => api.delete(`/admin/${name}`)));
     await fetchRooms();
     cancelSelection();
+    showDeleteModal.value = false;
+    roomsToDelete.value = [];
   } catch (error) {
-    console.error("Failed to bulk delete:", error);
+    console.error("Failed to delete:", error);
   }
 };
 
-const deleteSingle = async(room_name) => {
-  if (!confirm(`Delete this ${room_name} room?`)) return;
-    try {
-      const response = await api.delete(`/admin/${room_name}`)
-      await fetchRooms();
-    } catch (error) {
-      console.error("Failed to delete:", error);
-    }
-};
-
-onMounted(() => {
-  fetchRooms();
+onMounted( async () => {
+  await fetchRooms();
+  isLoading.value = false;
 });
 </script>
 
@@ -541,6 +574,14 @@ onMounted(() => {
   display: flex;
   justify-content: center;
 }
+
+.room-list-container {
+  margin-top: 1.5rem;
+  position: relative; 
+  min-height: 450px;   
+  width: 100%;
+}
+
 @media (min-width: 992px) {
   .page-container {
     padding-top: 80px;
@@ -555,7 +596,10 @@ onMounted(() => {
 
 /* === Search Section === */
 .search-room {
-  background-color: #4c81e7;
+  background: url("@/assets/search-bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: 30px;
   padding: 30px 20px;
   min-height: 330px;
@@ -563,6 +607,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
 }
 @media (min-width: 992px) {
   .search-room {
@@ -570,12 +616,12 @@ onMounted(() => {
   }
 }
 .duck-image {
-  max-height: 180px;
+  max-height: 220px;
   object-fit: contain;
 }
 @media (min-width: 992px) {
   .duck-image {
-    max-height: 260px;
+    max-height: 350px;
   }
 }
 .title-text {
@@ -706,7 +752,7 @@ onMounted(() => {
 /* === Admin & Selection Styles === */
 .custom-btn-green {
   width: 125px;
-  height: 62px;
+  height: 55px;
   background-color: #55c02b;
   color: white;
   border: none;
@@ -725,7 +771,7 @@ onMounted(() => {
   font-weight: 600;
   border-radius: 13px;
   width: 125px;
-  height: 62px;
+  height: 55px;
 }
 .custom-btn-blue:hover {
   background-color: #3158b8;
@@ -771,7 +817,7 @@ onMounted(() => {
   font-weight: 600;
   border-radius: 13px;
   width: 125px;
-  height: 62px;
+  height: 55px;
 }
 
 /* เพิ่ม CSS ใหม่สำหรับ Dropdown */
@@ -799,5 +845,115 @@ onMounted(() => {
   font-size: 14px;
   width: 20px; /* จัดไอคอนให้ตรงกันแนวตั้ง */
   text-align: center;
+}
+
+/* Modal Styles */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+.custom-modal-content {
+  background: white;
+  width: 90%;
+  max-width: 440px;
+  padding: 60px 30px 30px 30px;
+  border-radius: 20px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+}
+
+.modal-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 35px;
+}
+
+.delete-bg {
+  background-color: #dc3545;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.modal-description {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.room-list-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-modal-action {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  font-weight: 700;
+  font-size: 15px;
+  flex: 1;
+  transition: background-color 0.2s;
+  color: white;
+}
+
+.btn-cancel {
+  background-color: #6c757d;
+}
+.btn-cancel:hover {
+  background-color: #5a6268;
+}
+
+.btn-delete {
+  background-color: #dc3545;
+}
+.btn-delete:hover {
+  background-color: #c82333;
+}
+
+.animate-pop {
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
 }
 </style>

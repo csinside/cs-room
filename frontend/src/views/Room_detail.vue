@@ -1,28 +1,225 @@
 <template>
-  <div class="d-flex justify-content-center p-4 bg-light min-vh-100">
+  <div class="d-flex justify-content-center p-20 bg-light min-vh-100 position-relative">
+    <LoadingScreen
+      :isLoading="isLoading"
+      message="Loading Room Detail . . ."
+      mode="spin"
+      speed="4s"
+    />
+    <LoadingScreen
+      :isLoading="isSendingData"
+      message="Sending data . . ."
+      mode="spin"
+      speed="4s"
+    />
+    <div class="room-info-container flex-grow-1" style="max-width: 650px">
+      <div class="d-flex align-items-center gap-4 mb-3">
+        <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem">
+          {{ room_name }}
+        </h1>
+        <div class="d-flex gap-2">
+          <span
+            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+            style="
+              border-radius: 9px;
+              font-size: 16px;
+              font-weight: 500;
+              min-width: 143px;
+              min-height: 50px;
+            "
+          >
+            <img
+              :src="`../src/assets/${roomData.type}-blue.png`"
+              class="w-6 h-6 object-fit-cover"
+              alt="room type"
+            />
+            {{ roomData.type }}
+          </span>
+          <span
+            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+            style="
+              border-radius: 9px;
+              font-size: 16px;
+              font-weight: 500;
+              min-width: 143px;
+              min-height: 50px;
+            "
+          >
+            <img
+              src="../assets/capacity-blue.png"
+              class="w-6 h-5 object-fit-cover"
+              alt="room type"
+            />
+            {{ roomData.capacity }}
+          </span>
+          <span
+            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+            style="
+              border-radius: 9px;
+              font-size: 16px;
+              font-weight: 500;
+              min-width: 143px;
+              min-height: 50px;
+            "
+          >
+            <img
+              src="../assets/floor-blue.png"
+              class="w-6 h-6 object-fit-cover"
+              alt="room type"
+            />
+            {{ getFloor(room_name) }}
+          </span>
+        </div>
+      </div>
+
+      <div
+        class="position-relative mb-3 rounded-4 overflow-hidden shadow-sm"
+        style="height: 400px; background-color: #eee"
+      >
+        <img
+          src="@/assets/temp-room/DSCF1144.jpg"
+          class="w-100 h-100 object-fit-cover"
+          alt="Main Room View"
+        />
+
+        <button
+          class="btn position-absolute top-50 start-0 translate-middle-y border-0 bg-transparent ps-3 shadow-none nav-btn"
+          style="z-index: 10"
+        >
+          <i
+            class="fas fa-chevron-left text-white opacity-80"
+            style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8)"
+          ></i>
+        </button>
+        <button
+          class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent pe-3 shadow-none nav-btn"
+          style="z-index: 10"
+        >
+          <i
+            class="fas fa-chevron-right text-white opacity-80"
+            style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8)"
+          ></i>
+        </button>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-4">
+          <div
+            class="rounded-3 overflow-hidden shadow-sm"
+            style="height: 120px; background-color: #eee"
+          >
+            <img
+              src="@/assets/temp-room/DSCF1133.jpg"
+              class="w-100 h-100 object-fit-cover"
+              alt="Thumbnail 1"
+            />
+          </div>
+        </div>
+        <div class="col-4">
+          <div
+            class="rounded-3 overflow-hidden shadow-sm"
+            style="height: 120px; background-color: #eee"
+          >
+            <img
+              src="@/assets/temp-room/DSCF1138.jpg"
+              class="w-100 h-100 object-fit-cover"
+              alt="Thumbnail 2"
+            />
+          </div>
+        </div>
+        <div class="col-4">
+          <div
+            class="position-relative rounded-3 overflow-hidden shadow-sm bg-dark"
+            style="height: 120px"
+          >
+            <img
+              src="@/assets/temp-room/DSCF1139.jpg"
+              class="w-100 h-100 object-fit-cover opacity-50"
+              alt="Thumbnail 3"
+            />
+            <div
+              class="position-absolute top-50 start-50 translate-middle text-white fw-bold display-5"
+            >
+              +3
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="card border border-light shadow-sm p-4 mb-3 custom-scroll"
+        style="border-radius: 12px 12px 4px 4px; height: 125px; overflow-y: auto"
+      >
+        <p
+          class="mb-0 text-secondary"
+          style="font-size: 16px; line-height: 1.6; text-indent: 30px"
+        >
+          {{ roomData.description || " No Details " }}
+        </p>
+      </div>
+    </div>
+
+    <div
+      v-if="googleCalendarUrl"
+      class="w-50 h-100 bg-white rounded-4 shadow-sm overflow-hidden position-relative"
+      style="border: 1px solid #ececec"
+    >
+      <iframe
+        :src="googleCalendarUrl"
+        style="border: 0; width: 100%; height: 99%; min-height: 750px"
+        frameborder="0"
+        scrolling="no"
+      >
+      </iframe>
+    </div>
+
     <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
-      
-      <h4 class="fw-bold mb-3" style="color: #4C67EB">Room {{ room_name }} Reservation</h4>
+      <h4 class="fw-bold mb-3" style="color: #4c67eb">
+        Room {{ room_name }} Reservation
+      </h4>
 
       <div class="mb-2">
-        <label class="form-label fw-semibold">Title 
+        <label class="form-label fw-semibold"
+          >Title
           <span v-if="errors.title" class="text-danger small">{{ errors.title }}</span>
         </label>
-        <input 
-          v-model="form.title" type="text" 
-          :class="['form-control bg-light py-2', errors.title ? 'border border-danger' : 'border-0']" placeholder="e.g. lecture for 204212" 
-          @input="errors.title = ''">
+        <input
+          v-model="form.title"
+          type="text"
+          maxlength="25"
+          :class="[
+            'form-control bg-light py-2',
+            errors.title ? 'border border-danger' : 'border-0',
+          ]"
+          placeholder="e.g. Lecture for 204212"
+          @input="errors.title = ''"
+        />
+        <!-- <div class="text-end text-muted small mt-1" style="font-size: 12px;">{{ form.title.length }}/25</div> -->
       </div>
 
       <div class="mb-2">
-        <label class="form-label fw-semibold">Purpose of the reservation 
-          <span v-if="errors.purpose" class="text-danger small">{{ errors.purpose }}</span>
+        <label class="form-label fw-semibold"
+          >Purpose of the reservation
+          <span v-if="errors.purpose" class="text-danger small">{{
+            errors.purpose
+          }}</span>
         </label>
-        <textarea 
-          v-model="form.purpose" 
-          :class="['form-control bg-light custom-scroll', form.user_role === 'user' ? (isWeekly ? 'purpose-sm' : 'purpose-md') : (isWeekly ? 'purpose-md' : 'purpose-lg'), errors.purpose ? 'border border-danger' : 'border-0']" 
-          placeholder="e.g. lectures for course 204212 every Tuesday and Friday for 20 weeks."
-          @input="errors.purpose = ''">
+        <textarea
+          v-model="form.purpose"
+          :class="[
+            'form-control bg-light custom-scroll',
+            form.user_role === 'user'
+              ? isWeekly
+                ? 'purpose-sm'
+                : 'purpose-md'
+              : isWeekly
+              ? 'purpose-md'
+              : 'purpose-lg',
+            errors.purpose ? 'border border-danger' : 'border-0',
+          ]"
+          placeholder="e.g. Lectures for course 204212 every Tuesday and Friday for 20 weeks."
+          @input="errors.purpose = ''"
+        >
         </textarea>
       </div>
 
@@ -30,17 +227,39 @@
         <div class="col-6">
           <label class="form-label fw-semibold">Frequency</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('frequency')" 
-            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border', 
-            activePopup === 'frequency' ? 'input-active' : '']">
+            <button
+              @click.stop="togglePopup('frequency')"
+              :class="[
+                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border',
+                activePopup === 'frequency' ? 'input-active' : '',
+              ]"
+            >
               <div class="d-flex align-items-center gap-2">
                 <span>{{ form.frequency }}</span>
               </div>
-              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
+              <i
+                class="fas fa-chevron-down small ms-2"
+                style="cursor: pointer; font-size: 11px"
+              ></i>
             </button>
-            <div v-if="activePopup === 'frequency'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div
+              v-if="activePopup === 'frequency'"
+              @click.stop
+              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+              style="width: 100%"
+            >
               <div class="list-scroll custom-scroll">
-                <div v-for="freq in frequencyOptions" :key="freq" @click.stop="selectFrequency(freq)" :class="['popup-item list-item', form.frequency === freq ? 'active' : '']">{{ freq }}</div>
+                <div
+                  v-for="freq in frequencyOptions"
+                  :key="freq"
+                  @click.stop="selectFrequency(freq)"
+                  :class="[
+                    'popup-item list-item',
+                    form.frequency === freq ? 'active' : '',
+                  ]"
+                >
+                  {{ freq }}
+                </div>
               </div>
             </div>
           </div>
@@ -48,23 +267,43 @@
         <div class="col-6">
           <label class="form-label fw-semibold">For</label>
           <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
-            <input v-model="form.every" type="number" min="1" class="form-control bg-transparent border-0 shadow-none p-1" style="width: 100%;">
+            <input
+              v-model="form.every"
+              type="number"
+              min="1"
+              class="form-control bg-transparent border-0 shadow-none p-1"
+              style="width: 100%"
+            />
             <span class="text-muted small text-nowrap ms-2">{{ unitLabel }}</span>
           </div>
         </div>
       </div>
 
       <div v-if="isWeekly" class="mb-3">
-        <label class="form-label fw-semibold">Each Day 
-          <span v-if="errors.days_of_the_weeks" class="text-danger small">{{ errors.days_of_the_weeks }}</span>
+        <label class="form-label fw-semibold"
+          >Each Day
+          <span v-if="errors.days_of_the_weeks" class="text-danger small">{{
+            errors.days_of_the_weeks
+          }}</span>
         </label>
-        <div :class="['d-flex justify-content-between gap-1', errors.days_of_the_weeks ? 'border border-danger rounded-2 p-1' : '']">
-          <button 
-            v-for="(day, index) in days" :key="day"
+        <div
+          :class="[
+            'd-flex justify-content-between gap-1',
+            errors.days_of_the_weeks ? 'border border-danger rounded-2 p-1' : '',
+          ]"
+        >
+          <button
+            v-for="(day, index) in days"
+            :key="day"
             @click="toggleDay(day)"
             type="button"
-            :class="['btn btn-sm flex-fill rounded-2 border-0', form.days_of_the_weeks[index + 1] === 1 ? 'btn-primary' : 'bg-light text-muted']"
-            style="font-size: 13px; padding: 8px 0;"
+            :class="[
+              'btn btn-sm flex-fill rounded-2 border-0',
+              form.days_of_the_weeks[index + 1] === 1
+                ? 'btn-primary'
+                : 'bg-light text-muted',
+            ]"
+            style="font-size: 13px; padding: 8px 0"
           >
             {{ day }}
           </button>
@@ -74,70 +313,134 @@
       <div class="row g-2 mb-3">
         <div :class="[hasSecondColumn ? 'col-6' : 'col-12']">
           <label class="form-label fw-semibold">Start Date</label>
-          <VDatePicker v-model="form.date" :min-date="minDate" :masks="{ input: 'DD MMM YYYY' }" color="blue" :popover="{ class: 'custom-datepicker-popover' }">
+          <VDatePicker
+            v-model="form.date"
+            :min-date="minDate"
+            :masks="{ input: 'DD MMM YYYY' }"
+            color="blue"
+            :popover="{ class: 'custom-datepicker-popover' }"
+          >
             <template #default="{ inputValue, inputEvents }">
-              <button class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start" v-on="inputEvents">
-                 <i class="fas fa-calendar-alt me-2" style="color: #626067;"></i>
-                <span style="color: #626067">{{ inputValue || 'Select Date' }}</span>
+              <button
+                class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start"
+                v-on="inputEvents"
+              >
+                <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                <span style="color: #626067">{{ inputValue || "Select Date" }}</span>
               </button>
             </template>
           </VDatePicker>
         </div>
 
         <div v-if="form.frequency === 'Monthly'" class="col-6 position-relative">
-          <label class="form-label fw-semibold">Each Date 
-            <span v-if="errors.days_of_the_months" class="text-danger small">{{ errors.days_of_the_months }}</span>
+          <label class="form-label fw-semibold"
+            >Each Date
+            <span v-if="errors.days_of_the_months" class="text-danger small">{{
+              errors.days_of_the_months
+            }}</span>
           </label>
-          <button 
+          <button
             @click.stop="togglePopup('date')"
-            :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'date' ? 'input-active' : '',
-            errors.days_of_the_months ? 'border border-danger' : 'border']"
+            :class="[
+              'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+              activePopup === 'date' ? 'input-active' : '',
+              errors.days_of_the_months ? 'border border-danger' : 'border',
+            ]"
           >
             <span class="text-truncate">{{ monthText }}</span>
-            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
+            <i
+              class="fas fa-chevron-down small ms-2"
+              style="cursor: pointer; font-size: 11px"
+            ></i>
           </button>
 
-          <div v-if="activePopup === 'date'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white">
+          <div
+            v-if="activePopup === 'date'"
+            @click.stop
+            class="custom-popup shadow rounded-3 p-3 bg-white"
+          >
             <div class="d-flex flex-wrap gap-1 justify-content-center">
-              <div v-for="n in 31" :key="n" 
-                   @click.stop="toggleDate(n)"
-                   :class="['popup-item day', form.days_of_the_months[n] === 1 ? 'active' : '']">
+              <div
+                v-for="n in 31"
+                :key="n"
+                @click.stop="toggleDate(n)"
+                :class="[
+                  'popup-item day',
+                  form.days_of_the_months[n] === 1 ? 'active' : '',
+                ]"
+              >
                 {{ n }}
               </div>
             </div>
             <div class="d-flex gap-2 mt-2">
-              <button @click="clearSelection('date')" class="btn btn-sm btn-light flex-fill text-mute fw-bold">Clear</button>
-              <button @click="activePopup = null" class="btn btn-sm btn-primary flex-fill fw-bold">Done</button>
+              <button
+                @click="clearSelection('date')"
+                class="btn btn-sm btn-light flex-fill text-mute fw-bold"
+              >
+                Clear
+              </button>
+              <button
+                @click="activePopup = null"
+                class="btn btn-sm btn-primary flex-fill fw-bold"
+              >
+                Done
+              </button>
             </div>
           </div>
           <!-- <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div> -->
         </div>
 
         <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
-          <label class="form-label fw-semibold">Each Month 
+          <label class="form-label fw-semibold"
+            >Each Month
             <span v-if="errors.month" class="text-danger small">{{ errors.month }}</span>
           </label>
-          <button 
-             @click.stop="togglePopup('month')"
-             :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'month' ? 'input-active' : '', errors.month ? 'border border-danger' : 'border']"
+          <button
+            @click.stop="togglePopup('month')"
+            :class="[
+              'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+              activePopup === 'month' ? 'input-active' : '',
+              errors.month ? 'border border-danger' : 'border',
+            ]"
           >
             <span class="text-truncate">
               {{ yearText }}
             </span>
-            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
+            <i
+              class="fas fa-chevron-down small ms-2"
+              style="cursor: pointer; font-size: 11px"
+            ></i>
           </button>
 
-           <div v-if="activePopup === 'month'" @click.stop class="custom-popup shadow rounded-3 p-3 bg-white" style="width: 280px; right: 0;">
+          <div
+            v-if="activePopup === 'month'"
+            @click.stop
+            class="custom-popup shadow rounded-3 p-3 bg-white"
+            style="width: 280px; right: 0"
+          >
             <div class="d-flex flex-wrap gap-2 justify-content-center">
-              <div v-for="(m, index) in months" :key="m" 
-                   @click.stop="toggleMonth(m)"
-                   :class="['popup-item month', form.month[index + 1] === 1 ? 'active' : '']">
+              <div
+                v-for="(m, index) in months"
+                :key="m"
+                @click.stop="toggleMonth(m)"
+                :class="['popup-item month', form.month[index + 1] === 1 ? 'active' : '']"
+              >
                 {{ m.substring(0, 3) }}
               </div>
             </div>
             <div class="d-flex gap-2 mt-2">
-              <button @click="clearSelection('month')" class="btn btn-sm btn-light flex-fill text-danger fw-bold">Clear</button>
-              <button @click="activePopup = null" class="btn btn-sm btn-light flex-fill text-primary fw-bold">Done</button>
+              <button
+                @click="clearSelection('month')"
+                class="btn btn-sm btn-light flex-fill text-danger fw-bold"
+              >
+                Clear
+              </button>
+              <button
+                @click="activePopup = null"
+                class="btn btn-sm btn-light flex-fill text-primary fw-bold"
+              >
+                Done
+              </button>
             </div>
           </div>
         </div>
@@ -147,16 +450,41 @@
         <div class="col-6">
           <label class="form-label fw-semibold">Start Time</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('start_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'start_time' ? 'input-active' : '', errors.time ? 'border border-danger' : 'border']">
+            <button
+              @click.stop="togglePopup('start_time')"
+              :class="[
+                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                activePopup === 'start_time' ? 'input-active' : '',
+                errors.time ? 'border border-danger' : 'border',
+              ]"
+            >
               <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-clock" style="color: #4C67EB"></i>
+                <i class="bi bi-clock" style="color: #4c67eb"></i>
                 <span>{{ form.start_time }}</span>
               </div>
-              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
+              <i
+                class="fas fa-chevron-down small ms-2"
+                style="cursor: pointer; font-size: 11px"
+              ></i>
             </button>
-            <div v-if="activePopup === 'start_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div
+              v-if="activePopup === 'start_time'"
+              @click.stop
+              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+              style="width: 100%"
+            >
               <div class="list-scroll custom-scroll">
-                <div v-for="time in timeSlots" :key="time" @click.stop="selectTime('start_time', time)" :class="['popup-item list-item', form.start_time === time ? 'active' : '']">{{ time }}</div>
+                <div
+                  v-for="time in timeSlots"
+                  :key="time"
+                  @click.stop="selectTime('start_time', time)"
+                  :class="[
+                    'popup-item list-item',
+                    form.start_time === time ? 'active' : '',
+                  ]"
+                >
+                  {{ time }}
+                </div>
               </div>
             </div>
           </div>
@@ -164,167 +492,339 @@
         <div class="col-6">
           <label class="form-label fw-semibold">End Time</label>
           <div class="position-relative">
-            <button @click.stop="togglePopup('end_time')" :class="['form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center', activePopup === 'end_time' ? 'input-active' : '', errors.time ? 'border border-danger' : 'border']">
+            <button
+              @click.stop="togglePopup('end_time')"
+              :class="[
+                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                activePopup === 'end_time' ? 'input-active' : '',
+                errors.time ? 'border border-danger' : 'border',
+              ]"
+            >
               <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-clock-history" style="color: #4C67EB"></i>
+                <i class="bi bi-clock-history" style="color: #4c67eb"></i>
                 <span>{{ form.end_time }}</span>
               </div>
-              <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;"></i>
+              <i
+                class="fas fa-chevron-down small ms-2"
+                style="cursor: pointer; font-size: 11px"
+              ></i>
             </button>
-            <div v-if="activePopup === 'end_time'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+            <div
+              v-if="activePopup === 'end_time'"
+              @click.stop
+              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+              style="width: 100%"
+            >
               <div class="list-scroll custom-scroll">
-                <div v-for="time in end_timeSlots" 
-                  :key="time" @click.stop="selectTime('end_time', time)" 
-                  :class="['popup-item list-item', form.end_time === time ? 'active' : '']">{{ time }}</div>
+                <div
+                  v-for="time in end_timeSlots"
+                  :key="time"
+                  @click.stop="selectTime('end_time', time)"
+                  :class="[
+                    'popup-item list-item',
+                    form.end_time === time ? 'active' : '',
+                  ]"
+                >
+                  {{ time }}
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div v-if="errors.time" class="col-12 text-danger small mt-1">{{ errors.time }}</div>
+        <div v-if="errors.time" class="col-12 text-danger small mt-1">
+          {{ errors.time }}
+        </div>
       </div>
-      
+
       <div v-if="form.user_role === 'user'" class="mb-3">
-        <label class="form-label fw-semibold">Professor
-          <span v-if="errors.to_professor" class="text-danger small mt-1">{{ errors.to_professor }}</span>
+        <label class="form-label fw-semibold"
+          >Professor
+          <span v-if="errors.to_professor" class="text-danger small mt-1">{{
+            errors.to_professor
+          }}</span>
         </label>
         <div class="position-relative">
-          <div @click.stop
-           :class="['form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
-           activePopup === 'professor' ? 'input-active' 
-           : '', errors.to_professor ? 'border border-danger' 
-           : 'border']">
+          <div
+            @click.stop
+            :class="[
+              'form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
+              activePopup === 'professor' ? 'input-active' : '',
+              errors.to_professor ? 'border border-danger' : 'border',
+            ]"
+          >
             <i class="fas fa-user-tie me-2" style="color: #626067"></i>
-            <input 
-              type="text" 
+            <input
+              type="text"
               v-model="professorSearch"
               @focus="handleProfessorFocus"
               @input="onSearchInput"
               class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
-              style="outline: none; color: #626067;"
+              style="outline: none; color: #626067"
               placeholder="Select Professor"
             />
-            <i class="fas fa-chevron-down small ms-2" style="cursor: pointer; font-size: 11px;" @click.stop="togglePopup('professor')"></i>
+            <i
+              class="fas fa-chevron-down small ms-2"
+              style="cursor: pointer; font-size: 11px"
+              @click.stop="togglePopup('professor')"
+            ></i>
           </div>
-          <div v-if="activePopup === 'professor'" @click.stop class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden" style="width: 100%;">
+          <div
+            v-if="activePopup === 'professor'"
+            @click.stop
+            class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+            style="width: 100%"
+          >
             <div class="list-scroll custom-scroll">
-              <div v-for="prof in filteredProfessors" :key="prof.email" @click.stop="selectProfessor(prof)" :class="['popup-item list-item', form.to_professor === prof.email ? 'active' : '']">{{ prof.name }}</div>
-              <div v-if="filteredProfessors.length === 0" class="p-2 text-muted text-center small">No results found</div>
+              <div
+                v-for="prof in filteredProfessors"
+                :key="prof.email"
+                @click.stop="selectProfessor(prof)"
+                :class="[
+                  'popup-item list-item',
+                  form.to_professor === prof.email ? 'active' : '',
+                ]"
+              >
+                {{ prof.name }}
+              </div>
+              <div
+                v-if="filteredProfessors.length === 0"
+                class="p-2 text-muted text-center small"
+              >
+                No results found
+              </div>
             </div>
           </div>
         </div>
       </div>
-      
+
       <div class="card-footer-action">
-        <button @click="handleRequest" :class="['btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0', form.user_role === 'admin' ? 'btn-success' : 'btn-primary']">
-          <img v-if="form.user_role === 'admin'" src="../assets/correct.png" alt="Approve" class="fas me-2" style="width: 25px; height: 25px;">
-          {{ form.user_role === 'admin' ? 'Approve Reservation' : 'Request Reservation' }}
+        <button
+          @click="handleRequest"
+          :disabled="isPreviewLoading"
+          :class="[
+            'btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0',
+            form.user_role === 'admin' ? 'btn-success' : 'btn-primary',
+          ]"
+        >
+          <img
+            v-if="form.user_role === 'admin'"
+            src="../assets/correct.png"
+            alt="Approve"
+            class="fas me-2"
+            style="width: 25px; height: 25px"
+          />
+          {{
+            isPreviewLoading
+              ? (form.user_role === "admin" ? "Approving Reservation..." : "Requesting Reservation...")
+              : (form.user_role === "admin" ? "Approve Reservation" : "Request Reservation")
+          }}
         </button>
       </div>
-
       <transition name="modal-slide">
         <div v-if="showConfirmModal" class="modal-overlay">
-        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px;">
-          <h4 class="fw-bold text-center mb-1" style="color: #4C67EB">Confirm {{ room_name }} Reservation</h4>
-          <p class="text-center text-secondary small mb-3 mt-2 pb-1" style="font-size: 16px;">Please review your reservation details</p>
-          <div class="border p-4 mb-4" style="border-width: 10px; border-radius: 16px; background-color: #F9FAFB; border-color: #ECECEC !important;">
-            <div class="mb-3">
-              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Title</label>
-              <div class="fw-bold text-secondary" style="font-size: 15px;">{{ form.title }}</div>
-            </div>
-            <div class="mb-3">
-              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Purpose</label>
-              <div class="text-secondary" style="font-size: 15px; line-height: 1.5;">{{ form.purpose }}</div>
-            </div>
-            <div v-if="form.user_role === 'user'" class="mb-3">
-              <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Professor</label>
-              <div class="text-secondary" style="font-size: 15px;">{{ form.to_professor }}</div>
-            </div>
-
-            <hr class="text-black-50 opacity-20 my-4">
-
-            <div class="row g-3">
-              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Frequency</label>
-                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.frequency }} for {{ form.every }} {{ unitLabel }}</div>
-              </div>
-              <div v-if="form.frequency !== 'Daily'" class="col-6">
-                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">
-                  {{ form.frequency === 'Weekly' ? 'Each Day' : (form.frequency === 'Monthly' ? 'Each Date' : 'Each Month') }}
-                </label>
-                <div class="text-secondary fw-medium text-break" style="font-size: 15px; line-height: 1.4;">
-                  {{ form.frequency === 'Weekly' ? selectedDaysText : (form.frequency === 'Monthly' ? monthText : selectedMonthsText) }}
+          <div
+            class="modal-content border-0 p-4"
+            style="border-radius: 24px; width: 480px"
+          >
+            <h4 class="fw-bold text-center mb-1" style="color: #4c67eb">
+              Confirm {{ room_name }} Reservation
+            </h4>
+            <p
+              class="text-center text-secondary small mb-3 mt-2 pb-1"
+              style="font-size: 16px"
+            >
+              Please review your reservation details
+            </p>
+            <div
+              class="border p-4 mb-4"
+              style="
+                border-width: 10px;
+                border-radius: 16px;
+                background-color: #f9fafb;
+                border-color: #ececec !important;
+              "
+            >
+              <div class="mb-3">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Title</label
+                >
+                <div class="fw-bold text-secondary" style="font-size: 15px">
+                  {{ form.title }}
                 </div>
               </div>
-              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Start Date</label>
-                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ formattedStartDate }}</div>
+              <div class="mb-3">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Purpose</label
+                >
+                <div class="text-secondary" style="font-size: 15px; line-height: 1.5">
+                  {{ form.purpose }}
+                </div>
               </div>
-              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                <label class="fw-bold text-uppercase d-block mb-1" style="font-size: 13px; letter-spacing: 0.5px; color: #ACACAC;">Time</label>
-                <div class="text-secondary fw-medium" style="font-size: 15px;">{{ form.start_time }} — {{ form.end_time }}</div>
+              <div v-if="form.user_role === 'user'" class="mb-3">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Professor</label
+                >
+                <div class="text-secondary" style="font-size: 15px">
+                  {{ form.to_professor }}
+                </div>
+              </div>
+
+              <hr class="text-black-50 opacity-20 my-4" />
+
+              <div class="row g-3">
+                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                  <label
+                    class="fw-bold text-uppercase d-block mb-1"
+                    style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                    >Frequency</label
+                  >
+                  <div class="text-secondary fw-medium" style="font-size: 15px">
+                    {{ form.frequency }} for {{ form.every }} {{ unitLabel }}
+                  </div>
+                </div>
+                <div v-if="form.frequency !== 'Daily'" class="col-6">
+                  <label
+                    class="fw-bold text-uppercase d-block mb-1"
+                    style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >
+                    {{
+                      form.frequency === "Weekly"
+                        ? "Each Day"
+                        : form.frequency === "Monthly"
+                        ? "Each Date"
+                        : "Each Month"
+                    }}
+                  </label>
+                  <div
+                    class="text-secondary fw-medium text-break"
+                    style="font-size: 15px; line-height: 1.4"
+                  >
+                    {{
+                      form.frequency === "Weekly"
+                        ? selectedDaysText
+                        : form.frequency === "Monthly"
+                        ? monthText
+                        : selectedMonthsText
+                    }}
+                  </div>
+                </div>
+                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                  <label
+                    class="fw-bold text-uppercase d-block mb-1"
+                    style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                    >Start Date</label
+                  >
+                  <div class="text-secondary fw-medium" style="font-size: 15px">
+                    {{ formattedStartDate }}
+                  </div>
+                </div>
+                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                  <label
+                    class="fw-bold text-uppercase d-block mb-1"
+                    style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                    >Time</label
+                  >
+                  <div class="text-secondary fw-medium" style="font-size: 15px">
+                    {{ form.start_time }} — {{ form.end_time }}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <p class="text-center text-secondary mb-4" style="font-size: 16px;">Would you like to proceed with this reservation request?</p>
-          
-          <div class="d-flex gap-3">
-            <button @click="showConfirmModal = false" class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center" style="border-radius: 10px; font-size: 16px;">
-              Cancel
-            </button>
-            <button @click="confirmRequest" class="btn btn-primary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; font-size: 16px;">
-              Confirm
-            </button>
+            <p class="text-center text-secondary mb-4" style="font-size: 16px">
+              Would you like to proceed with this reservation request?
+            </p>
+
+            <div class="d-flex gap-3">
+              <button
+                @click="showConfirmModal = false"
+                class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center"
+                style="border-radius: 10px; font-size: 16px"
+              >
+                Cancel
+              </button>
+              <button
+                @click="confirmRequest"
+                class="btn btn-primary w-75 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm"
+                style="border-radius: 10px; font-size: 16px"
+              >
+                Confirm
+              </button>
+            </div>
           </div>
-        </div>
         </div>
       </transition>
     </div>
-  </div>
-  <!-- CALENDAR -->
-  <div class="calendar calendar-inner flex-grow-1" style="min-height: 1000px;">
-    <vue-cal
-      class="custom-theme"
-      active-view="week"
-      :time-from="7 * 60"
-      :time-to="21 * 60"
-      :time-step="60"
-      :events="calendarEvents"
-      :on-event-click="handleEventClick"
+
+    <!-- Error/Warning Modal -->
+    <div
+      v-if="showErrorModal"
+      class="custom-modal-overlay"
+      @click.self="showErrorModal = false"
     >
-      <template #no-event>
-        <span class="text-muted small">No reservations</span>
-      </template>
-    </vue-cal>
+      <div class="custom-modal-content animate-pop">
+        <div class="modal-icon-wrapper warning-bg">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="modal-title">Unavailable!</h2>
+        <p class="modal-description" style="font-size: 16px;">{{ errorMessage }}</p>
+        <div class="room-list-scroll custom-scroll mb-3">
+          <div v-for="(err, index) in errorList" :key="index" :class="['text-secondary fw-bold py-1', index !== errorList.length - 1 ? 'border-bottom' : '']">
+            {{ formatDate(err) }}
+          </div>
+        </div>
+        <button @click="showErrorModal = false" class="btn-modal-action btn-warning-action fw-bold" style="font-size: 16px;">Close</button>
+      </div>
+    </div>
+    
   </div>
 </template>
-
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
 
-import { VueCal } from 'vue-cal'
-import 'vue-cal/style'
-const calendarEvents = ref([]);
+import LoadingScreen from "@/components/Loading_screen.vue";
+const isLoading = ref(true);
+const isSendingData = ref(false);
+const isPreviewLoading = ref(false);
 
-const req_by = '';
+const req_by = "";
 const req_at = new Date();
 const router = useRouter();
 const route = useRoute();
-const room_name = route.params.id || '';
+const room_name = route.params.id || "";
 const user_role = localStorage.getItem("userRole");
 
 // --- Data ---
-const frequencyOptions = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
-const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const frequencyOptions = ["Daily", "Weekly", "Monthly", "Yearly"];
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 // Generate Time Slots (07:00 - 21:00)
 const timeSlots = [];
 for (let i = 7; i <= 21; i++) {
-  timeSlots.push(`${i.toString().padStart(2, '0')}:00`);
-  if (i < 21) timeSlots.push(`${i.toString().padStart(2, '0')}:30`);
+  timeSlots.push(`${i.toString().padStart(2, "0")}:00`);
+  if (i < 21) timeSlots.push(`${i.toString().padStart(2, "0")}:30`);
 }
 
 // Calculate min date (Today + 3 days)
@@ -332,29 +832,33 @@ const minDate = new Date();
 minDate.setDate(minDate.getDate() + 3);
 
 const form = ref({
-  "request_by": req_by,
-  "request_at": req_at,
-  "room_name": room_name,
-  "title": '',
-  "purpose": '',
-  "frequency": 'Daily',
-  "every": 1,
-  "date": minDate, 
-  "days_of_the_weeks": [-1, 0, 0, 0, 0, 0, 0, 0],
-  "days_of_the_months": [-1, ...Array(31).fill(0)],
-  "month": [-1, ...Array(12).fill(0)],
-  "start_time": '07:00',
-  "end_time": '21:00',
-  "user_role": user_role,
-  "to_professor": ''
+  request_by: req_by,
+  request_at: req_at,
+  room_name: room_name,
+  title: "",
+  purpose: "",
+  frequency: "Daily",
+  every: 1,
+  date: minDate,
+  days_of_the_weeks: [-1, 0, 0, 0, 0, 0, 0, 0],
+  days_of_the_months: [-1, ...Array(31).fill(0)],
+  month: [-1, ...Array(12).fill(0)],
+  start_time: "07:00",
+  end_time: "21:00",
+  user_role: user_role,
+  to_professor: "",
 });
 
+const showErrorModal = ref(false);
+const errorList = ref([]);
+const errorMessage = ref("");
 const errors = ref({});
 const activePopup = ref(null); // 'date' or 'month' or null
 const showConfirmModal = ref(false);
 const professorSearch = ref(form.value.to_professor);
 const justFocusedProfessor = ref(false);
-const roomName = ref('')
+const googleCalendarId = ref("");
+const roomData = ref([]);
 
 const activeProfessors = ref({});
 const fetchActiveProfessors = async () => {
@@ -367,95 +871,109 @@ const fetchActiveProfessors = async () => {
 };
 
 const filteredProfessors = computed(() => {
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({email,name}));
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
+    email,
+    name,
+  }));
   if (justFocusedProfessor.value) {
     return profArray;
   }
   if (!professorSearch.value) return profArray;
-  return profArray.filter(p => 
+  return profArray.filter((p) =>
     p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
   );
 });
 
-// FOR-CALENDER
-const fetchRoomSchedule = async () => {
-  try {
-    roomName.value = route.params.id;
-    const response = await api.get(`/room/${roomName.value}/reservation`);
-    
-    calendarEvents.value = response.data.events.map(event => {
-      return {
-        start: event.start.replace('T', ' '), 
-        end: event.end.replace('T', ' '),
-        title: event.title,
-        content: `By: ${event.extendedProps.owner.split('@')[0]}`,
-        class: 'custom-blue-event', 
-        originalData: event.extendedProps 
-      };
-    });
-  } catch (err) {
-    console.error("Failed to load room schedule:", err);
-  }
-};
+const googleCalendarUrl = computed(() => {
+  if (!googleCalendarId.value) return "";
+  const encodedId = encodeURIComponent(googleCalendarId.value);
+  const targetDate = new Date();
+  targetDate.setDate(targetDate.getDate() + 3);
+  const year = targetDate.getFullYear();
+  const month = String(targetDate.getMonth() + 1).padStart(2, "0");
+  const day = String(targetDate.getDate()).padStart(2, "0");
+  const formattedDate = `${year}${month}${day}/${year}${month}${day}`;
+  return `https://calendar.google.com/calendar/embed?src=${encodedId}&mode=WEEK&dates=${formattedDate}&ctz=Asia/Bangkok&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23ffffff`;
+});
 
-const handleEventClick = (event, e) => {
-  e.stopPropagation();
-  const owner = event.originalData.owner;
-  const propose = event.originalData.propose;
-  alert(`Reserved by: ${owner}\nPurpose: ${propose}`);
-};
-
-// --- Computed ---
-const fetchRooms = async () => {
-  error_message.value = "";
+const fetchRoomsData = async () => {
   try {
-    // ดึงห้องทั้งหมดมาทีเดียว
     const response = await api.get(`/room?room_name=${room_name}`);
-    rooms.value = response.data;
+    roomData.value = response.data[0];
+    googleCalendarId.value = response.data[0].google_calendar_id;
   } catch (error) {
     console.error("Room Fetching Error:", error.response?.data);
-    error_message.value = error.response?.data?.detail || "We have problem at server";
   }
 };
 
-const isWeekly = computed(() => form.value.frequency === 'Weekly');
+const fetchSyncCalendar = async () => {
+  try {
+    await api.post(`/room_calendar/sync_data/${room_name}`);
+  } catch (error) {
+    console.error("Calendar Syncing Error:", error.response?.data);
+  }
+};
+
+const getFloor = (room_name) => {
+  if (!room_name) return "-";
+
+  const match = room_name.match(/\d/);
+  if (match) {
+    const floor_num = match[0];
+    if (floor_num === "1") return "1st floor";
+    if (floor_num === "2") return "2nd floor";
+    if (floor_num === "3") return "3rd floor";
+    return `${floor_num}th floor`;
+  }
+  return "-";
+};
+
+const isWeekly = computed(() => form.value.frequency === "Weekly");
 
 const hasSecondColumn = computed(() => {
-  return ['Monthly', 'Yearly'].includes(form.value.frequency);
+  return ["Monthly", "Yearly"].includes(form.value.frequency);
 });
 
 const unitLabel = computed(() => {
   const map = {
-    Daily: 'days',
-    Weekly: 'weeks',
-    Monthly: 'months',
-    Yearly: 'years'
+    Daily: "days",
+    Weekly: "weeks",
+    Monthly: "months",
+    Yearly: "years",
   };
-  const unit = map[form.value.frequency] || 'units';
+  const unit = map[form.value.frequency] || "units";
   return form.value.every > 1 ? unit : unit.slice(0, -1); // simple pluralization logic
 });
 
 const monthText = computed(() => {
   const dates = form.value.days_of_the_months
-    .map((val, index) => val === 1 ? index : null)
-    .filter(val => val !== null);
-  return dates.length ? dates.join(', ') : 'Select...';
+    .map((val, index) => (val === 1 ? index : null))
+    .filter((val) => val !== null);
+  return dates.length ? dates.join(", ") : "Select...";
 });
 
 const yearText = computed(() => {
-  const count = form.value.month.filter(v => v === 1).length;
-  return count ? count + ' Selected' : 'Select...';
+  const count = form.value.month.filter((v) => v === 1).length;
+  return count ? count + " Selected" : "Select...";
 });
 
 const selectedDaysText = computed(() => {
-  const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const fullDays = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
   const selected = [];
   for (let i = 1; i <= 7; i++) {
     if (form.value.days_of_the_weeks[i] === 1) {
       selected.push(fullDays[i - 1]);
     }
   }
-  return selected.length ? selected.join(', ') : 'None';
+  return selected.length ? selected.join(", ") : "None";
 });
 
 const selectedMonthsText = computed(() => {
@@ -465,17 +983,26 @@ const selectedMonthsText = computed(() => {
       selected.push(months[i - 1]);
     }
   }
-  return selected.length ? selected.join(', ') : 'None';
+  return selected.length ? selected.join(", ") : "None";
 });
 
 const formattedStartDate = computed(() => {
-  if (!form.value.date) return '';
-  return form.value.date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
+  if (!form.value.date) return "";
+  return form.value.date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 });
+
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const end_timeSlots = computed(() => {
   const startIndex = timeSlots.indexOf(form.value.start_time);
@@ -493,32 +1020,34 @@ const closePopups = () => {
   justFocusedProfessor.value = false;
 };
 
-onMounted(() => {
-  document.addEventListener('click', closePopups);
-  fetchActiveProfessors();
-  fetchRoomSchedule();
+onMounted(async () => {
+  document.addEventListener("click", closePopups);
+  await fetchActiveProfessors();
+  await fetchRoomsData();
+  await fetchSyncCalendar();
+  isLoading.value = false;
 });
 
 onUnmounted(() => {
-  document.removeEventListener('click', closePopups);
+  document.removeEventListener("click", closePopups);
 });
 
 const toggleDay = (day) => {
   const index = days.indexOf(day) + 1;
   form.value.days_of_the_weeks[index] = form.value.days_of_the_weeks[index] === 1 ? 0 : 1;
-  if (form.value.days_of_the_weeks.includes(1)) errors.value.days_of_the_weeks = '';
+  if (form.value.days_of_the_weeks.includes(1)) errors.value.days_of_the_weeks = "";
 };
 
 const toggleDate = (date) => {
   // date is 1..31
   form.value.days_of_the_months[date] = form.value.days_of_the_months[date] === 1 ? 0 : 1;
-  if (form.value.days_of_the_months.includes(1)) errors.value.days_of_the_months = '';
+  if (form.value.days_of_the_months.includes(1)) errors.value.days_of_the_months = "";
 };
 
 const toggleMonth = (days_of_the_months) => {
   const index = months.indexOf(days_of_the_months) + 1;
   form.value.month[index] = form.value.month[index] === 1 ? 0 : 1;
-  if (form.value.month.includes(1)) errors.value.month = '';
+  if (form.value.month.includes(1)) errors.value.month = "";
 };
 
 const selectFrequency = (freq) => {
@@ -530,30 +1059,35 @@ const selectProfessor = (prof) => {
   form.value.to_professor = prof.email;
   professorSearch.value = prof.name;
   activePopup.value = null;
-  errors.value.to_professor = '';
+  errors.value.to_professor = "";
   justFocusedProfessor.value = false;
 };
 
 const onSearchInput = () => {
-  activePopup.value = 'professor';
+  activePopup.value = "professor";
   justFocusedProfessor.value = false;
 
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({ email, name }));
-  const isMatch = profArray.some(p => p.name === professorSearch.value && p.email === form.value.to_professor);
+  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
+    email,
+    name,
+  }));
+  const isMatch = profArray.some(
+    (p) => p.name === professorSearch.value && p.email === form.value.to_professor
+  );
   if (!isMatch) {
-    form.value.to_professor = '';
+    form.value.to_professor = "";
   }
 };
 
 const selectTime = (field, time) => {
   form.value[field] = time;
   activePopup.value = null;
-  errors.value.time = '';
+  errors.value.time = "";
 
-  if (field === 'start_time') {
+  if (field === "start_time") {
     const startIdx = timeSlots.indexOf(time);
     const endIdx = timeSlots.indexOf(form.value.end_time);
-    
+
     // If new start time is >= current end time, push end time forward
     if (endIdx <= startIdx && startIdx + 1 < timeSlots.length) {
       form.value.end_time = timeSlots[startIdx + 1];
@@ -562,28 +1096,32 @@ const selectTime = (field, time) => {
 };
 
 const handleProfessorFocus = () => {
-  activePopup.value = 'professor';
+  activePopup.value = "professor";
   justFocusedProfessor.value = true;
 };
 
 const clearSelection = (type) => {
-  if (type === 'date') form.value.days_of_the_months = [-1, ...Array(31).fill(0)];
-  if (type === 'month') form.value.month = [-1, ...Array(12).fill(0)];
+  if (type === "date") form.value.days_of_the_months = [-1, ...Array(31).fill(0)];
+  if (type === "month") form.value.month = [-1, ...Array(12).fill(0)];
 };
 
 const validateForm = () => {
   errors.value = {};
   const f = form.value;
-  if (!f.title.trim()) errors.value.title = '* Required';
-  if (!f.purpose.trim()) errors.value.purpose = '* Required';
-  if (f.user_role === 'user' && !f.to_professor) errors.value.to_professor = '* Required';
+  if (!f.title.trim()) errors.value.title = "* Required";
+  if (!f.purpose.trim()) errors.value.purpose = "* Required";
+  if (f.user_role === "user" && !f.to_professor) errors.value.to_professor = "* Required";
 
-  const freqMap = { Weekly: 'days_of_the_weeks', Monthly: 'days_of_the_months', Yearly: 'month' };
+  const freqMap = {
+    Weekly: "days_of_the_weeks",
+    Monthly: "days_of_the_months",
+    Yearly: "month",
+  };
   if (freqMap[f.frequency] && !f[freqMap[f.frequency]].includes(1)) {
-    errors.value[freqMap[f.frequency]] = '* Required';
+    errors.value[freqMap[f.frequency]] = "* Required";
   }
 
-  if (f.start_time >= f.end_time) errors.value.time = 'End time must be after start time';
+  if (f.start_time >= f.end_time) errors.value.time = "End time must be after start time";
   return !Object.keys(errors.value).length;
 };
 
@@ -591,13 +1129,14 @@ const previewData = ref(null);
 const handleRequest = async () => {
   if (!validateForm()) return;
 
+  isPreviewLoading.value = true;
   try {
     // Prepare the data to match your FastAPI "ReservationForm" Pydantic model
     const payload = {
       title: form.value.title,
       propose: form.value.purpose,
       room_name: form.value.room_name,
-      date: form.value.date.toISOString().split('T')[0], // Format to YYYY-MM-DD
+      date: form.value.date.toISOString().split("T")[0], // Format to YYYY-MM-DD
       start_time: form.value.start_time,
       end_time: form.value.end_time,
       frequency: form.value.frequency.toLowerCase(),
@@ -605,13 +1144,13 @@ const handleRequest = async () => {
       days_of_the_weeks: form.value.days_of_the_weeks,
       days_of_the_months: form.value.days_of_the_months,
       months: form.value.month,
-      to_professor: form.value.to_professor
+      to_professor: form.value.to_professor,
     };
 
     console.log("Sending preview request with payload:", payload);
 
     const response = await api.post("/reservation/request_preview", payload, {
-      headers : { Authorization: `Bearer ${localStorage.getItem('user_token')}`}
+      headers: { Authorization: `Bearer ${localStorage.getItem("user_token")}` },
     });
     if (response.data.is_valid) {
       // Store the preview data so confirmRequest can use it
@@ -619,30 +1158,33 @@ const handleRequest = async () => {
       console.log("Preview Response:", response.data);
       showConfirmModal.value = true;
     } else {
-      const failedDates = response.data.failed_requests.join(', ');
-      errors.value.general = `Room unavailable on: ${failedDates}`;
-      alert(errors.value.general);
+      errorList.value = response.data.failed_requests;
+      errorMessage.value = `The room is unavailable from ${form.value.start_time} - ${form.value.end_time}`;
+      showErrorModal.value = true;
     }
   } catch (error) {
     console.error("Preview Error:", error);
     errors.value.general = error.response?.data?.detail || "Connection failed";
+  } finally {
+    isPreviewLoading.value = false;
   }
 };
 
 const confirmRequest = async () => {
+  isSendingData.value = true;
+  showConfirmModal.value = false;
   try {
     // Send the previewData (ReservationConfirm model) back to the server
     const response = await api.post("/reservation/request_confirm", previewData.value);
-    
+
     if (response.data.status === "Success") {
-      // await alert(response.data.message);
-      showConfirmModal.value = false;
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
-      // Optional: Reset form or redirect
+      isSendingData.value = false;
     }
   } catch (error) {
     alert("Confirmation failed: " + error.response.message);
+    isSendingData.value = false;
   }
 
   //console.log("Sending data to moc-data/from_test.json");
@@ -654,7 +1196,7 @@ const confirmRequest = async () => {
 <style scoped>
 /* Card Structure */
 .reservation-card {
-  width: 420px;
+  min-width: 370px;
   /* Fixed height ensures no jumping */
   /* min-height: 680px;  */
   height: 750px;
@@ -665,10 +1207,10 @@ const confirmRequest = async () => {
 }
 /* Dynamic Purpose Height */
 .purpose-lg {
-  height: 240px; 
+  height: 240px;
 }
 .purpose-sm {
-  height: 80px; 
+  height: 80px;
 }
 .purpose-md {
   height: 160px;
@@ -682,15 +1224,18 @@ const confirmRequest = async () => {
   font-size: 16px;
 }
 
-.form-control, .form-select {
+.form-control,
+.form-select {
   font-size: 15px;
   border-radius: 8px;
   color: #626067;
-
 }
 
-.form-control:focus, .form-select:focus, .btn:focus, .input-active {
-  border-color: #4C67EB !important;
+.form-control:focus,
+.form-select:focus,
+.btn:focus,
+.input-active {
+  border-color: #4c67eb !important;
   box-shadow: 0 0 0 3px rgba(76, 103, 235, 0.1);
 }
 
@@ -712,7 +1257,6 @@ const confirmRequest = async () => {
   background-color: #ddd;
   border-radius: 10px;
 }
-
 
 /* Absolute Positioned Popups (Do not affect layout flow) */
 .custom-popup {
@@ -740,7 +1284,7 @@ const confirmRequest = async () => {
 }
 
 .popup-item.active {
-  background-color: #4C67EB;
+  background-color: #4c67eb;
   color: white;
 }
 
@@ -776,8 +1320,8 @@ const confirmRequest = async () => {
 }
 
 .btn-primary {
-  background-color: #4C67EB;
-  border-color: #4C67EB;
+  background-color: #4c67eb;
+  border-color: #4c67eb;
 }
 
 .btn-primary:hover {
@@ -816,7 +1360,7 @@ const confirmRequest = async () => {
   border-radius: 16px;
   width: 450px;
   /* text-align: center; */
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
 /* Modal Animation */
@@ -839,128 +1383,154 @@ const confirmRequest = async () => {
 }
 
 @keyframes slide-up {
-  0% { transform: translateY(100%); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes slide-down {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(100%); opacity: 0; }
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+.object-fit-cover {
+  object-fit: cover;
 }
 
-/* =========================================
-   VUE-CAL CSS OVERRIDES
-   ========================================= */
-
-/* Main calendar container styling */
-.custom-theme.vuecal {
-  height: 10%;
-  border-radius: 8px;
-  border: 1px solid #ECECEC;
-  box-shadow: none;
+.fa-chevron-left:hover,
+.fa-chevron-right:hover {
+  opacity: 0.8 !important;
+  transition: opacity 0.2s;
 }
 
-/* Top menu buttons (Day / Week / Month) */
-:deep(.vuecal__menu) {
-  background-color: transparent;
-  border-bottom: 1px solid #ECECEC;
+.nav-btn:active i {
+  transform: scale(0.9);
+  opacity: 0.5 !important;
 }
 
-:deep(.vuecal__menu button) {
-  color: #626067;
-  font-weight: 600;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s;
+.text-black-50:hover {
+  color: #4c67eb !important;
+  text-decoration: underline;
+  transition: color 0.2s;
 }
 
-:deep(.vuecal__menu button.active) {
-  color: #4C67EB;
-  border-bottom: 2px solid #4C67EB;
-  background-color: rgba(76, 103, 235, 0.05);
+.d-flex.justify-content-center {
+  gap: 2rem; /* dis of box and form */
+  align-items: flex-start;
 }
-
-/* Header bar with the current Date/Month text */
-:deep(.vuecal__title-bar) {
-  background-color: transparent;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-/* Day column headers */
-:deep(.vuecal__heading) {
-  color: #626067;
-  font-weight: 600;
-}
-
-/* Time axis text on the left */
-:deep(.vuecal__time-column .vuecal__time-cell) {
-  color: #000000;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-/* Grid lines */
-:deep(.vuecal__cell) {
-  border-color: #ECECEC;
-}
-
-/* Today's column highlight */
-:deep(.vuecal__now-line) {
-  color: #4C67EB;
-}
-:deep(.vuecal__cell--today) {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-/* Individual Event Blocks */
-:deep(.vuecal__event.custom-blue-event) {
-  background-color: #4C67EB;
-  color: white;
-  border-radius: 6px;
-  border: 1px solid #3b52c0;
-  box-shadow: 0 2px 4px rgba(76, 103, 235, 0.2);
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  transition: transform 0.1s ease-in, background-color 0.2s;
-}
-
-:deep(.vuecal__event.custom-blue-event:hover) {
-  background-color: #3b52c0;
-  transform: scale(1.02);
-  z-index: 5;
-}
-
-/* Event Title Text */
-:deep(.vuecal__event-title) {
-  font-weight: 700;
-  font-size: 17px;
-  margin-bottom: 2px;
-}
-
-/* Event Content Text (Owner) */
-:deep(.vuecal__event-content) {
-  font-size: 15px;
-  font-weight: 500;
-  opacity: 0.9;
-}
-
-.calendar {
-  padding-left: 10%;
-  padding-right: 10%;
-}
-
 </style>
 
 <style>
 /* Global style for VCalendar popover to override colors */
 .custom-datepicker-popover {
-  --vc-blue-600: #4C67EB;
-  --vc-blue-500: #4C67EB;
+  --vc-blue-600: #4c67eb;
+  --vc-blue-500: #4c67eb;
   --vc-blue-700: #3b52c0;
+}
+
+/* Warning Modal Styles */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2100;
+}
+
+.custom-modal-content {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  padding: 60px 30px 30px 30px;
+  border-radius: 20px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+}
+
+.modal-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 35px;
+}
+
+.warning-bg {
+  background-color: #ffc107;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.modal-description {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.room-list-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-modal-action {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  font-weight: 700;
+  font-size: 15px;
+  width: 100%;
+  transition: background-color 0.2s;
+  color: white;
+}
+
+.btn-warning-action {
+  background-color: #ffc107;
+  color: #333;
+}
+.btn-warning-action:hover {
+  background-color: #e0a800;
+}
+
+.animate-pop {
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 </style>
