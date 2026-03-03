@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from datetime import time, date, datetime
 from dateutil.rrule import *
 from dateutil.parser import *
-from routers.google_cal import delete_calendar_events, get_calendar_service 
+from routers.google_cal import delete_calendar_events
 
 router = APIRouter(
     prefix="/users",
@@ -108,9 +108,9 @@ def get_your_request_list(
 
 
 @router.delete('/request_delete')
-def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
+async def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
 
-    delete_calendar_events(request_id, db)
+    await delete_calendar_events(request_id, db)
     
     delete_request = delete(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
