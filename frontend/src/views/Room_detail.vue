@@ -20,18 +20,21 @@
         <div class="position-relative" style="height: 430px; width: 100%;">
           <div class="slider-wrapper">
             <div class="side-img left-img" @click="prevImage">
-              <img :src="getImgAt(-1)" @error="$event.target.src = require('@/assets/duck.png')">
+              <img v-if="!loadedImages[getImgIdAt(-1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(-1)" @load="onImageLoad(-1)" @error="(e) => onImageError(e, -1)" v-show="loadedImages[getImgIdAt(-1)]">
             </div>
 
             <div class="main-img-container">
-              <img :src="getImgAt(0)" class="main-img shadow" @error="$event.target.src = require('@/assets/duck-sleep.png')">
+              <img v-if="!loadedImages[getImgIdAt(0)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 50px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(0)" class="main-img shadow" @load="onImageLoad(0)" @error="(e) => onImageError(e, 0)" v-show="loadedImages[getImgIdAt(0)]">
               
               <button @click="prevImage" class="nav-arrow left"><i class="fas fa-chevron-left"></i></button>
               <button @click="nextImage" class="nav-arrow right"><i class="fas fa-chevron-right"></i></button>
             </div>
 
             <div class="side-img right-img" @click="nextImage">
-              <img :src="getImgAt(1)" @error="$event.target.src = require('@/assets/duck.png')">
+              <img v-if="!loadedImages[getImgIdAt(1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(1)" @load="onImageLoad(1)" @error="(e) => onImageError(e, 1)" v-show="loadedImages[getImgIdAt(1)]">
             </div>
           </div>
         </div>
@@ -794,6 +797,8 @@ import LoadingScreen from "@/components/Loading_screen.vue";
 const isLoading = ref(true);
 const isSendingData = ref(false);
 const isPreviewLoading = ref(false);
+import duckDot from "@/assets/duck-dot.png";
+import duckSleep from "@/assets/duck-sleep.png";
 
 const req_by = "";
 const req_at = new Date();
@@ -1048,6 +1053,26 @@ const getImgAt = (offset) => {
   const index = ((currentIndex.value + offset) % len + len) % len;
   const imgId = roomImages.value[index];
   return `${baseURL}/room/get_single_image?room_name=${room_name}&id=${imgId}`;
+};
+
+const loadedImages = ref({});
+
+const getImgIdAt = (offset) => {
+  if (roomImages.value.length === 0) return null;
+  const len = roomImages.value.length;
+  const index = ((currentIndex.value + offset) % len + len) % len;
+  return roomImages.value[index];
+};
+
+const onImageLoad = (offset) => {
+  const id = getImgIdAt(offset);
+  if (id) loadedImages.value[id] = true;
+};
+
+const onImageError = (e, offset) => {
+  const id = getImgIdAt(offset);
+  if (id) loadedImages.value[id] = true;
+  e.target.src = duckSleep;
 };
 
 // --- Methods ---
