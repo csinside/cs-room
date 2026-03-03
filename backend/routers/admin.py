@@ -172,7 +172,7 @@ async def request_permit(
             )
         try:
             db.commit()
-            create_event(request.request_id, db)
+            await create_event(request.request_id, db)
             await send_email_approved(EmailModel(addresses=[request.request_by]), detail_str)
             return {"status": "success", "message": f"{action} {request_id} request(s)"}
         except Exception as e:
