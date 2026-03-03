@@ -9,9 +9,9 @@
       speed="4s"
     />
     <div>
-      <h3 class="fw-bold text-primary mb-4">
+      <h1 class="fw-bold text-primary mb-4">
         {{ is_edit_mode ? "Edit Room" : "Create New Room" }}
-      </h3>
+      </h1>
 
       <div class="card main-card border-0 shadow-sm p-4 p-md-5">
         <div class="row g-5">
@@ -120,7 +120,7 @@
                   <label class="form-label">Room Details</label>
                   <textarea
                     class="form-control custom-input"
-                    rows="5"
+                    rows="6"
                     v-model="form.details"
                   ></textarea>
                 </div>
@@ -129,7 +129,7 @@
               <div class="d-flex gap-3 mt-4">
                 <button
                   type="button"
-                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
+                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-5"
                   @click="goBack"
                 >
                   Cancel
@@ -138,7 +138,7 @@
                   type="submit"
                   class="btn btn-primary custom-btn-primary flex-grow-1"
                 >
-                  {{ isEditMode ? "Update Room" : "Create Room" }}
+                  {{ is_edit_mode ? "Update Room" : "Create Room" }}
                 </button>
               </div>
             </form>
@@ -419,6 +419,17 @@ const handleSubmit = async () => {
 }
 
 /* File List Styles */
+.file-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.file-list::-webkit-scrollbar {
+  width: 6px;
+}
+.file-list::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
 .file-item {
   background-color: #f1f5f9;
   border-radius: 6px;
