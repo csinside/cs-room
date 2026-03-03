@@ -174,7 +174,7 @@
                   <div class="img-wrapper h-100">
                     <img
                       :src="`${baseURL}/room/get_thumbnail_image/${room.room_name}`"
-                      @error="$event.target.src = '/src/assets/duck.png'"
+                      @error="$event.target.src = '/src/assets/duck-sleep.png'"
                       :alt="room.room_name"
                       class="room-img"
                     />

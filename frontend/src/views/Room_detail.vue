@@ -14,6 +14,9 @@
       mode="spin"
       speed="4s"
     />
+    <div>
+      
+    </div>
     <div class="room-info-container flex-grow-1" style="max-width: 650px">
       <div class="d-flex align-items-center gap-4 mb-3">
         <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem">
@@ -186,8 +189,7 @@
       </div>
     </div>
 
-    <div
-      v-if="googleCalendarUrl"
+    <div v-if="googleCalendarUrl"
       class="w-50 h-100 bg-white rounded-4 shadow-sm overflow-hidden position-relative"
       style="border: 1px solid #ececec"
     >
@@ -200,9 +202,7 @@
       </iframe>
     </div>
 
-    <div
-      class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative"
-    >
+    <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
       <h4 class="fw-bold mb-3" style="color: #4c67eb">
         Room {{ room_name }} Reservation
       </h4>
@@ -829,8 +829,7 @@
     </div>
 
     <!-- Error/Warning Modal -->
-    <div
-      v-if="showErrorModal"
+    <div v-if="showErrorModal"
       class="custom-modal-overlay"
       @click.self="showErrorModal = false"
     >
@@ -863,8 +862,11 @@
         </button>
       </div>
     </div>
+
   </div>
 </template>
+
+
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
