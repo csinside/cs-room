@@ -38,20 +38,18 @@ const formattedSize = computed(() => {
 
 <style scoped>
 .loading-overlay {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  min-height: 400px; 
   background-color: rgba(255, 255, 255, 0.7);
   /* background-color: #ffffff; */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 100; 
-  border-radius: 20px;
+  z-index: 9999;
 }
 
 /* Container to stack the two images */

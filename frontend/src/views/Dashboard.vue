@@ -171,10 +171,12 @@
             >
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
-                  <div class="img-wrapper h-100">
+                  <div class="img-wrapper h-100 position-relative">
+                    <img v-if="!imageLoadStates[room.room_name]" :src="duckDot" class="room-img position-absolute top-0 start-0" style="z-index: 1;" alt="Loading..." />
                     <img
                       :src="`${baseURL}/room/get_thumbnail_image/${room.room_name}`"
-                      @error="$event.target.src = '/src/assets/duck-sleep.png'"
+                      @load="imageLoadStates[room.room_name] = true"
+                      @error="(e) => { e.target.src = duckSleep; imageLoadStates[room.room_name] = true; }"
                       :alt="room.room_name"
                       class="room-img"
                     />
@@ -338,6 +340,8 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 import LoadingScreen from '@/components/Loading_screen.vue';
+import duckDot from "@/assets/duck-dot.png";
+import duckSleep from "@/assets/duck-sleep.png";
 const isLoading = ref(true); 
 
 const router = useRouter();
@@ -355,6 +359,7 @@ const rooms = ref([]);
 const roomImages = ref([]);
 const showDeleteModal = ref(false);
 const roomsToDelete = ref([]);
+const imageLoadStates = ref({});
 
 const currentDate = computed(() => {
   const date = new Date();
