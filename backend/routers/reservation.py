@@ -79,7 +79,7 @@ def is_room_available(formData: ReservationForm, db: Session, user: User = Depen
     return len(result) == 0
 
 
-def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
+async def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
     """
     ADMIN ONLY
 
@@ -102,7 +102,7 @@ def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id: int):
 
     try:
         for overlap_id in overlapping_request_ids:
-            delete_calendar_events(overlap_id, db)
+            await delete_calendar_events(overlap_id, db)
         db.execute(
             update(ReservationRequest)
             .where(ReservationRequest.request_id.in_(overlapping_request_ids))
@@ -248,7 +248,7 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
 
 
 @router.post("/request_confirm")
-def confirm_request(
+async def confirm_request(
         requests: ReservationConfirm,
         current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
@@ -285,7 +285,7 @@ def confirm_request(
     db.add(new_request)
     db.flush()
     if role == "admin":
-        clean_up_overlapping_request(requests, db, new_request.request_id)
+        await clean_up_overlapping_request(requests, db, new_request.request_id)
         for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
             db.add(ReservedData(
                 reserved_id=new_request.request_id,
@@ -298,7 +298,7 @@ def confirm_request(
                 title=requests.title,
             ))
             db.flush()
-        create_event(new_request.request_id, db)
+        await create_event(new_request.request_id, db)
 
     try:
         db.commit()
