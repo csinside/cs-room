@@ -250,6 +250,7 @@
           ]"
           placeholder="e.g. Lectures for course 204212 every Tuesday and Friday for 20 weeks."
           @input="errors.purpose = ''"
+          maxlength="150"
         >
         </textarea>
       </div>
@@ -709,10 +710,7 @@
                   style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
                   >Purpose</label
                 >
-                <div
-                  class="text-secondary"
-                  style="font-size: 15px; line-height: 1.5"
-                >
+                <div class="text-secondary custom-scroll" style="font-size: 15px; line-height: 1.5; max-height: 100px; overflow-y: auto; word-wrap: break-word;">
                   {{ form.purpose }}
                 </div>
               </div>
@@ -1317,6 +1315,8 @@ const confirmRequest = async () => {
   /* Fixed height ensures no jumping */
   /* min-height: 680px;  */
   height: 750px;
+  min-height: 750px;
+  height: auto;
   border: 1px solid #f0f0f0;
   display: flex;
   flex-direction: column;
@@ -1327,7 +1327,7 @@ const confirmRequest = async () => {
   height: 240px;
 }
 .purpose-sm {
-  height: 80px;
+  height: 120px;
 }
 .purpose-md {
   height: 160px;

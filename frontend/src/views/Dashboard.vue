@@ -1,5 +1,11 @@
 <template>
-  <div class="page-container pt-5">
+  <div class="page-container pt-5 position-relative">
+    <LoadingScreen
+      :isLoading="isLoading"
+      message="Loading Data . . ."
+      mode="spin"
+      speed="4s"
+    />
     <div class="dashboard-card w-100">
       <div class="search-room">
         <div class="row align-items-center g-4">
@@ -114,7 +120,6 @@
       </div>
 
       <div class="room-list-container mt-4">
-        <LoadingScreen :isLoading="isLoading"message="Loading Data . . ." mode="spin" speed="4s"/>
         <div class="d-flex justify-content-end mb-3 gap-2 px-2" v-if="isAdmin">
           <template v-if="!isSelectionMode">
             <button

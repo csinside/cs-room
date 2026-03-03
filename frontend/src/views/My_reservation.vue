@@ -202,7 +202,7 @@
                 style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
                 >Purpose</label
               >
-              <div class="text-secondary" style="font-size: 15px; line-height: 1.5">
+              <div class="text-secondary custom-scroll" style="font-size: 15px; line-height: 1.5; max-height: 100px; overflow-y: auto; word-wrap: break-word;">
                 {{ form.purpose }}
               </div>
             </div>
