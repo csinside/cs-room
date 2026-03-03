@@ -187,7 +187,7 @@ async def github_callback(request: Request, db: Session = Depends(get_db)):
 #@router.post('/send_mail_otp')
 async def send_email_otp(emails : EmailModel, otp : str):
     emails = emails.addresses
-    html = f"<div><h2>csRoom OTP</h2><h3>{otp}</h3><p>expired in {settings.OTP_EXPIRE_MINUTES} minutes</p></div>"
+    html = f"<div><h2>CS-Room OTP</h2><h3>{otp}</h3><p>expired in {settings.OTP_EXPIRE_MINUTES} minutes</p></div>"
     message = create_msg(recipients=emails, subject="csRoom OTP", body=html)
     try:
         await mailService.send_message(message)

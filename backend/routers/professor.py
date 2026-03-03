@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
-
+from app.mail import mailService, create_msg, send_email_reject, EmailModel
 
 def professor_only(user: User = Depends(get_current_user)):
     role = user.role
@@ -42,7 +42,7 @@ class ProfessorComment(BaseModel):
     reason: Optional[str] = None
 
 @router.post('/approved')
-def request_permit(
+async def request_permit(
     request_id: list[int],
     action: str, comment: ProfessorComment,
     db: Session = Depends(get_db)
@@ -58,14 +58,25 @@ def request_permit(
         return {"status": "failed", "message": "No pending requests found for these IDs"}
 
     success_ids = []
+    email = ""
+    details_str = ""
     for req in requests:
         req.professor_approved = action.capitalize()
         if comment.reason and action.lower() == "rejected":
             req.rejected_reason = comment.reason
+
+            email = req.request_by
+            detail_str = f"<li>Room: {req.room_name} | Date: {req.date}</li>"
         success_ids.append(req.request_id)
 
     try:
         db.commit()
+
+        # 3. Handle Email Notification if Rejected
+        if action.lower() == "rejected":
+            email_payload = EmailModel(addresses=[email])
+            await send_email_reject(email_payload, comment.reason, detail_str)
+
         return {"status": "success", "message": f"Requests {success_ids} set to {action}"}
     except Exception as e:
         db.rollback()
