@@ -10,13 +10,14 @@
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
-          <router-link to="/main_calendar" class="nav-link">
-            Main Calendar
+          <router-link to="/calendar" class="nav-link">
+            Calendar
           </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation
           </router-link>
           <router-link
+            v-if="['admin', 'user'].includes(currentRole)"
             to="/create_room"
             class="nav-link"
             :class="{
@@ -28,7 +29,7 @@
             Manage Room
           </router-link>
           <router-link
-            v-if="currentRole === 'admin'"
+            v-if="['admin', 'teacher', 'user'].includes(currentRole)"
             to="/approval_request"
             class="nav-link"
           >
