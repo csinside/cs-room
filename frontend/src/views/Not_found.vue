@@ -41,7 +41,7 @@
   border-radius: 24px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   text-align: center;
-  max-width: 450px;
+  max-width: 600px;
   width: 100%;
 }
 
