@@ -10,13 +10,11 @@
           />
         </router-link>
 
-        <div class="menu-items hidden md:flex">
+        <div class="menu-items desktop-menu">
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
-          <router-link to="/calendar" class="nav-link">
-            Calendar
-          </router-link>
+          <router-link to="/calendar" class="nav-link"> Calendar </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation
           </router-link>
@@ -45,14 +43,16 @@
           >
             <template v-if="isLoggedIn">
               <li class="px-3 py-2 text-center bg-gray-50 rounded mb-2">
-                <span class="fw-bold text-dark" style="white-space: pre-line;">{{
+                <span class="fw-bold text-dark" style="white-space: pre-line">{{
                   userName
                 }}</span>
               </li>
 
               <template v-if="currentRole === 'unverified'">
-                <li class="px-1 py-1 text-center mb-2" >
-                  <router-link class="btn-verify text-decoration-none fw-bold" to="/verify"
+                <li class="px-1 py-1 text-center mb-2">
+                  <router-link
+                    class="btn-verify text-decoration-none fw-bold"
+                    to="/verify"
                     >Verify Your Account</router-link
                   >
                 </li>
@@ -61,7 +61,12 @@
               <template v-else>
                 <li class="px-1 py-1 text-center mb-2">
                   <span class="btn-verified fw-bold">
-                    <img src="../assets/correct.png" alt="Approve" class="fas me-1" style="width: 20px; height: 20px;">
+                    <img
+                      src="../assets/correct.png"
+                      alt="Approve"
+                      class="fas me-1"
+                      style="width: 20px; height: 20px"
+                    />
                     Verified
                   </span>
                 </li>
@@ -92,7 +97,33 @@
             </template>
           </ul>
         </div>
+        <button class="mobile-menu-btn" @click="toggleMobileMenu">
+          <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+        </button>
       </div>
+    </div>
+    <div class="mobile-menu" :class="{ open: isMobileMenuOpen }">
+      <router-link
+        to="/dashboard"
+        class="mobile-nav-link"
+        @click="closeMobileMenu"
+      >
+        Dashboard
+      </router-link>
+      <router-link
+        to="/calendar"
+        class="mobile-nav-link"
+        @click="closeMobileMenu"
+      >
+        Calendar
+      </router-link>
+      <router-link
+        to="/my_reservation"
+        class="mobile-nav-link"
+        @click="closeMobileMenu"
+      >
+        My Reservation
+      </router-link>
     </div>
   </nav>
 
@@ -106,6 +137,17 @@ import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
 const { logout: authLogOut } = useAuth();
+
+const isMobileMenuOpen = ref(false);
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
+};
+
 
 // computed is a vue reactive function
 const isLoggedIn = computed(() => {
@@ -156,7 +198,8 @@ const logout = () => {
   transition: background-color 0.2s;
 }
 
-.btn-verify:hover, .btn-verify:active {
+.btn-verify:hover,
+.btn-verify:active {
   background-color: #d65a32;
 }
 

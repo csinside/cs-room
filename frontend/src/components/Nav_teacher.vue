@@ -10,13 +10,11 @@
           />
         </router-link>
 
-        <div class="menu-items hidden md:flex">
+        <div class="menu-items desktop-menu">
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
-          <router-link to="/calendar" class="nav-link">
-            Calendar
-          </router-link>
+          <router-link to="/calendar" class="nav-link"> Calendar </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation
           </router-link>
@@ -70,7 +68,32 @@
             </template>
           </ul>
         </div>
+        <button class="mobile-menu-btn" @click="toggleMobileMenu">
+          <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+        </button>
       </div>
+    </div>
+    <div class="mobile-menu" :class="{ open: isMobileMenuOpen }">
+      <router-link to="/dashboard" class="mobile-nav-link" @click="toggleMobileMenu">
+        Dashboard
+      </router-link>
+      <router-link to="/calendar" class="mobile-nav-link" @click="toggleMobileMenu">
+        Calendar
+      </router-link>
+      <router-link
+        to="/my_reservation"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
+        My Reservation
+      </router-link>
+      <router-link
+        to="/approval_request"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
+        Approval Request
+      </router-link>
     </div>
   </nav>
 
@@ -84,6 +107,15 @@ import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
 const { currentRole: authRole, logout: authLogOut } = useAuth();
+
+const isMobileMenuOpen = ref(false);
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
+};
 
 // --- 1. จัดการเรื่อง Role และสถานะ Login ---
 const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
@@ -125,6 +157,35 @@ const logout = () => {
 };
 </script>
 
-<style scoped>
+<style>
 @import "@/css/navbar.css";
+
+
+.btn-verify {
+  background-color: #f36f45;
+  color: white !important;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.btn-verify:hover,
+.btn-verify:active {
+  background-color: #d65a32;
+}
+
+.btn-verified {
+  background-color: #55c02b;
+  color: white;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
 </style>

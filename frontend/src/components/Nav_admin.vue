@@ -6,13 +6,11 @@
           <img src="@/assets/duck.png" alt="Dashboard Icon" class="duck-icon" />
         </router-link>
 
-        <div class="menu-items hidden md:flex">
+        <div class="menu-items desktop-menu">
           <router-link to="/dashboard" class="nav-link">
             Dashboard
           </router-link>
-          <router-link to="/calendar" class="nav-link">
-            Calendar
-          </router-link>
+          <router-link to="/calendar" class="nav-link"> Calendar </router-link>
           <router-link to="/my_reservation" class="nav-link">
             My Reservation
           </router-link>
@@ -82,7 +80,41 @@
             </template>
           </ul>
         </div>
+        <button class="mobile-menu-btn" @click="toggleMobileMenu">
+          <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+        </button>
       </div>
+    </div>
+    <div class="mobile-menu" :class="{ open: isMobileMenuOpen }">
+      <router-link to="/dashboard" class="mobile-nav-link" @click="toggleMobileMenu">
+        Dashboard
+      </router-link>
+      <router-link to="/calendar" class="mobile-nav-link" @click="toggleMobileMenu">
+        Calendar
+      </router-link>
+      <router-link
+        to="/my_reservation"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
+        My Reservation
+      </router-link>
+      <router-link
+        v-if="['admin', 'user'].includes(currentRole)"
+        to="/create_room"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
+        Manage Room
+      </router-link>
+      <router-link
+        v-if="['admin', 'teacher', 'user'].includes(currentRole)"
+        to="/approval_request"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
+        Approval Request
+      </router-link>
     </div>
   </nav>
 
@@ -90,12 +122,20 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 
 const router = useRouter();
 const { currentRole: authRole, currentUser, logout: authLogOut } = useAuth();
+
+const isMobileMenuOpen = ref(false);
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
+};
 
 // --- 1. จัดการเรื่อง Role และสถานะ Login ---
 // ดึงค่าจาก authRole (Shared State) ถ้าไม่มีให้เอาจาก localStorage
@@ -132,6 +172,34 @@ const handleLogout = () => {
 };
 </script>
 
-<style scoped>
+<style>
 @import "@/css/navbar.css";
+
+.btn-verify {
+  background-color: #f36f45;
+  color: white !important;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.btn-verify:hover,
+.btn-verify:active {
+  background-color: #d65a32;
+}
+
+.btn-verified {
+  background-color: #55c02b;
+  color: white;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
 </style>
