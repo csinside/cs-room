@@ -749,39 +749,29 @@
       </transition>
     </div>
 
-    <div v-if="showErrorModal"
-      class="custom-modal-overlay"
-      @click.self="showErrorModal = false"
+    <PopUpAlert
+      :visible="showErrorModal"
+      title="Unavailable!"
+      :message="errorMessage"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="warning-bg"
+      closeButtonClass="btn-warning-action"
+      closeText="Close"
+      @close="showErrorModal = false"
     >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper warning-bg">
-          <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <h2 class="modal-title">Unavailable!</h2>
-        <p class="modal-description" style="font-size: 16px">
-          {{ errorMessage }}
-        </p>
-        <div class="room-list-scroll custom-scroll mb-3">
-          <div
-            v-for="(err, index) in errorList"
-            :key="index"
-            :class="[
-              'text-secondary fw-bold py-1',
-              index !== errorList.length - 1 ? 'border-bottom' : '',
-            ]"
-          >
-            {{ formatDate(err) }}
-          </div>
-        </div>
-        <button
-          @click="showErrorModal = false"
-          class="btn-modal-action btn-warning-action fw-bold"
-          style="font-size: 16px"
+      <div class="room-list-scroll custom-scroll mb-3">
+        <div
+          v-for="(err, index) in errorList"
+          :key="index"
+          :class="[
+            'text-secondary fw-bold py-1',
+            index !== errorList.length - 1 ? 'border-bottom' : '',
+          ]"
         >
-          Close
-        </button>
+          {{ formatDate(err) }}
+        </div>
       </div>
-    </div>
+    </PopUpAlert>
 
   <!-- </div> -->
 </template>
@@ -799,6 +789,7 @@ const isSendingData = ref(false);
 const isPreviewLoading = ref(false);
 import duckDot from "@/assets/duck-dot.png";
 import duckSleep from "@/assets/duck-sleep.png";
+import PopUpAlert from "@/components/pop_up_alert.vue";
 
 const req_by = "";
 const req_at = new Date();
@@ -1629,65 +1620,6 @@ const confirmRequest = async () => {
   --vc-blue-700: #3b52c0;
 }
 
-/* Warning Modal Styles */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2100;
-}
-
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 400px;
-  padding: 60px 30px 30px 30px;
-  border-radius: 20px;
-  position: relative;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible;
-}
-
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: white;
-  font-size: 35px;
-}
-
-.warning-bg {
-  background-color: #ffc107;
-}
-
-.modal-title {
-  font-weight: 800;
-  font-size: 24px;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.modal-description {
-  font-size: 15px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 15px;
-}
-
 .room-list-scroll {
   max-height: 150px;
   overflow-y: auto;
@@ -1695,29 +1627,6 @@ const confirmRequest = async () => {
   border-radius: 10px;
   padding: 10px;
   margin-bottom: 20px;
-}
-
-.btn-modal-action {
-  border: none;
-  border-radius: 10px;
-  padding: 10px 0;
-  font-weight: 700;
-  font-size: 15px;
-  width: 100%;
-  transition: background-color 0.2s;
-  color: white;
-}
-
-.btn-warning-action {
-  background-color: #ffc107;
-  color: #333;
-}
-.btn-warning-action:hover {
-  background-color: #e0a800;
-}
-
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .info-badge {
