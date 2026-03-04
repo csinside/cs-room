@@ -41,7 +41,7 @@
 
             <div class="file-list d-flex flex-column gap-2">
               <div
-                v-for="(file, index) in uploadedFiles"
+                v-for="(file, index) in (is_edit_mode ? existedFile : uploadedFiles)"
                 :key="index"
                 class="file-item d-flex align-items-center px-3 py-2"
               >
@@ -53,7 +53,7 @@
                 </button>
 
                 <span class="text-secondary text-truncate">{{
-                  is_edit_mode ? file : file.name
+                  typeof file === 'string' ? file : file.name 
                 }}</span>
               </div>
             </div>
@@ -212,9 +212,12 @@ const route = useRoute();
 const router = useRouter();
 const room_name = route.params.id;
 const targetFilesList = ref([])
-const newFilesToAdd = ref(false)
+const hasNewFilesToAdd = ref(false)
 
 const uploadedFiles = ref([]);
+const newFilesToUpload = ref([]);
+const existedFile = ref([]);
+
 const form = ref({
   name: "",
   type: "",
@@ -244,7 +247,7 @@ const closeErrorModal = () => {
 const fetchingExistFile = async () => {
   try {
     const response = await api.get(`/room/get_all_images/${room_name}?name_only=true`)
-    uploadedFiles.value = response.data
+    existedFile.value = response.data
   } catch {
   }
 }
@@ -295,8 +298,18 @@ onMounted(() => {
 });
 
 const removeFile = (index, file) => {
-  uploadedFiles.value.splice(index, 1);
-  targetFilesList.value.push(file);
+  if (is_edit_mode.value) {
+    if (typeof file === 'string') {
+      existedFile.value.splice(index, 1);
+      targetFilesList.value.push(file); 
+    } else {
+      const newFileIndex = newFilesToUpload.value.indexOf(file);
+      if (newFileIndex > -1) newFilesToUpload.value.splice(newFileIndex, 1);
+      existedFile.value.splice(index, 1);
+    }
+  } else {
+    uploadedFiles.value.splice(index, 1);
+  }
 };
 
 const confirmRemoveFile = async () => {
@@ -325,8 +338,13 @@ const confirmRemoveFile = async () => {
 
 const handleFileUpload = (event) => {
   const files = Array.from(event.target.files);
-  uploadedFiles.value.push(...files);
-  newFilesToAdd.value = true;
+  if (is_edit_mode.value) {
+    hasNewFilesToAdd.value = true;
+    newFilesToUpload.value.push(...files);
+    existedFile.value.push(...files); 
+  } else {
+    uploadedFiles.value.push(...files);
+  }
 };
 
 const clearAll = () => {
@@ -373,11 +391,11 @@ const handleSubmit = async () => {
         description: form.value.details,
       });
       
-      if (response.status >= 200 && response.status < 300 && newFilesToAdd.value) {
-          if (uploadedFiles.value.length > 0) {
+      if (response.status >= 200 && response.status < 300 && hasNewFilesToAdd.value) {
+          if (newFilesToUpload.value.length > 0) {
             const createdRoomName = form.value.name.trim().toUpperCase();
             const formData = new FormData();
-            uploadedFiles.value.forEach((file) => {
+            newFilesToUpload.value.forEach((file) => {
               formData.append("upload_images", file);
             });
             await api.post(`/admin/add_images/${createdRoomName}`, formData, {
@@ -385,7 +403,7 @@ const handleSubmit = async () => {
             });
           }
       }
-      confirmRemoveFile();
+      await confirmRemoveFile();
       successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
       showSuccessModal.value = true;
     } catch (error) {
@@ -404,7 +422,7 @@ const handleSubmit = async () => {
         type: form.value.type,
         description: form.value.details,
       });
-      if (response.status >= 200 && response.status < 300 && newFilesToAdd.value) {
+      if (response.status >= 200 && response.status < 300 && hasNewFilesToAdd.value) {
         if (uploadedFiles.value.length > 0) {
           const createdRoomName = form.value.name.trim().toUpperCase();
           const formData = new FormData();
@@ -431,7 +449,7 @@ const handleSubmit = async () => {
       isLoading.value = false;
     }
   }
-  newFilesToAdd.value = false;
+  hasNewFilesToAdd.value = false;
   isLoading.value = false;
 };
 </script>
