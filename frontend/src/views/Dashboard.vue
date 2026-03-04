@@ -174,7 +174,7 @@
                   <div class="img-wrapper h-100 position-relative">
                     <img v-if="!imageLoadStates[room.room_name]" :src="duckDot" class="room-img position-absolute top-0 start-0" style="z-index: 1;" alt="Loading..." />
                     <img
-                      :src="`${baseURL}/room/get_thumbnail_image/${room.room_name}`"
+                      :src="room.images_url"
                       @load="imageLoadStates[room.room_name] = true"
                       @error="(e) => { e.target.src = duckSleep; imageLoadStates[room.room_name] = true; }"
                       :alt="room.room_name"
@@ -430,11 +430,24 @@ const fetchRooms = async () => {
   try {
     const response = await api.get(`/room`);
     rooms.value = response.data;
+    for (let index = 0; index < rooms.value.length; index++) {
+      const room = rooms.value[index];
+      const imageUrl = await getImageUrl(room.room_name);
+      room["images_url"] = imageUrl;
+    }
   } catch (error) {
-    console.error("Room Fetching Error:", error.response?.data);
-    error_message.value = error.response?.data?.detail || "Server Error";
+      error_message.value = error.response?.data?.detail || "Server Error";
   }
 };
+
+const getImageUrl = async (room_name) => {
+    try {
+      const response = await api.get(`room/get_thumbnail_image/${room_name}`);
+      return response.data;
+  } catch (error) {
+      return ""
+  }
+}
 
 // เฝ้าดูการติ๊กเลือกประเภท (ไม่ต้องหน่วงเวลา เพราะเป็นการคลิก)
 watch(

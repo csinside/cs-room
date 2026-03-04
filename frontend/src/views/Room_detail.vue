@@ -922,7 +922,7 @@ const fetchSyncCalendar = async () => {
 const fetchRoomImage = async () => {
   try {
     const res = await api.get(`/room/get_all_images/${room_name}`);
-    roomImages.value = res.data.images;
+    roomImages.value = res.data;
   } catch (error) {
     console.error("Failed to fetch room image ", error);
   }
@@ -1042,8 +1042,7 @@ const getImgAt = (offset) => {
   if (roomImages.value.length === 0) return "";
   const len = roomImages.value.length;
   const index = ((currentIndex.value + offset) % len + len) % len;
-  const imgId = roomImages.value[index];
-  return `${baseURL}/room/get_single_image?room_name=${room_name}&id=${imgId}`;
+  return roomImages.value[index];
 };
 
 const loadedImages = ref({});
