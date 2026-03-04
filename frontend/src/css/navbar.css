@@ -170,7 +170,8 @@
   position: absolute;
   top: 70px;
   left: 0;
-  width: 100%;
+  width: 880px;
+  height: 100vh;
   background: #009fc2; /* Matches the theme */
   padding: 0;
   max-height: 0;
@@ -235,4 +236,20 @@
   background-color: #e9ecef !important;
 }
 
+/* --- Default Avatar (ตัวอักษรย่อ 2 ตัว) --- */
+.default-avatar {
+  background: linear-gradient(135deg, #009fc2, #004ee1); /* ไล่สีฟ้า-น้ำเงินตามธีมของเว็บ */
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.profile-btn:hover .default-avatar {
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
 

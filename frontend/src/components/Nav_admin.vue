@@ -45,10 +45,14 @@
             aria-expanded="false"
           >
             <img
-              src="@/assets/profile.png"
+              v-if="userProfileImage"
+              :src="userProfileImage"
               alt="Profile Icon"
               class="profile-img"
             />
+            <div v-else class="profile-img default-avatar">
+              {{ userInitials }}
+            </div>
           </a>
 
           <ul
@@ -86,10 +90,18 @@
       </div>
     </div>
     <div class="mobile-menu" :class="{ open: isMobileMenuOpen }">
-      <router-link to="/dashboard" class="mobile-nav-link" @click="toggleMobileMenu">
+      <router-link
+        to="/dashboard"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
         Dashboard
       </router-link>
-      <router-link to="/calendar" class="mobile-nav-link" @click="toggleMobileMenu">
+      <router-link
+        to="/calendar"
+        class="mobile-nav-link"
+        @click="toggleMobileMenu"
+      >
         Calendar
       </router-link>
       <router-link
@@ -163,6 +175,27 @@ const userName = computed(() => {
     return `${roleLabel}\n${name}`;
   }
   return roleLabel;
+});
+
+const userProfileImage = computed(() => {
+  return localStorage.getItem("userProfileImage") || null;
+});
+const userInitials = computed(() => {
+  const name = localStorage.getItem("userName");
+  const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+
+  let text = name || email || "US"; // ถ้าไม่มีทั้งคู่ ให้ใช้คำว่า US (User)
+  text = text.trim().toUpperCase();
+
+  const words = text.split(" ").filter((w) => w.length > 0);
+
+  if (words.length >= 2) {
+    return words[0][0] + words[1][0];
+  } else if (text.length >= 2) {
+    return text.substring(0, 2);
+  }
+
+  return text.substring(0, 1);
 });
 
 // --- 3. ฟังก์ชัน Logout ---
