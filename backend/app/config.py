@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     OTP_EXPIRE_MINUTES: int = 3
+    SUPABASE_KEY: str = '' 
+    SUPABASE_URL: str = ''
     SQLALCHEMY_DATABASE_URL: str = ''
 
     GOOGLE_CLIENT_ID : str = ''

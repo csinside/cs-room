@@ -79,11 +79,10 @@ class RoomImage(Base):
     __tablename__ = "room_images"
 
     id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True, index=True)
-    room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
+    room_name: so.Mapped[str] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE", onupdate="CASCADE"))
     image_name: so.Mapped[str] = so.mapped_column(sa.String)
-    image_data: so.Mapped[bytes] = so.mapped_column(sa.LargeBinary, nullable=False)
     content_type: so.Mapped[str] = so.mapped_column(sa.String, nullable=False)
-
+    image_url: so.Mapped[Optional[str]] = so.mapped_column(sa.String, nullable=True) 
     room: so.Mapped["RoomData"] = so.relationship(back_populates="images")
 
 class GoogleEventData(Base):
@@ -91,7 +90,7 @@ class GoogleEventData(Base):
 
     id: so.Mapped[int] = so.mapped_column(sa.Integer, primary_key=True)
     reserved_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("request_data.request_id", ondelete="CASCADE"))
-    room_name: so.Mapped[int] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE"))
+    room_name: so.Mapped[int] = so.mapped_column(sa.ForeignKey("rooms_data.room_name", ondelete="CASCADE", onupdate="CASCADE"))
     google_event_id: so.Mapped[str] = so.mapped_column(sa.String, unique=True)
     is_user_sync: so.Mapped[bool] = so.mapped_column(sa.Boolean)
     is_room_sync: so.Mapped[bool] = so.mapped_column(sa.Boolean)

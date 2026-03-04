@@ -45,7 +45,7 @@ httpcore==1.0.9             # Low-level engine for httpx
 urllib3==2.6.3              # Standard HTTP client library
 certifi==2026.1.4           # SSL certificate verification
 idna==3.11                  # Internationalized Domain Names support
-websockets==16.0            # WebSocket support for real-time communication
+websockets>=14.0,<16.0      # WebSocket support for real-time communication
 
 # ==========================================
 # CLI TOOLS & LOGGING
@@ -95,6 +95,11 @@ pytest-env==1.1.5           # Safely inject dummy environment variables during t
 # ==========================================
 # GOOGLE_CALENDAR
 # ==========================================
-google-api-python-client
-google-auth-httplib2
-google-auth-oauthlib
+google-api-python-client>=2.120.0,<3.0.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0
+
+# ==========================================
+# Database
+# ==========================================
+supabase==2.28.0
