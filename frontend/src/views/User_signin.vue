@@ -19,9 +19,29 @@ const form_data = reactive({
   password: "",
 });
 
+const errors = ref({});
+
 const showPassword = ref(false);
 const togglePassword = () => {
   showPassword.value = !showPassword.value;
+};
+
+const validateForm = () => {
+  errors.value = {};
+
+  // ตรวจสอบ Email
+  if (!form_data.email.trim()) {
+    errors.value.email = "* Required"; // เปลี่ยนข้อความให้เหมือน Create Room
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form_data.email)) {
+    errors.value.email = "* Invalid email format";
+  }
+
+  // ตรวจสอบ Password
+  if (!form_data.password) {
+    errors.value.password = "* Required"; // เปลี่ยนข้อความให้เหมือน Create Room
+  }
+
+  return Object.keys(errors.value).length === 0;
 };
 
 // ฟังก์ชัน Sign In ที่มี Logic การเชื่อมต่อ API
@@ -140,19 +160,23 @@ const loginAsTeacher = () => {
           <div class="input-group">
             <input
               type="email"
-              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
               v-model="form_data.email"
-              required
               placeholder="Email"
+              :class="{ 'input-error': errors.email }"
+              @input="errors.email = ''"
             />
+            <span v-if="errors.email" class="field-error">{{
+              errors.email
+            }}</span>
           </div>
 
           <div class="input-group password-group">
             <input
               :type="showPassword ? 'text' : 'password'"
               v-model="form_data.password"
-              required
               placeholder="Password"
+              :class="{ 'input-error': errors.password }"
+              @input="errors.password = ''"
             />
             <button
               type="button"
@@ -162,9 +186,12 @@ const loginAsTeacher = () => {
               <img
                 :src="showPassword ? eyeClose : eyeOpen"
                 alt="toggle password"
-                style="width: 20px; height: 20px;"
+                style="width: 20px; height: 20px"
               />
             </button>
+            <span v-if="errors.password" class="field-error">{{
+              errors.password
+            }}</span>
           </div>
 
           <button type="submit" class="btn-signin btn-text" :disabled="loading">
@@ -562,5 +589,17 @@ body {
     justify-content: center;
     gap: 40px;
   }
+}
+
+.field-error {
+  color: #ffef77; /* ใช้สีเหลือง/แดงให้เข้ากับตีมมืดของคุณ */
+  font-size: 0.8rem;
+  margin-top: 5px;
+  display: block;
+  font-weight: 500;
+}
+
+.input-error {
+  border-bottom-color: #ffef77 !important; /* เปลี่ยนเส้นขอบล่างให้เตือนสายตา */
 }
 </style>
