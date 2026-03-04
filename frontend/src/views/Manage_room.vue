@@ -47,13 +47,13 @@
               >
                 <button
                   class="btn delete-file-btn me-3"
-                  @click="removeFile(index)"
+                  @click="removeFile(index, file)"
                 >
                   <i class="fas fa-times"></i>
                 </button>
 
                 <span class="text-secondary text-truncate">{{
-                  file.name
+                  is_edit_mode ? file : file.name
                 }}</span>
               </div>
             </div>
@@ -210,6 +210,9 @@ const isLoading = ref(false);
 
 const route = useRoute();
 const router = useRouter();
+const room_name = route.params.id;
+const targetFilesList = ref([])
+const newFilesToAdd = ref(false)
 
 const uploadedFiles = ref([]);
 const form = ref({
@@ -238,10 +241,16 @@ const closeSuccessModal = () => {
 const closeErrorModal = () => {
   showErrorModal.value = false;
 };
+const fetchingExistFile = async () => {
+  try {
+    const response = await api.get(`/room/get_all_images/${room_name}?name_only=true`)
+    uploadedFiles.value = response.data
+  } catch {
+  }
+}
 
 // --- ฟังก์ชันดึงข้อมูลจาก API ---
 const fetchRoomData = async () => {
-  const room_name = route.params.id;
   try {
     const response = await api.get(`/room/?room_name=${room_name}`);
 
@@ -281,16 +290,43 @@ const get_floor_from_name = (name) => {
 onMounted(() => {
   if (is_edit_mode.value) {
     fetchRoomData();
+    fetchingExistFile();
   }
 });
 
-const removeFile = (index) => {
+const removeFile = (index, file) => {
   uploadedFiles.value.splice(index, 1);
+  targetFilesList.value.push(file);
+};
+
+const confirmRemoveFile = async () => {
+  try {
+    const deletion = targetFilesList.value.map(async (fileName) => {
+      try {
+        console.log(fileName)
+        await api.delete(`/room/delete_image`, {
+          params: {
+            room_name: room_name,
+            image_name: fileName
+          }
+        });
+        console.log(`Successfully deleted: ${fileName}`);
+      } catch (err) {
+        console.error(`Failed to delete ${fileName}:`, err);
+        throw err;
+      }
+    });
+    await Promise.all(deletion);
+    targetFilesList.value = [];
+  } catch (error) {
+    alert("Some images could not be deleted. Check console for details.");
+  }
 };
 
 const handleFileUpload = (event) => {
   const files = Array.from(event.target.files);
   uploadedFiles.value.push(...files);
+  newFilesToAdd.value = true;
 };
 
 const clearAll = () => {
@@ -330,13 +366,26 @@ const handleSubmit = async () => {
 
   if (is_edit_mode.value) {
     try {
-      await api.post(`/admin/edit/${route.params.id}`, {
+        const response = await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
-
+      
+      if (response.status >= 200 && response.status < 300 && newFilesToAdd.value) {
+          if (uploadedFiles.value.length > 0) {
+            const createdRoomName = form.value.name.trim().toUpperCase();
+            const formData = new FormData();
+            uploadedFiles.value.forEach((file) => {
+              formData.append("upload_images", file);
+            });
+            await api.post(`/admin/add_images/${createdRoomName}`, formData, {
+              headers: { "Content-Type": "multipart/form-data" },
+            });
+          }
+      }
+      confirmRemoveFile();
       successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
       showSuccessModal.value = true;
     } catch (error) {
@@ -348,13 +397,14 @@ const handleSubmit = async () => {
     }
   } else {
     try {
+      targetFilesList.value = []
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
-      if (response.status >= 200 && response.status < 300) {
+      if (response.status >= 200 && response.status < 300 && newFilesToAdd.value) {
         if (uploadedFiles.value.length > 0) {
           const createdRoomName = form.value.name.trim().toUpperCase();
           const formData = new FormData();
@@ -381,6 +431,8 @@ const handleSubmit = async () => {
       isLoading.value = false;
     }
   }
+  newFilesToAdd.value = false;
+  isLoading.value = false;
 };
 </script>
 <style scoped>
