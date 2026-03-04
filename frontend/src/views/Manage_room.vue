@@ -353,6 +353,11 @@ const handleSubmit = async () => {
         successMessage.value = `Create ${form.value.type} Room ${form.value.name}`;
         showSuccessModal.value = true;
       }
+
+      if (response.status === 400) {
+        alert("Room name already exists. Please choose a different name."); // เพิ่มการแจ้งเตือนเมื่อชื่อห้องซ้ำ
+      }
+
     } catch (error) {
       console.error("Failed to create room:", error);
       alert(
