@@ -217,4 +217,22 @@
   }
 }
 
+/* --- Override Bootstrap Dropdown Active State --- */
+.dropdown-menu .dropdown-item:active,
+.dropdown-menu .dropdown-item:focus {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+}
+
+/* รักษาสีแดงของปุ่ม Logout ไว้เวลาโดนคลิก */
+.dropdown-menu .dropdown-item.text-danger:active,
+.dropdown-menu .dropdown-item.text-danger:focus {
+  color: #dc3545 !important;
+  background-color: #f8f9fa !important; 
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: #e9ecef !important;
+}
+
 
