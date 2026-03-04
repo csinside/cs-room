@@ -1026,8 +1026,8 @@ onMounted(() => {
   min-height: 100vh;
   background-color: #f5f5f5;
   padding-top: 65px;
-  padding-left: 110px;
-  padding-right: 110px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
 .status-summary-cards {
@@ -1183,10 +1183,12 @@ onMounted(() => {
 .col-request-size {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-status {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-actions {
   flex: 0.9;
@@ -1244,6 +1246,12 @@ onMounted(() => {
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 .status-tag.pending {
   background: #fff0c4;
@@ -1636,6 +1644,13 @@ onMounted(() => {
   100% {
     transform: translateY(100%);
     opacity: 0;
+  }
+}
+
+@media (min-width: 992px) {
+  .page-container {
+    padding-left: 110px;
+    padding-right: 110px;
   }
 }
 </style>

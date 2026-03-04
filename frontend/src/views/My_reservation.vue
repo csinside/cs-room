@@ -1689,10 +1689,12 @@ onUnmounted(() => document.removeEventListener("click", closePopups));
 .col-request-size {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-status {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-actions {
   flex: 1;
@@ -1750,6 +1752,12 @@ onUnmounted(() => document.removeEventListener("click", closePopups));
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 .status-tag.pending {
   background: #fff0c4;
