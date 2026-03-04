@@ -15,24 +15,18 @@ const routes = [
   { 
     path: '/dashboard', 
     component: () => import('@/views/Dashboard.vue'),
-    meta: { role: 'user' } 
+    meta: { roles: ['admin', 'teacher', 'user'] } 
   },
   { 
     path: '/my_reservation', 
     component: () => import('@/views/My_reservation.vue'),
-    meta: { requiresAuth: true }
-  },
-
-  { 
-    path: '/my_reservation/my_calendar', 
-    component: () => import('@/views/Personal_calendar.vue'),
-    meta: { requiresAuth: true }
+    meta: { roles: ['admin', 'teacher', 'user'] }
   },
 
   { 
     path: '/test', 
     component: () => import('@/views/Test.vue'),
-    meta: { role: 'user' }
+    meta: { roles: ['admin', 'teacher', 'user'] }
   },
 
   // Admin/Teacher
@@ -41,37 +35,37 @@ const routes = [
     path: '/create_room', 
     name: 'CreateRoom', // ตั้งชื่อเพื่อให้เรียกใช้ง่าย router.push({ name: 'CreateRoom' })
     component: () => import('@/views/Manage_room.vue'), // *** ไฟล์ Form ที่เราทำเมื่อกี้ ***
-    meta: { role: 'admin' } 
+    meta: { roles: ['admin', 'user'] } 
   },
   // 2. เส้นทางสำหรับ "แก้ไขห้อง" (ต้องมี :id)
   { 
     path: '/edit_room/:id', 
     name: 'EditRoom',
     component: () => import('@/views/Manage_room.vue'), // *** ใช้ไฟล์เดิม ***
-    meta: { role: 'admin' } 
+    meta: { roles: ['admin', 'user'] } 
   },
   { 
     path: '/approval_request', 
     component: () => import('@/views/Approval_request.vue'),
-    meta: { role: 'teacher' } 
+    meta: { roles: ['admin', 'teacher', 'user'] } 
   },
   { 
     path: '/room_detail/:id', 
     name: 'room-detail', 
     component: () => import('@/views/Room_detail.vue'),
-    meta: { role: 'user' }
+    meta: { roles: ['admin', 'teacher', 'user'] }
   },
   { 
     path: '/verify', 
     name: 'verify', 
     component: () => import('@/views/Verify.vue'),
-    meta: { role: 'unverified' }
+    meta: { roles: ['unverified'] }
   },
   { 
-    path: '/main_calendar', 
-    name: 'main-calendar', 
-    component: () => import('@/views/Main_Calendar.vue'),
-    meta: { role: 'user' }
+    path: '/calendar', 
+    name: 'calendar', 
+    component: () => import('@/views/Calendar.vue'),
+    meta: { roles: ['admin', 'teacher', 'user'] }
   },
   {
     path: '/404',

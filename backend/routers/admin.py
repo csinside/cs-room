@@ -172,7 +172,7 @@ async def request_permit(
             )
         try:
             db.commit()
-            create_event(request.request_id, db)
+            await create_event(request.request_id, db)
             await send_email_approved(EmailModel(addresses=[request.request_by]), detail_str)
             return {"status": "success", "message": f"{action} {request_id} request(s)"}
         except Exception as e:
@@ -181,7 +181,7 @@ async def request_permit(
 
     elif action.lower() == "cancel":
         if request.admin_approved.lower() == "approved":
-            delete_calendar_events(request_id[0], db)
+            await delete_calendar_events(request_id[0], db)
             db.execute(delete(ReservedData).where(ReservedData.reserved_id.in_(request_id)))
         db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
             "rejected_reason": "",
@@ -273,7 +273,7 @@ def edit_room(
 
 
 @router.delete('/{room_name}')
-def delete_room(
+async def delete_room(
     room_name: str,
     db: Session = Depends(get_db)
 ):

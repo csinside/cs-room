@@ -1,6 +1,6 @@
 <template>
   <div
-    class="d-flex justify-content-center p-20 bg-light min-vh-100 position-relative"
+    class="container-fluid p-4 p-md-5 bg-light min-vh-100 position-relative"
   >
     <LoadingScreen
       :isLoading="isLoading"
@@ -14,662 +14,583 @@
       mode="spin"
       speed="4s"
     />
-    <div class="room-info-container flex-grow-1" style="max-width: 650px">
-      <div class="d-flex align-items-center gap-4 mb-3">
-        <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem">
-          {{ room_name }}
-        </h1>
-        <div class="d-flex gap-2">
-          <span
-            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-            style="
-              border-radius: 9px;
-              font-size: 16px;
-              font-weight: 500;
-              min-width: 143px;
-              min-height: 50px;
-            "
-          >
-            <img
-              :src="`../src/assets/${roomData.type}-blue.png`"
-              class="w-6 h-6 object-fit-cover"
-              alt="room type"
-            />
-            {{ roomData.type }}
-          </span>
-          <span
-            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-            style="
-              border-radius: 9px;
-              font-size: 16px;
-              font-weight: 500;
-              min-width: 143px;
-              min-height: 50px;
-            "
-          >
-            <img
-              src="../assets/capacity-blue.png"
-              class="w-6 h-5 object-fit-cover"
-              alt="room type"
-            />
-            {{ roomData.capacity }}
-          </span>
-          <span
-            class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-            style="
-              border-radius: 9px;
-              font-size: 16px;
-              font-weight: 500;
-              min-width: 143px;
-              min-height: 50px;
-            "
-          >
-            <img
-              src="../assets/floor-blue.png"
-              class="w-6 h-6 object-fit-cover"
-              alt="room type"
-            />
-            {{ getFloor(room_name) }}
-          </span>
-        </div>
-      </div>
+    
+    <div class="row justify-content-between align-items-start mb-10 gx-5 px-20" style="padding-top: 2rem;">
+      <div class="col-lg-8 pt-18">
+        <div class="position-relative" style="height: 430px; width: 100%;">
+          <div class="slider-wrapper">
+            <div class="side-img left-img" @click="prevImage">
+              <img v-if="!loadedImages[getImgIdAt(-1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(-1)" @load="onImageLoad(-1)" @error="(e) => onImageError(e, -1)" v-show="loadedImages[getImgIdAt(-1)]">
+            </div>
 
-      <!-- :TODO::TODO::TODO::TODO::TODO::TODO::TODO::TODO: -->
-      <!-- Example Call all image -->
-      <div class="row g-3 mb-3" v-if="roomImages.length > 0">
-        <div v-for="imgId in roomImages" :key="imgId" class="col-4">
-          <div class="rounded-3 overflow-hidden shadow-sm" style="height: 120px; background-color: #eee">
-            <img
-               :src="`${baseURL}/room/get_single_image?room_name=${room_name}&id=${imgId}`"
-              class="w-100 h-100 object-fit-cover"
-              @error="$event.target.src = require('@/assets/duck.png')" 
-              alt="Room Image"
-            />
+            <div class="main-img-container">
+              <img v-if="!loadedImages[getImgIdAt(0)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 50px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(0)" class="main-img shadow" @load="onImageLoad(0)" @error="(e) => onImageError(e, 0)" v-show="loadedImages[getImgIdAt(0)]">
+              
+              <button @click="prevImage" class="nav-arrow left"><i class="fas fa-chevron-left"></i></button>
+              <button @click="nextImage" class="nav-arrow right"><i class="fas fa-chevron-right"></i></button>
+            </div>
+
+            <div class="side-img right-img" @click="nextImage">
+              <img v-if="!loadedImages[getImgIdAt(1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
+              <img :src="getImgAt(1)" @load="onImageLoad(1)" @error="(e) => onImageError(e, 1)" v-show="loadedImages[getImgIdAt(1)]">
+            </div>
           </div>
         </div>
       </div>
-      <!-- :TODO::TODO::TODO::TODO::TODO::TODO::TODO::TODO: -->
 
-      <div v-else class="text-center p-4 border rounded-4 mb-3 text-muted">
-        <img src="@/assets/duck.png" style="width: 50px; opacity: 0.5;" />
-        <p>No images available for this room.</p>
-      </div>
-
-      <div
-        class="position-relative mb-3 rounded-4 overflow-hidden shadow-sm"
-        style="height: 400px; background-color: #eee"
-      >
-        <img
-          src="@/assets/temp-room/DSCF1144.jpg"
-          class="w-100 h-100 object-fit-cover"
-          alt="Main Room View"
-        />
-
-        <button
-          class="btn position-absolute top-50 start-0 translate-middle-y border-0 bg-transparent ps-3 shadow-none nav-btn"
-          style="z-index: 10"
-        >
-          <i
-            class="fas fa-chevron-left text-white opacity-80"
-            style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8)"
-          ></i>
-        </button>
-        <button
-          class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent pe-3 shadow-none nav-btn"
-          style="z-index: 10"
-        >
-          <i
-            class="fas fa-chevron-right text-white opacity-80"
-            style="font-size: 4rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8)"
-          ></i>
-        </button>
-      </div>
-
-      <div class="row g-3 mb-3">
-        <div class="col-4">
-          <div
-            class="rounded-3 overflow-hidden shadow-sm"
-            style="height: 120px; background-color: #eee"
-          >
-            <img
-              src="@/assets/temp-room/DSCF1133.jpg"
-              class="w-100 h-100 object-fit-cover"
-              alt="Thumbnail 1"
-            />
-          </div>
-        </div>
-        <div class="col-4">
-          <div
-            class="rounded-3 overflow-hidden shadow-sm"
-            style="height: 120px; background-color: #eee"
-          >
-            <img
-              src="@/assets/temp-room/DSCF1138.jpg"
-              class="w-100 h-100 object-fit-cover"
-              alt="Thumbnail 2"
-            />
-          </div>
-        </div>
-        <div class="col-4">
-          <div
-            class="position-relative rounded-3 overflow-hidden shadow-sm bg-dark"
-            style="height: 120px"
-          >
-            <img
-              src="@/assets/temp-room/DSCF1139.jpg"
-              class="w-100 h-100 object-fit-cover opacity-50"
-              alt="Thumbnail 3"
-            />
-            <div
-              class="position-absolute top-50 start-50 translate-middle text-white fw-bold display-5"
+      <div class="col-lg-4">
+        <div class="d-flex flex-column align-items-center gap-3 mb-3">
+          <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem; text-align: center;">
+            {{ room_name }}
+          </h1>
+          <div class="d-flex gap-2 flex-wrap justify-content-center">
+            <span
+              class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
             >
-              +3
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="card border border-light shadow-sm p-4 mb-3 custom-scroll"
-        style="
-          border-radius: 12px 12px 4px 4px;
-          height: 125px;
-          overflow-y: auto;
-        "
-      >
-        <p
-          class="mb-0 text-secondary"
-          style="font-size: 16px; line-height: 1.6; text-indent: 30px"
-        >
-          {{ roomData.description || " No Details " }}
-        </p>
-      </div>
-    </div>
-
-    <div
-      v-if="googleCalendarUrl"
-      class="w-50 h-100 bg-white rounded-4 shadow-sm overflow-hidden position-relative"
-      style="border: 1px solid #ececec"
-    >
-      <iframe
-        :src="googleCalendarUrl"
-        style="border: 0; width: 100%; height: 99%; min-height: 750px"
-        frameborder="0"
-        scrolling="no"
-      >
-      </iframe>
-    </div>
-
-    <div
-      class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative"
-    >
-      <h4 class="fw-bold mb-3" style="color: #4c67eb">
-        Room {{ room_name }} Reservation
-      </h4>
-
-      <div class="mb-2">
-        <label class="form-label fw-semibold"
-          >Title
-          <span v-if="errors.title" class="text-danger small">{{
-            errors.title
-          }}</span>
-        </label>
-        <input
-          v-model="form.title"
-          type="text"
-          maxlength="25"
-          :class="[
-            'form-control bg-light py-2',
-            errors.title ? 'border border-danger' : 'border-0',
-          ]"
-          placeholder="e.g. Lecture for 204212"
-          @input="errors.title = ''"
-        />
-        <!-- <div class="text-end text-muted small mt-1" style="font-size: 12px;">{{ form.title.length }}/25</div> -->
-      </div>
-
-      <div class="mb-2">
-        <label class="form-label fw-semibold"
-          >Purpose of the reservation
-          <span v-if="errors.purpose" class="text-danger small">{{
-            errors.purpose
-          }}</span>
-        </label>
-        <textarea
-          v-model="form.purpose"
-          :class="[
-            'form-control bg-light custom-scroll',
-            form.user_role === 'user'
-              ? isWeekly
-                ? 'purpose-sm'
-                : 'purpose-md'
-              : isWeekly
-                ? 'purpose-md'
-                : 'purpose-lg',
-            errors.purpose ? 'border border-danger' : 'border-0',
-          ]"
-          placeholder="e.g. Lectures for course 204212 every Tuesday and Friday for 20 weeks."
-          @input="errors.purpose = ''"
-          maxlength="150"
-        >
-        </textarea>
-      </div>
-
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <label class="form-label fw-semibold">Frequency</label>
-          <div class="position-relative">
-            <button
-              @click.stop="togglePopup('frequency')"
-              :class="[
-                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border',
-                activePopup === 'frequency' ? 'input-active' : '',
-              ]"
-            >
-              <div class="d-flex align-items-center gap-2">
-                <span>{{ form.frequency }}</span>
-              </div>
-              <i
-                class="fas fa-chevron-down small ms-2"
-                style="cursor: pointer; font-size: 11px"
-              ></i>
-            </button>
-            <div
-              v-if="activePopup === 'frequency'"
-              @click.stop
-              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
-              style="width: 100%"
-            >
-              <div class="list-scroll custom-scroll">
-                <div
-                  v-for="freq in frequencyOptions"
-                  :key="freq"
-                  @click.stop="selectFrequency(freq)"
-                  :class="[
-                    'popup-item list-item',
-                    form.frequency === freq ? 'active' : '',
-                  ]"
-                >
-                  {{ freq }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-6">
-          <label class="form-label fw-semibold">For</label>
-          <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
-            <input
-              v-model="form.every"
-              type="number"
-              min="1"
-              class="form-control bg-transparent border-0 shadow-none p-1"
-              style="width: 100%"
-            />
-            <span class="text-muted small text-nowrap ms-2">{{
-              unitLabel
-            }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="isWeekly" class="mb-3">
-        <label class="form-label fw-semibold"
-          >Each Day
-          <span v-if="errors.days_of_the_weeks" class="text-danger small">{{
-            errors.days_of_the_weeks
-          }}</span>
-        </label>
-        <div
-          :class="[
-            'd-flex justify-content-between gap-1',
-            errors.days_of_the_weeks
-              ? 'border border-danger rounded-2 p-1'
-              : '',
-          ]"
-        >
-          <button
-            v-for="(day, index) in days"
-            :key="day"
-            @click="toggleDay(day)"
-            type="button"
-            :class="[
-              'btn btn-sm flex-fill rounded-2 border-0',
-              form.days_of_the_weeks[index + 1] === 1
-                ? 'btn-primary'
-                : 'bg-light text-muted',
-            ]"
-            style="font-size: 13px; padding: 8px 0"
-          >
-            {{ day }}
-          </button>
-        </div>
-      </div>
-
-      <div class="row g-2 mb-3">
-        <div :class="[hasSecondColumn ? 'col-6' : 'col-12']">
-          <label class="form-label fw-semibold">Start Date</label>
-          <VDatePicker
-            v-model="form.date"
-            :min-date="minDate"
-            :masks="{ input: 'DD MMM YYYY' }"
-            color="blue"
-            :popover="{ class: 'custom-datepicker-popover' }"
-          >
-            <template #default="{ inputValue, inputEvents }">
-              <button
-                class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start"
-                v-on="inputEvents"
-              >
-                <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
-                <span style="color: #626067">{{
-                  inputValue || "Select Date"
-                }}</span>
-              </button>
-            </template>
-          </VDatePicker>
-        </div>
-
-        <div
-          v-if="form.frequency === 'Monthly'"
-          class="col-6 position-relative"
-        >
-          <label class="form-label fw-semibold"
-            >Each Date
-            <span v-if="errors.days_of_the_months" class="text-danger small">{{
-              errors.days_of_the_months
-            }}</span>
-          </label>
-          <button
-            @click.stop="togglePopup('date')"
-            :class="[
-              'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
-              activePopup === 'date' ? 'input-active' : '',
-              errors.days_of_the_months ? 'border border-danger' : 'border',
-            ]"
-          >
-            <span class="text-truncate">{{ monthText }}</span>
-            <i
-              class="fas fa-chevron-down small ms-2"
-              style="cursor: pointer; font-size: 11px"
-            ></i>
-          </button>
-
-          <div
-            v-if="activePopup === 'date'"
-            @click.stop
-            class="custom-popup shadow rounded-3 p-3 bg-white"
-          >
-            <div class="d-flex flex-wrap gap-1 justify-content-center">
-              <div
-                v-for="n in 31"
-                :key="n"
-                @click.stop="toggleDate(n)"
-                :class="[
-                  'popup-item day',
-                  form.days_of_the_months[n] === 1 ? 'active' : '',
-                ]"
-              >
-                {{ n }}
-              </div>
-            </div>
-            <div class="d-flex gap-2 mt-2">
-              <button
-                @click="clearSelection('date')"
-                class="btn btn-sm btn-light flex-fill text-mute fw-bold"
-              >
-                Clear
-              </button>
-              <button
-                @click="activePopup = null"
-                class="btn btn-sm btn-primary flex-fill fw-bold"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-          <!-- <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div> -->
-        </div>
-
-        <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
-          <label class="form-label fw-semibold"
-            >Each Month
-            <span v-if="errors.month" class="text-danger small">{{
-              errors.month
-            }}</span>
-          </label>
-          <button
-            @click.stop="togglePopup('month')"
-            :class="[
-              'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
-              activePopup === 'month' ? 'input-active' : '',
-              errors.month ? 'border border-danger' : 'border',
-            ]"
-          >
-            <span class="text-truncate">
-              {{ yearText }}
+              <img
+                :src="`../src/assets/${roomData.type}-blue.png`"
+                style="width: 24px; height: 24px; object-fit: cover;"
+                alt="room type"
+              />
+              {{ roomData.type }}
             </span>
-            <i
-              class="fas fa-chevron-down small ms-2"
-              style="cursor: pointer; font-size: 11px"
-            ></i>
-          </button>
+            <span
+              class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
+            >
+              <img
+                src="../assets/capacity-blue.png"
+                style="width: 24px; height: 20px; object-fit: cover;"
+                alt="capacity"
+              />
+              {{ roomData.capacity }}
+            </span>
+            <span
+              class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
+            >
+              <img
+                src="../assets/floor-blue.png"
+                style="width: 24px; height: 24px; object-fit: cover;"
+                alt="floor"
+              />
+              {{ getFloor(room_name) }}
+            </span>
+          </div>
+        </div>
 
-          <div
-            v-if="activePopup === 'month'"
-            @click.stop
-            class="custom-popup shadow rounded-3 p-3 bg-white"
-            style="width: 280px; right: 0"
-          >
-            <div class="d-flex flex-wrap gap-2 justify-content-center">
-              <div
-                v-for="(m, index) in months"
-                :key="m"
-                @click.stop="toggleMonth(m)"
-                :class="[
-                  'popup-item month',
-                  form.month[index + 1] === 1 ? 'active' : '',
-                ]"
-              >
-                {{ m.substring(0, 3) }}
+        <div class="description-card shadow-sm" style="height: 280px; max-width: 450px;">
+          <div class="scroll-content">
+            <p>{{ roomData.description || "No Details Provided" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row gx-5 mb-5 px-20 justify-content-between">
+      <div class="col-lg-8">
+        <div class="calendar-illustration-page">
+          <div class="calendar-card">
+            <div class="rings-container">
+              <div class="ring-item" v-for="n in 6" :key="n">
+                <div class="metal-ring"></div>
+                <div class="paper-hole"></div>
               </div>
             </div>
-            <div class="d-flex gap-2 mt-2">
-              <button
-                @click="clearSelection('month')"
-                class="btn btn-sm btn-light flex-fill text-danger fw-bold"
-              >
-                Clear
-              </button>
-              <button
-                @click="activePopup = null"
-                class="btn btn-sm btn-light flex-fill text-primary fw-bold"
-              >
-                Done
-              </button>
+            <div class="card-header-red">
+              <h1 class="calendar-title">ROOM {{ room_name }} CALENDAR</h1>
+            </div>
+            <div class="card-body-white">
+              <div class="iframe-container">
+                <iframe
+                  v-if="googleCalendarUrl"
+                  :src="googleCalendarUrl"
+                  frameborder="0"
+                  scrolling="no"
+                >
+                </iframe>
+              </div>
+              <div class="page-fold"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <label class="form-label fw-semibold">Start Time</label>
-          <div class="position-relative">
-            <button
-              @click.stop="togglePopup('start_time')"
-              :class="[
-                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
-                activePopup === 'start_time' ? 'input-active' : '',
-                errors.time ? 'border border-danger' : 'border',
-              ]"
-            >
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-clock" style="color: #4c67eb"></i>
-                <span>{{ form.start_time }}</span>
-              </div>
-              <i
-                class="fas fa-chevron-down small ms-2"
-                style="cursor: pointer; font-size: 11px"
-              ></i>
-            </button>
-            <div
-              v-if="activePopup === 'start_time'"
-              @click.stop
-              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
-              style="width: 100%"
-            >
-              <div class="list-scroll custom-scroll">
-                <div
-                  v-for="time in timeSlots"
-                  :key="time"
-                  @click.stop="selectTime('start_time', time)"
-                  :class="[
-                    'popup-item list-item',
-                    form.start_time === time ? 'active' : '',
-                  ]"
-                >
-                  {{ time }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-6">
-          <label class="form-label fw-semibold">End Time</label>
-          <div class="position-relative">
-            <button
-              @click.stop="togglePopup('end_time')"
-              :class="[
-                'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
-                activePopup === 'end_time' ? 'input-active' : '',
-                errors.time ? 'border border-danger' : 'border',
-              ]"
-            >
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-clock-history" style="color: #4c67eb"></i>
-                <span>{{ form.end_time }}</span>
-              </div>
-              <i
-                class="fas fa-chevron-down small ms-2"
-                style="cursor: pointer; font-size: 11px"
-              ></i>
-            </button>
-            <div
-              v-if="activePopup === 'end_time'"
-              @click.stop
-              class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
-              style="width: 100%"
-            >
-              <div class="list-scroll custom-scroll">
-                <div
-                  v-for="time in end_timeSlots"
-                  :key="time"
-                  @click.stop="selectTime('end_time', time)"
-                  :class="[
-                    'popup-item list-item',
-                    form.end_time === time ? 'active' : '',
-                  ]"
-                >
-                  {{ time }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div v-if="errors.time" class="col-12 text-danger small mt-1">
-          {{ errors.time }}
-        </div>
-      </div>
+      <div class="col-lg-4 pt-4">
+        <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
+          <h4 class="fw-bold mb-3" style="color: #4c67eb">
+            Room {{ room_name }} Reservation
+          </h4>
 
-      <div v-if="form.user_role === 'user'" class="mb-3">
-        <label class="form-label fw-semibold"
-          >Professor
-          <span v-if="errors.to_professor" class="text-danger small mt-1">{{
-            errors.to_professor
-          }}</span>
-        </label>
-        <div class="position-relative">
-          <div
-            @click.stop
-            :class="[
-              'form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
-              activePopup === 'professor' ? 'input-active' : '',
-              errors.to_professor ? 'border border-danger' : 'border',
-            ]"
-          >
-            <i class="fas fa-user-tie me-2" style="color: #626067"></i>
+          <div class="mb-2">
+            <label class="form-label fw-semibold"
+              >Title
+              <span v-if="errors.title" class="text-danger small">{{
+                errors.title
+              }}</span>
+            </label>
             <input
+              v-model="form.title"
               type="text"
-              v-model="professorSearch"
-              @focus="handleProfessorFocus"
-              @input="onSearchInput"
-              class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
-              style="outline: none; color: #626067"
-              placeholder="Select Professor"
+              maxlength="25"
+              :class="[
+                'form-control bg-light py-2',
+                errors.title ? 'border border-danger' : 'border-0',
+              ]"
+              placeholder="e.g. Lecture for 204212"
+              @input="errors.title = ''"
             />
-            <i
-              class="fas fa-chevron-down small ms-2"
-              style="cursor: pointer; font-size: 11px"
-              @click.stop="togglePopup('professor')"
-            ></i>
+            <!-- <div class="text-end text-muted small mt-1" style="font-size: 12px;">{{ form.title.length }}/25</div> -->
           </div>
-          <div
-            v-if="activePopup === 'professor'"
-            @click.stop
-            class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
-            style="width: 100%"
-          >
-            <div class="list-scroll custom-scroll">
-              <div
-                v-for="prof in filteredProfessors"
-                :key="prof.email"
-                @click.stop="selectProfessor(prof)"
-                :class="[
-                  'popup-item list-item',
-                  form.to_professor === prof.email ? 'active' : '',
-                ]"
-              >
-                {{ prof.name }}
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold"
+              >Purpose of the reservation
+              <span v-if="errors.purpose" class="text-danger small">{{
+                errors.purpose
+              }}</span>
+            </label>
+            <textarea
+              v-model="form.purpose"
+              :class="[
+                'form-control bg-light custom-scroll',
+                form.user_role === 'user'
+                  ? isWeekly
+                    ? 'purpose-sm'
+                    : 'purpose-md'
+                  : isWeekly
+                    ? 'purpose-md'
+                    : 'purpose-lg',
+                errors.purpose ? 'border border-danger' : 'border-0',
+              ]"
+              placeholder="e.g. Lectures for course 204212 every Tuesday and Friday for 20 weeks."
+              @input="errors.purpose = ''"
+              maxlength="150"
+            >
+            </textarea>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Frequency</label>
+              <div class="position-relative">
+                <button
+                  @click.stop="togglePopup('frequency')"
+                  :class="[
+                    'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center border',
+                    activePopup === 'frequency' ? 'input-active' : '',
+                  ]"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <span>{{ form.frequency }}</span>
+                  </div>
+                  <i
+                    class="fas fa-chevron-down small ms-2"
+                    style="cursor: pointer; font-size: 11px"
+                  ></i>
+                </button>
+                <div
+                  v-if="activePopup === 'frequency'"
+                  @click.stop
+                  class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+                  style="width: 100%"
+                >
+                  <div class="list-scroll custom-scroll">
+                    <div
+                      v-for="freq in frequencyOptions"
+                      :key="freq"
+                      @click.stop="selectFrequency(freq)"
+                      :class="[
+                        'popup-item list-item',
+                        form.frequency === freq ? 'active' : '',
+                      ]"
+                    >
+                      {{ freq }}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div
-                v-if="filteredProfessors.length === 0"
-                class="p-2 text-muted text-center small"
-              >
-                No results found
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">For</label>
+              <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
+                <input
+                  v-model="form.every"
+                  type="number"
+                  min="1"
+                  class="form-control bg-transparent border-0 shadow-none p-1"
+                  style="width: 100%"
+                />
+                <span class="text-muted small text-nowrap ms-2">{{
+                  unitLabel
+                }}</span>
               </div>
             </div>
           </div>
+
+          <div v-if="isWeekly" class="mb-3">
+            <label class="form-label fw-semibold"
+              >Each Day
+              <span v-if="errors.days_of_the_weeks" class="text-danger small">{{
+                errors.days_of_the_weeks
+              }}</span>
+            </label>
+            <div
+              :class="[
+                'd-flex justify-content-between gap-1',
+                errors.days_of_the_weeks
+                  ? 'border border-danger rounded-2 p-1'
+                  : '',
+              ]"
+            >
+              <button
+                v-for="(day, index) in days"
+                :key="day"
+                @click="toggleDay(day)"
+                type="button"
+                :class="[
+                  'btn btn-sm flex-fill rounded-2 border-0',
+                  form.days_of_the_weeks[index + 1] === 1
+                    ? 'btn-primary'
+                    : 'bg-light text-muted',
+                ]"
+                style="font-size: 13px; padding: 8px 0"
+              >
+                {{ day }}
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div :class="[hasSecondColumn ? 'col-6' : 'col-12']">
+              <label class="form-label fw-semibold">Start Date</label>
+              <VDatePicker
+                v-model="form.date"
+                :min-date="minDate"
+                :masks="{ input: 'DD MMM YYYY' }"
+                color="blue"
+                :popover="{ class: 'custom-datepicker-popover' }"
+              >
+                <template #default="{ inputValue, inputEvents }">
+                  <button
+                    class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start"
+                    v-on="inputEvents"
+                  >
+                    <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                    <span style="color: #626067">{{
+                      inputValue || "Select Date"
+                    }}</span>
+                  </button>
+                </template>
+              </VDatePicker>
+            </div>
+
+            <div
+              v-if="form.frequency === 'Monthly'"
+              class="col-6 position-relative"
+            >
+              <label class="form-label fw-semibold"
+                >Each Date
+                <span v-if="errors.days_of_the_months" class="text-danger small">{{
+                  errors.days_of_the_months
+                }}</span>
+              </label>
+              <button
+                @click.stop="togglePopup('date')"
+                :class="[
+                  'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                  activePopup === 'date' ? 'input-active' : '',
+                  errors.days_of_the_months ? 'border border-danger' : 'border',
+                ]"
+              >
+                <span class="text-truncate">{{ monthText }}</span>
+                <i
+                  class="fas fa-chevron-down small ms-2"
+                  style="cursor: pointer; font-size: 11px"
+                ></i>
+              </button>
+
+              <div
+                v-if="activePopup === 'date'"
+                @click.stop
+                class="custom-popup shadow rounded-3 p-3 bg-white"
+              >
+                <div class="d-flex flex-wrap gap-1 justify-content-center">
+                  <div
+                    v-for="n in 31"
+                    :key="n"
+                    @click.stop="toggleDate(n)"
+                    :class="[
+                      'popup-item day',
+                      form.days_of_the_months[n] === 1 ? 'active' : '',
+                    ]"
+                  >
+                    {{ n }}
+                  </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                  <button
+                    @click="clearSelection('date')"
+                    class="btn btn-sm btn-light flex-fill text-mute fw-bold"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    @click="activePopup = null"
+                    class="btn btn-sm btn-primary flex-fill fw-bold"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+              <!-- <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div> -->
+            </div>
+
+            <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
+              <label class="form-label fw-semibold"
+                >Each Month
+                <span v-if="errors.month" class="text-danger small">{{
+                  errors.month
+                }}</span>
+              </label>
+              <button
+                @click.stop="togglePopup('month')"
+                :class="[
+                  'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                  activePopup === 'month' ? 'input-active' : '',
+                  errors.month ? 'border border-danger' : 'border',
+                ]"
+              >
+                <span class="text-truncate">
+                  {{ yearText }}
+                </span>
+                <i
+                  class="fas fa-chevron-down small ms-2"
+                  style="cursor: pointer; font-size: 11px"
+                ></i>
+              </button>
+
+              <div
+                v-if="activePopup === 'month'"
+                @click.stop
+                class="custom-popup shadow rounded-3 p-3 bg-white"
+                style="width: 280px; right: 0"
+              >
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                  <div
+                    v-for="(m, index) in months"
+                    :key="m"
+                    @click.stop="toggleMonth(m)"
+                    :class="[
+                      'popup-item month',
+                      form.month[index + 1] === 1 ? 'active' : '',
+                    ]"
+                  >
+                    {{ m.substring(0, 3) }}
+                  </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                  <button
+                    @click="clearSelection('month')"
+                    class="btn btn-sm btn-light flex-fill text-danger fw-bold"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    @click="activePopup = null"
+                    class="btn btn-sm btn-light flex-fill text-primary fw-bold"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Start Time</label>
+              <div class="position-relative">
+                <button
+                  @click.stop="togglePopup('start_time')"
+                  :class="[
+                    'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                    activePopup === 'start_time' ? 'input-active' : '',
+                    errors.time ? 'border border-danger' : 'border',
+                  ]"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock" style="color: #4c67eb"></i>
+                    <span>{{ form.start_time }}</span>
+                  </div>
+                  <i
+                    class="fas fa-chevron-down small ms-2"
+                    style="cursor: pointer; font-size: 11px"
+                  ></i>
+                </button>
+                <div
+                  v-if="activePopup === 'start_time'"
+                  @click.stop
+                  class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+                  style="width: 100%"
+                >
+                  <div class="list-scroll custom-scroll">
+                    <div
+                      v-for="time in timeSlots"
+                      :key="time"
+                      @click.stop="selectTime('start_time', time)"
+                      :class="[
+                        'popup-item list-item',
+                        form.start_time === time ? 'active' : '',
+                      ]"
+                    >
+                      {{ time }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">End Time</label>
+              <div class="position-relative">
+                <button
+                  @click.stop="togglePopup('end_time')"
+                  :class="[
+                    'form-control bg-white shadow-sm py-2 text-start d-flex justify-content-between align-items-center',
+                    activePopup === 'end_time' ? 'input-active' : '',
+                    errors.time ? 'border border-danger' : 'border',
+                  ]"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history" style="color: #4c67eb"></i>
+                    <span>{{ form.end_time }}</span>
+                  </div>
+                  <i
+                    class="fas fa-chevron-down small ms-2"
+                    style="cursor: pointer; font-size: 11px"
+                  ></i>
+                </button>
+                <div
+                  v-if="activePopup === 'end_time'"
+                  @click.stop
+                  class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+                  style="width: 100%"
+                >
+                  <div class="list-scroll custom-scroll">
+                    <div
+                      v-for="time in end_timeSlots"
+                      :key="time"
+                      @click.stop="selectTime('end_time', time)"
+                      :class="[
+                        'popup-item list-item',
+                        form.end_time === time ? 'active' : '',
+                      ]"
+                    >
+                      {{ time }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-if="errors.time" class="col-12 text-danger small mt-1">
+              {{ errors.time }}
+            </div>
+          </div>
+
+          <div v-if="form.user_role === 'user'" class="mb-3">
+            <label class="form-label fw-semibold"
+              >Professor
+              <span v-if="errors.to_professor" class="text-danger small mt-1">{{
+                errors.to_professor
+              }}</span>
+            </label>
+            <div class="position-relative">
+              <div
+                @click.stop
+                :class="[
+                  'form-control bg-white shadow-sm py-2 text-start d-flex align-items-center',
+                  activePopup === 'professor' ? 'input-active' : '',
+                  errors.to_professor ? 'border border-danger' : 'border',
+                ]"
+              >
+                <i class="fas fa-user-tie me-2" style="color: #626067"></i>
+                <input
+                  type="text"
+                  v-model="professorSearch"
+                  @focus="handleProfessorFocus"
+                  @input="onSearchInput"
+                  class="border-0 w-100 p-0 text-truncate bg-transparent shadow-none"
+                  style="outline: none; color: #626067"
+                  placeholder="Select Professor"
+                />
+                <i
+                  class="fas fa-chevron-down small ms-2"
+                  style="cursor: pointer; font-size: 11px"
+                  @click.stop="togglePopup('professor')"
+                ></i>
+              </div>
+              <div
+                v-if="activePopup === 'professor'"
+                @click.stop
+                class="custom-popup shadow rounded-3 p-0 bg-white overflow-hidden"
+                style="width: 100%"
+              >
+                <div class="list-scroll custom-scroll">
+                  <div
+                    v-for="prof in filteredProfessors"
+                    :key="prof.email"
+                    @click.stop="selectProfessor(prof)"
+                    :class="[
+                      'popup-item list-item',
+                      form.to_professor === prof.email ? 'active' : '',
+                    ]"
+                  >
+                    {{ prof.name }}
+                  </div>
+                  <div
+                    v-if="filteredProfessors.length === 0"
+                    class="p-2 text-muted text-center small"
+                  >
+                    No results found
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <button
+              @click="handleRequest"
+              :disabled="isPreviewLoading"
+              :class="[
+                'btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0',
+                form.user_role === 'admin' ? 'btn-success' : 'btn-primary',
+              ]"
+            >
+              <img
+                v-if="form.user_role === 'admin'"
+                src="../assets/correct.png"
+                alt="Approve"
+                class="fas me-2"
+                style="width: 25px; height: 25px"
+              />
+              {{
+                isPreviewLoading
+                  ? form.user_role === "admin"
+                    ? "Approving Reservation..."
+                    : "Requesting Reservation..."
+                  : form.user_role === "admin"
+                    ? "Approve Reservation"
+                    : "Request Reservation"
+              }}
+            </button>
+          </div>
         </div>
       </div>
-
-      <div class="card-footer-action">
-        <button
-          @click="handleRequest"
-          :disabled="isPreviewLoading"
-          :class="[
-            'btn w-100 py-2 fw-bold rounded-3 shadow-sm border-0',
-            form.user_role === 'admin' ? 'btn-success' : 'btn-primary',
-          ]"
-        >
-          <img
-            v-if="form.user_role === 'admin'"
-            src="../assets/correct.png"
-            alt="Approve"
-            class="fas me-2"
-            style="width: 25px; height: 25px"
-          />
-          {{
-            isPreviewLoading
-              ? form.user_role === "admin"
-                ? "Approving Reservation..."
-                : "Requesting Reservation..."
-              : form.user_role === "admin"
-                ? "Approve Reservation"
-                : "Request Reservation"
-          }}
-        </button>
-      </div>
+    </div>
       <transition name="modal-slide">
         <div v-if="showConfirmModal" class="modal-overlay">
           <div
@@ -828,43 +749,34 @@
       </transition>
     </div>
 
-    <!-- Error/Warning Modal -->
-    <div
-      v-if="showErrorModal"
-      class="custom-modal-overlay"
-      @click.self="showErrorModal = false"
+    <PopUpAlert
+      :visible="showErrorModal"
+      title="Unavailable!"
+      :message="errorMessage"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="warning-bg"
+      closeButtonClass="btn-warning-action"
+      closeText="Close"
+      @close="showErrorModal = false"
     >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper warning-bg">
-          <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <h2 class="modal-title">Unavailable!</h2>
-        <p class="modal-description" style="font-size: 16px">
-          {{ errorMessage }}
-        </p>
-        <div class="room-list-scroll custom-scroll mb-3">
-          <div
-            v-for="(err, index) in errorList"
-            :key="index"
-            :class="[
-              'text-secondary fw-bold py-1',
-              index !== errorList.length - 1 ? 'border-bottom' : '',
-            ]"
-          >
-            {{ formatDate(err) }}
-          </div>
-        </div>
-        <button
-          @click="showErrorModal = false"
-          class="btn-modal-action btn-warning-action fw-bold"
-          style="font-size: 16px"
+      <div class="room-list-scroll custom-scroll mb-3">
+        <div
+          v-for="(err, index) in errorList"
+          :key="index"
+          :class="[
+            'text-secondary fw-bold py-1',
+            index !== errorList.length - 1 ? 'border-bottom' : '',
+          ]"
         >
-          Close
-        </button>
+          {{ formatDate(err) }}
+        </div>
       </div>
-    </div>
-  </div>
+    </PopUpAlert>
+
+  <!-- </div> -->
 </template>
+
+
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
@@ -875,6 +787,9 @@ import LoadingScreen from "@/components/Loading_screen.vue";
 const isLoading = ref(true);
 const isSendingData = ref(false);
 const isPreviewLoading = ref(false);
+import duckDot from "@/assets/duck-dot.png";
+import duckSleep from "@/assets/duck-sleep.png";
+import PopUpAlert from "@/components/pop_up_alert.vue";
 
 const req_by = "";
 const req_at = new Date();
@@ -1108,6 +1023,48 @@ const end_timeSlots = computed(() => {
   if (startIndex === -1) return timeSlots;
   return timeSlots.slice(startIndex + 1);
 });
+
+const currentIndex = ref(0);
+
+const nextImage = () => {
+  if (roomImages.value.length > 0) {
+    currentIndex.value = (currentIndex.value + 1) % roomImages.value.length;
+  }
+};
+
+const prevImage = () => {
+  if (roomImages.value.length > 0) {
+    currentIndex.value = (currentIndex.value - 1 + roomImages.value.length) % roomImages.value.length;
+  }
+};
+
+const getImgAt = (offset) => {
+  if (roomImages.value.length === 0) return "";
+  const len = roomImages.value.length;
+  const index = ((currentIndex.value + offset) % len + len) % len;
+  const imgId = roomImages.value[index];
+  return `${baseURL}/room/get_single_image?room_name=${room_name}&id=${imgId}`;
+};
+
+const loadedImages = ref({});
+
+const getImgIdAt = (offset) => {
+  if (roomImages.value.length === 0) return null;
+  const len = roomImages.value.length;
+  const index = ((currentIndex.value + offset) % len + len) % len;
+  return roomImages.value[index];
+};
+
+const onImageLoad = (offset) => {
+  const id = getImgIdAt(offset);
+  if (id) loadedImages.value[id] = true;
+};
+
+const onImageError = (e, offset) => {
+  const id = getImgIdAt(offset);
+  if (id) loadedImages.value[id] = true;
+  e.target.src = duckSleep;
+};
 
 // --- Methods ---
 const togglePopup = (type) => {
@@ -1541,10 +1498,118 @@ const confirmRequest = async () => {
   transition: color 0.2s;
 }
 
-.d-flex.justify-content-center {
-  gap: 2rem; /* dis of box and form */
+/* Calendar Styles */
+.calendar-illustration-page {
+  width: 100%;
+  display: flex;
+  justify-content: center;
   align-items: flex-start;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding-bottom: 20px;
 }
+
+.calendar-card {
+  width: 100%;
+  position: relative;
+  box-shadow: 15px 15px 0px rgba(0, 0, 0, 0.1);
+  border-radius: 24px;
+  margin-top: 30px;
+}
+
+.rings-container {
+  position: absolute;
+  top: -35px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+  padding: 0 40px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ring-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.metal-ring {
+  width: 14px;
+  height: 55px;
+  background: linear-gradient(90deg, #9e9e9e 0%, #d4d4d4 50%, #757575 100%);
+  border-radius: 8px;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+  z-index: 2;
+}
+
+.paper-hole {
+  width: 22px;
+  height: 22px;
+  background-color: #2c2c2c;
+  border-radius: 50%;
+  position: absolute;
+  top: 40px;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.6);
+  z-index: 1;
+}
+
+.card-header-red {
+  background-color: #e14343;
+  padding: 30px 20px 20px;
+  border-radius: 24px 24px 0 0;
+  text-align: center;
+  position: relative;
+  z-index: 5;
+}
+
+.calendar-title {
+  color: white;
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0px rgba(0,0,0,0.15); 
+}
+
+.card-body-white {
+  background-color: #ffffff;
+  padding: 23px 40px;
+  border-radius: 0 0 24px 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.iframe-container {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #f0f0f0;
+  background-color: #fafafa;
+  position: relative;
+  z-index: 2;
+}
+
+.iframe-container iframe {
+  width: 100%;
+  min-height: 750px;
+  display: block;
+}
+
+.page-fold {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, transparent 50%, #e0e0e0 50%);
+  border-bottom-right-radius: 24px;
+  box-shadow: -4px -4px 10px rgba(0,0,0,0.05);
+  z-index: 3;
+}
+
 </style>
 
 <style>
@@ -1553,65 +1618,6 @@ const confirmRequest = async () => {
   --vc-blue-600: #4c67eb;
   --vc-blue-500: #4c67eb;
   --vc-blue-700: #3b52c0;
-}
-
-/* Warning Modal Styles */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2100;
-}
-
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 400px;
-  padding: 60px 30px 30px 30px;
-  border-radius: 20px;
-  position: relative;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible;
-}
-
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: white;
-  font-size: 35px;
-}
-
-.warning-bg {
-  background-color: #ffc107;
-}
-
-.modal-title {
-  font-weight: 800;
-  font-size: 24px;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.modal-description {
-  font-size: 15px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 15px;
 }
 
 .room-list-scroll {
@@ -1623,27 +1629,111 @@ const confirmRequest = async () => {
   margin-bottom: 20px;
 }
 
-.btn-modal-action {
-  border: none;
-  border-radius: 10px;
-  padding: 10px 0;
-  font-weight: 700;
-  font-size: 15px;
+.info-badge {
+  background: white;
+  border: 1px solid #eee;
+  padding: 12px 25px;
+  border-radius: 12px;
+  color: #888;
+  font-weight: 500;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+/* Slider Layout */
+.slider-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.main-img-container {
+  width: 70%;
+  height: 90%;
+  z-index: 3;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.5s ease;
+}
+
+.main-img {
   width: 100%;
-  transition: background-color 0.2s;
+  height: 100%;
+  object-fit: cover;
+}
+
+.side-img {
+  width: 50%;
+  height: 70%;
+  position: absolute;
+  top: 15%;
+  z-index: 1;
+  opacity: 0.4;
+  border-radius: 20px;
+  overflow: hidden;
+  filter: blur(2px);
+  cursor: pointer;
+  transition: all 0.5s ease;
+}
+
+.left-img { left: 0; }
+.right-img { right: 0; }
+
+.side-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Navigation */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
   color: white;
+  font-size: 3.5rem;
+  text-shadow: 0 0 10px rgba(0,0,0,0.5);
+  transition: 0.3s;
+}
+.nav-arrow:hover { opacity: 0.7; }
+.left { left: 20px; }
+.right { right: 20px; }
+
+/* Fixed Description Box */
+.description-card {
+  background: white;
+  border: 1px solid #efefef;
+  border-radius: 20px;
+  height: 350px; /* Fixed height */
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
 }
 
-.btn-warning-action {
-  background-color: #ffc107;
-  color: #333;
-}
-.btn-warning-action:hover {
-  background-color: #e0a800;
+.scroll-content {
+  overflow-y: auto;
+  height: 100%;
+  padding-right: 10px;
 }
 
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+/* Custom Scrollbar */
+.scroll-content::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-content::-webkit-scrollbar-thumb {
+  background-color: #e0e0e0;
+  border-radius: 10px;
+}
+
+.description-card p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #555;
+  text-align: left;
 }
 
 @keyframes popIn {

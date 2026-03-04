@@ -396,20 +396,13 @@
       speed="4s"
     />
 
-    <div
-      v-if="showDetailModal"
-      class="custom-modal-overlay"
-      @click.self="closeDetailModal"
-    >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper">
-          <i class="fas fa-times"></i>
-        </div>
-        <h2 class="modal-title">Rejected!</h2>
-        <p class="modal-description">{{ detailReason }}</p>
-        <button @click="closeDetailModal" class="btn-modal-action">Close</button>
-      </div>
-    </div>
+    <PopUpAlert
+      :visible="showDetailModal"
+      title="Rejected!"
+      :message="detailReason"
+      icon="fas fa-times"
+      @close="closeDetailModal"
+    />
 
     <div class="pagination" v-if="paginatedData.length > 0">
       <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">
@@ -454,6 +447,7 @@ import api from "@/services/api";
 import allRoom from "@/moc-data/all_room.json";
 import allUser from "@/moc-data/user_request.json";
 import LoadingScreen from "@/components/Loading_screen.vue";
+import PopUpAlert from "@/components/pop_up_alert.vue";
 const isSendingData = ref(false);
 
 // State
@@ -1027,8 +1021,8 @@ onMounted(() => {
   overflow: hidden;
   background-color: #f5f5f5;
   padding-top: 65px;
-  padding-left: 110px;
-  padding-right: 110px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
 .status-summary-cards {
@@ -1184,10 +1178,12 @@ onMounted(() => {
 .col-request-size {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-status {
   flex: 1.5;
   text-align: center;
+  min-width: 0;
 }
 .col-actions {
   flex: 0.9;
@@ -1245,6 +1241,12 @@ onMounted(() => {
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 .status-tag.pending {
   background: #fff0c4;
@@ -1392,106 +1394,6 @@ onMounted(() => {
   margin: 50px 0;
 }
 
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6); /* Darker background like the image */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-/* Modal Card */
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 350px; /* Narrow card like the image */
-  padding: 60px 30px 30px 30px; /* Top padding creates space for the text below the icon */
-  border-radius: 20px;
-  position: relative; /* Crucial for positioning the icon */
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible; /* Crucial: lets the icon hang outside the box */
-}
-
-/* Floating Red Icon */
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  background-color: #e63946; /* Red color */
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px; /* Moves it up by half its height */
-  left: 50%;
-  transform: translateX(-50%); /* Centers it horizontally */
-  /* box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3); */
-  color: white;
-  font-size: 40px;
-}
-
-/* Typography */
-.modal-title {
-  font-weight: 800;
-  font-size: 28px;
-  color: #333;
-  margin-bottom: 15px;
-}
-
-.modal-description {
-  font-size: 16px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 25px;
-}
-
-/* Action Button */
-.btn-modal-action {
-  background-color: #e63946;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 40px;
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 14px;
-  height: 45px;
-  width: 280px;
-  /* box-shadow: 0 4px 6px rgba(230, 57, 70, 0.2); */
-  transition: transform 0.2s, background-color 0.2s;
-}
-
-.btn-modal-action:hover {
-  background-color: #d62839;
-  transform: translateY(-2px);
-}
-
-.btn-modal-action:active {
-  transform: translateY(0);
-}
-
-/* Animation */
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popIn {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 .reservation-row:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
@@ -1637,6 +1539,13 @@ onMounted(() => {
   100% {
     transform: translateY(100%);
     opacity: 0;
+  }
+}
+
+@media (min-width: 992px) {
+  .page-container {
+    padding-left: 110px;
+    padding-right: 110px;
   }
 }
 </style>

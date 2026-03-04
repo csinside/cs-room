@@ -57,15 +57,15 @@ def create_google_cal_id(name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to create Google Calendar: {str(e)}")
 
-def create_event(res_id: int, db: Session):
+async def create_event(res_id: int, db: Session):
     all_data = db.execute(select(ReservedData).where(ReservedData.reserved_id == res_id)).scalars().all()
+    service = get_calendar_service()
     if not all_data:
         print(f"Error: Reservation {res_id} not found")
         return None, None
     for res in all_data:
         print(res.date)
         try:
-            service = get_calendar_service()
             start_dt = datetime.combine(res.date, res.start_time).isoformat()
             end_dt = datetime.combine(res.date, res.end_time).isoformat()
             
@@ -77,10 +77,13 @@ def create_event(res_id: int, db: Session):
                 'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
             }
             
-            created_event = service.events().insert(
-                calendarId=settings.MASTER_CALENDAR_ID, 
-                body=event_body
-            ).execute()
+            def insert_google_event_sync():
+                return service.events().insert(
+                    calendarId=settings.MASTER_CALENDAR_ID, 
+                    body=event_body
+                ).execute()
+                
+            created_event = await asyncio.to_thread(insert_google_event_sync)
             
             g_event_id = created_event.get('id')
             sync_log = GoogleEventData(
@@ -152,20 +155,20 @@ async def sync_room_events_to_google(room_name: str, db: Session = Depends(get_d
                     'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
                 }
 
-                # Insert into the Room Calendar
-                service.events().insert(
-                    calendarId=target_room.google_calendar_id, 
-                    body=event_body
-                ).execute()
+                def insert_function():
+                    service.events().insert(
+                        calendarId=target_room.google_calendar_id, 
+                        body=event_body
+                    ).execute()
+                    sync_row.is_room_sync = True
+                    success_count += 1
                 
-                sync_row.is_room_sync = True
-                success_count += 1
+                await asyncio.to_thread(insert_function)
                 
             except Exception as e:
                 print(f"Failed to sync reservation {res_id} on {res.date}: {e}")
                 error_count += 1
-        db.commit()
-        await asyncio.sleep(0.25)
+        db.commit(),
 
     return {
         "status": "completed",
@@ -224,19 +227,19 @@ async def sync_user_events_to_google(current_user: User = Depends(get_current_us
                     'end': {'dateTime': end_dt, 'timeZone': 'Asia/Bangkok'},
                 }
 
-                service.events().insert(
-                    calendarId=current_user.google_calendar_id, 
-                    body=event_body
-                ).execute()
-                
-                sync_row.is_user_sync = True
-                success_count += 1
-                
+                def insert_function():
+                    service.events().insert(
+                        calendarId=current_user.google_calendar_id, 
+                        body=event_body
+                    ).execute()
+                    
+                    sync_row.is_user_sync = True
+                    success_count += 1
+                await asyncio.to_thread(insert_function)
             except Exception as e:
                 print(f"Failed to sync user reservation {res_id} on {res.date}: {e}")
                 error_count += 1
         db.commit()
-        await asyncio.sleep(0.25)
 
     return {
         "status": "completed",
@@ -244,9 +247,7 @@ async def sync_user_events_to_google(current_user: User = Depends(get_current_us
     }
     
 
-async def delete_calendar_events(reserved_id: int, db: Session):
-    service = get_calendar_service()
-    
+async def delete_calendar_events(reserved_id: int, db: Session):    
     sync_records = db.execute(
         select(GoogleEventData).where(GoogleEventData.reserved_id == reserved_id)
     ).scalars().all()
@@ -285,6 +286,8 @@ async def delete_calendar_events(reserved_id: int, db: Session):
             nonlocal deleted_count, error_count
             if not target_calendar_id:
                 return 
+            
+            service = get_calendar_service()
                 
             try:
                 service.events().delete(
@@ -303,13 +306,18 @@ async def delete_calendar_events(reserved_id: int, db: Session):
             except Exception as e:
                 print(f"Unexpected error on {target_name} calendar: {e}")
                 error_count += 1
+            print(f"Successfully delete event for {target_name}")
                 
-        safe_delete(settings.MASTER_CALENDAR_ID, "Master")
-        safe_delete(room_calendar_id, f"Room {record.room_name}")
-        safe_delete(user_calendar_id, "User")
+        master_deletion = asyncio.to_thread(safe_delete, settings.MASTER_CALENDAR_ID, "Master")
+        room_deletion =  asyncio.to_thread(safe_delete, room_calendar_id, f"Room {record.room_name}")
+        user_deletion = asyncio.to_thread(safe_delete, user_calendar_id, "User")
+        
+        await asyncio.gather(*[master_deletion, room_deletion, user_deletion])
         db.delete(record)
-        await asyncio.sleep(0.25)
-    db.commit()
+    try:
+        db.commit()
+    except HTTPException as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
     return {
         "status": "completed",
@@ -367,10 +375,6 @@ async def empty_calendar_events(calendar_id: str, user: User = Depends(get_curre
                         eventId=event['id']
                     ).execute()
                     deleted_count += 1
-                    
-                    # Mandatory sleep to respect Google API rate limits
-                    await asyncio.sleep(0.25)
-                    
                 except HttpError as e:
                     print(f"Failed to delete event {event['id']}: {e}")
                     error_count += 1

@@ -171,10 +171,12 @@
             >
               <div class="row g-0 h-100">
                 <div class="col-12 col-sm-6 col-md-7 img-col position-relative">
-                  <div class="img-wrapper h-100">
+                  <div class="img-wrapper h-100 position-relative">
+                    <img v-if="!imageLoadStates[room.room_name]" :src="duckDot" class="room-img position-absolute top-0 start-0" style="z-index: 1;" alt="Loading..." />
                     <img
                       :src="`${baseURL}/room/get_thumbnail_image/${room.room_name}`"
-                      @error="$event.target.src = '/src/assets/duck.png'"
+                      @load="imageLoadStates[room.room_name] = true"
+                      @error="(e) => { e.target.src = duckSleep; imageLoadStates[room.room_name] = true; }"
                       :alt="room.room_name"
                       class="room-img"
                     />
@@ -307,28 +309,31 @@
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div
-      v-if="showDeleteModal"
-      class="custom-modal-overlay"
-      @click.self="showDeleteModal = false"
+    <PopUpAlert
+      :visible="showDeleteModal"
+      title="Delete Room"
+      message="Please confirm the deletion of the selected room."
+      icon="fas fa-trash-alt"
+      iconWrapperClass="delete-bg"
+      mode="confirm"
+      confirmText="Delete"
+      confirmButtonClass="btn-delete"
+      @close="showDeleteModal = false"
+      @confirm="confirmDeleteAction"
     >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper delete-bg">
-          <i class="fas fa-trash-alt"></i>
-        </div>
-        <h2 class="modal-title">Delete Room</h2>
-        <p class="modal-description">Please confirm the deletion of the selected room.</p>
-        <div class="room-list-scroll custom-scroll mb-3">
-          <div v-for="(room, index) in roomsToDelete" :key="room" :class="['text-secondary fw-bold py-1', index !== roomsToDelete.length - 1 ? 'border-bottom' : '']">
-            {{ room }}
-          </div>
-        </div>
-        <div class="d-flex gap-3">
-          <button @click="showDeleteModal = false" class="btn-modal-action btn-cancel">Cancel</button>
-          <button @click="confirmDeleteAction" class="btn-modal-action btn-delete">Delete</button>
+      <div class="room-list-scroll custom-scroll mb-3">
+        <div
+          v-for="(room, index) in roomsToDelete"
+          :key="room"
+          :class="[
+            'text-secondary fw-bold py-1',
+            index !== roomsToDelete.length - 1 ? 'border-bottom' : '',
+          ]"
+        >
+          {{ room }}
         </div>
       </div>
-    </div>
+    </PopUpAlert>
   </div>
 </template>
 
@@ -338,6 +343,9 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
 import LoadingScreen from '@/components/Loading_screen.vue';
+import PopUpAlert from '@/components/pop_up_alert.vue';
+import duckDot from "@/assets/duck-dot.png";
+import duckSleep from "@/assets/duck-sleep.png";
 const isLoading = ref(true); 
 
 const router = useRouter();
@@ -355,6 +363,7 @@ const rooms = ref([]);
 const roomImages = ref([]);
 const showDeleteModal = ref(false);
 const roomsToDelete = ref([]);
+const imageLoadStates = ref({});
 
 const currentDate = computed(() => {
   const date = new Date();
@@ -853,65 +862,6 @@ onMounted( async () => {
   text-align: center;
 }
 
-/* Modal Styles */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 440px;
-  padding: 60px 30px 30px 30px;
-  border-radius: 20px;
-  position: relative;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible;
-}
-
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: white;
-  font-size: 35px;
-}
-
-.delete-bg {
-  background-color: #dc3545;
-}
-
-.modal-title {
-  font-weight: 800;
-  font-size: 24px;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.modal-description {
-  font-size: 15px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 15px;
-}
-
 .room-list-scroll {
   max-height: 150px;
   overflow-y: auto;
@@ -919,40 +869,6 @@ onMounted( async () => {
   border-radius: 10px;
   padding: 10px;
   margin-bottom: 20px;
-}
-
-.btn-modal-action {
-  border: none;
-  border-radius: 10px;
-  padding: 10px 0;
-  font-weight: 700;
-  font-size: 15px;
-  flex: 1;
-  transition: background-color 0.2s;
-  color: white;
-}
-
-.btn-cancel {
-  background-color: #6c757d;
-}
-.btn-cancel:hover {
-  background-color: #5a6268;
-}
-
-.btn-delete {
-  background-color: #dc3545;
-}
-.btn-delete:hover {
-  background-color: #c82333;
-}
-
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popIn {
-  0% { transform: scale(0.8); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
 }
 
 .custom-scroll::-webkit-scrollbar {

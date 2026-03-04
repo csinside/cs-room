@@ -9,9 +9,9 @@
       speed="4s"
     />
     <div>
-      <h3 class="fw-bold text-primary mb-4">
+      <h1 class="fw-bold text-primary mb-4">
         {{ is_edit_mode ? "Edit Room" : "Create New Room" }}
-      </h3>
+      </h1>
 
       <div class="card main-card border-0 shadow-sm p-4 p-md-5">
         <div class="row g-5">
@@ -156,7 +156,7 @@
               <div class="d-flex gap-3 mt-4">
                 <button
                   type="button"
-                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-4"
+                  class="btn btn-secondary custom-btn-secondary flex-grow-0 px-5"
                   @click="goBack"
                 >
                   Cancel
@@ -174,22 +174,17 @@
       </div>
     </div>
 
-    <div
-      v-if="showSuccessModal"
-      class="custom-modal-overlay"
-      @click.self="closeSuccessModal"
-    >
-      <div class="custom-modal-content animate-pop">
-        <div class="modal-icon-wrapper success-bg">
-          <i class="fas fa-check"></i>
-        </div>
-        <h2 class="modal-title">Success!</h2>
-        <p class="modal-description">{{ successMessage }}</p>
-        <button @click="closeSuccessModal" class="btn-modal-action success-btn">
-          Close
-        </button>
-      </div>
-    </div>
+    <!-- Success Modal -->
+    <PopUpAlert
+      :visible="showSuccessModal"
+      title="Success!"
+      :message="successMessage"
+      icon="fas fa-check"
+      iconWrapperClass="success-bg"
+      closeButtonClass="success-btn"
+      closeText="Close"
+      @close="closeSuccessModal"
+    />
   </div>
 </template>
 
@@ -198,6 +193,7 @@ import { ref, computed, onMounted } from "vue";
 import api from "@/services/api";
 import { useRoute, useRouter } from "vue-router";
 import LoadingScreen from "@/components/Loading_screen.vue";
+import PopUpAlert from "@/components/pop_up_alert.vue";
 
 const isLoading = ref(false);
 
@@ -453,6 +449,17 @@ const handleSubmit = async () => {
 }
 
 /* File List Styles */
+.file-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.file-list::-webkit-scrollbar {
+  width: 6px;
+}
+.file-list::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
 .file-item {
   background-color: #f1f5f9;
   border-radius: 6px;
@@ -536,100 +543,4 @@ const handleSubmit = async () => {
   transform: scale(1.1);
 }
 
-/* Modal Styles */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-.custom-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 350px;
-  padding: 60px 30px 30px 30px;
-  border-radius: 20px;
-  position: relative;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  overflow: visible;
-}
-
-.modal-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: white;
-  font-size: 40px;
-}
-
-.success-bg {
-  background-color: #55c02b;
-}
-
-.modal-title {
-  font-weight: 800;
-  font-size: 28px;
-  color: #333;
-  margin-bottom: 15px;
-}
-
-.modal-description {
-  font-size: 16px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 25px;
-}
-
-.btn-modal-action {
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 40px;
-  font-weight: 700;
-  font-size: 15px;
-  height: 45px;
-  width: 100%;
-  transition:
-    transform 0.2s,
-    background-color 0.2s;
-}
-
-.success-btn {
-  background-color: #55c02b;
-}
-
-.success-btn:hover {
-  background-color: #46a322;
-  transform: translateY(-2px);
-}
-
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popIn {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
 </style>

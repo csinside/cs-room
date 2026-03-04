@@ -2,7 +2,8 @@
   <div class="not-found-container">
     <div class="not-found-content animate-pop">
       <div class="icon-wrapper mb-4">
-        <i class="fas fa-door-closed"></i>
+        <!-- <i class="fas fa-door-closed"></i> -->
+         <img src="@/assets/duck-sleep.png" alt="Duck Sleeping Icon" class="duck-sleep">
       </div>
 
       <h1 class="error-code">404</h1>
@@ -37,11 +38,11 @@
 
 .not-found-content {
   background: white;
-  padding: 50px 40px;
+  padding: 20px 40px 50px 40px;
   border-radius: 24px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   text-align: center;
-  max-width: 450px;
+  max-width: 600px;
   width: 100%;
 }
 
@@ -95,6 +96,14 @@
 /* Slight bouncing animation on load */
 .animate-pop {
   animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.duck-sleep {
+  width: 300px;
+  height: 200px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
 }
 
 @keyframes popIn {

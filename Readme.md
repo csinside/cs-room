@@ -1,7 +1,6 @@
 ## Team: (24cs212g04) หยุดปีใหม่ยังสบายขนาดนี้ หยุดปีนึงจะสบายขนาดไหน 📍  
 ### Project: 3 จองห้องภายในภาค
-**Group ID:** 24cs212g04 
-**Mentor:** เตชพัฒน์ วงษ์เสวก (พี่ฟิล์ม)  
+**Group ID:** 24cs212g04<br>**Mentor:** เตชพัฒน์ วงษ์เสวก (พี่ฟิล์ม)  
 
 ### Tech Stack:
 - **Frontend:** Vue.js, Bootstrap, Vite, JavaScript
@@ -36,5 +35,5 @@
 - Vuebits: ใช้สำหรับตกแต่งพื้นหลัง Sign in/ Sign up pages
 
 <p align="center">
-  <img src="./frontend/src/assets/gif/duck-spin.gif" alt="Loading Animation" width="200"/>
+  <img src="./frontend/src/assets/gif/duck-spin.gif" alt="Loading Animation" width="350"/>
 </p>
