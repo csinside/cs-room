@@ -185,6 +185,17 @@
       closeText="Close"
       @close="closeSuccessModal"
     />
+
+    <PopUpAlert
+      :visible="showErrorModal"
+      title="Error!"
+      :message="errorMessage"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="delete-bg"
+      closeButtonClass="btn-delete"
+      closeText="Close"
+      @close="closeErrorModal"
+    />
   </div>
 </template>
 
@@ -216,9 +227,16 @@ const is_edit_mode = computed(() => !!route.params.id);
 const showSuccessModal = ref(false);
 const successMessage = ref("");
 
+const showErrorModal = ref(false);
+const errorMessage = ref("");
+
 const closeSuccessModal = () => {
   showSuccessModal.value = false;
   router.push("/dashboard");
+};
+
+const closeErrorModal = () => {
+  showErrorModal.value = false;
 };
 
 // --- ฟังก์ชันดึงข้อมูลจาก API ---
@@ -323,7 +341,8 @@ const handleSubmit = async () => {
       showSuccessModal.value = true;
     } catch (error) {
       console.error("Failed to update room:", error);
-      alert("Update failed. Room currently in use or reserved.");
+      errorMessage.value = "Update failed. Room currently in use or reserved.";
+      showErrorModal.value = true;
     } finally {
       isLoading.value = false;
     }
@@ -351,14 +370,13 @@ const handleSubmit = async () => {
       }
 
       if (response.status === 400) {
-        alert("Room name already exists. Please choose a different name."); // เพิ่มการแจ้งเตือนเมื่อชื่อห้องซ้ำ
+        errorMessage.value = "Room name already exists. Please choose a different name.";
+        showErrorModal.value = true;
       }
-
     } catch (error) {
       console.error("Failed to create room:", error);
-      alert(
-        "Failed to create room. Please check if the room name already exists.",
-      );
+      errorMessage.value = "Failed to create room. Please check if the room name already exists.";
+      showErrorModal.value = true;
     } finally {
       isLoading.value = false;
     }
@@ -542,5 +560,4 @@ const handleSubmit = async () => {
 .delete-file-btn:hover {
   transform: scale(1.1);
 }
-
 </style>
