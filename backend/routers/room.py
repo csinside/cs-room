@@ -3,11 +3,15 @@ from datetime import date
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
+from supabase import Client, create_client
 from app.db.models import RoomData, ReservedData, RoomImage
 from app.db.database import get_db
 from sqlalchemy import func, select
+import supabase
+from app.config import settings
 
 router = APIRouter(tags=["Room"], prefix="/room")
+supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
 
 @router.get("")
 def get_all_room_data(
@@ -72,33 +76,34 @@ def get_reservation_data(
 @router.get("/get_thumbnail_image/{room_name}")
 def get_room_image(room_name: str, db: Session = Depends(get_db)):
     room_name = room_name.upper()
-    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name)).scalars().first()
-    if not image:
+    image_url = db.execute(select(RoomImage.image_url).where(RoomImage.room_name == room_name)).scalars().first()
+    if not image_url:
         raise HTTPException(status_code=404, detail="No images for this room")
-    return Response(content=image.image_data, media_type=image.content_type)
-
-@router.get("/get_single_image/")
-def get_room_image(room_name: str, id : str,  db: Session = Depends(get_db)):
-    room_name = room_name.upper()
-    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name, RoomImage.id == id)).scalars().first()
-    if not image:
-        raise HTTPException(status_code=404, detail="No images for this room")
-    return Response(content=image.image_data, media_type=image.content_type)
+    return image_url
 
 @router.get("/get_all_images/{room_name}")
-def get_room_images(room_name: str, db: Session = Depends(get_db)):
+def get_room_images(room_name: str, name_only: bool = False, db: Session = Depends(get_db)):
     room_name = room_name.upper()
-    image = db.execute(select(RoomImage).where(RoomImage.room_name == room_name)).scalars().all()
-    if not image:
+    if name_only:
+        image_name = db.execute(select(RoomImage.image_name).where(RoomImage.room_name == room_name)).scalars().all()
+        if not image_name:
+            raise HTTPException(status_code=404, detail="No images for this room")
+        return image_name
+    
+    images_url = db.execute(select(RoomImage.image_url).where(RoomImage.room_name == room_name)).scalars().all()
+    if not images_url:
         raise HTTPException(status_code=404, detail="No images for this room")
-    image_responses = []
-    #for img in image:
-    #    encoded_string = base64.b64encode(img.image_data).decode('utf-8')
-    #    image_responses.append({
-    #        "content_type": img.content_type,
-    #        "image_data": encoded_string
-    #    })
-    #return {"image": image_responses}
-    for img in image:
-        image_responses += [f"{img.id}"]
-    return {"images" : image_responses}
+    return images_url
+
+@router.delete("/delete_image")
+def delete_image(room_name:str, image_name:str, db: Session = Depends(get_db)):
+    try:
+        image_to_delete = db.execute(select(RoomImage).where(RoomImage.image_name == image_name)).scalars().first()
+        file_path = f"{room_name}/{image_name.lower()}" 
+        supabase.storage.from_("rooms-images").remove([file_path])
+        db.delete(image_to_delete)
+        db.commit()
+    except HTTPException as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Somethings Went Wrong")
+    

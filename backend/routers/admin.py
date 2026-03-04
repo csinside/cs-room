@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 from datetime import date, time, datetime
+
+from supabase import Client, create_client
 from routers.google_cal import create_google_cal_id, create_event, EventFormData, delete_calendar_events, get_calendar_service
 
 from app.db.database import get_db
@@ -11,6 +13,8 @@ from app.db.models import ReservationRequest, ReservedData, RoomData, RoomImage,
 from app.mail import mailService,create_msg
 from app.mail import mailService, create_msg, EmailModel, send_email_unapproved, send_email_approved, send_email_reject
 from app.authentication.users_handler import get_current_user
+import supabase
+from app.config import settings
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user.role != "admin":
@@ -20,7 +24,7 @@ def admin_only(current_user: User = Depends(get_current_user)):
         )
     return current_user
 
-
+supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
 router = APIRouter(tags=["Admins"], prefix='/admin',
                    dependencies=[Depends(admin_only)])
 
@@ -291,7 +295,7 @@ async def delete_room(
     room = db.execute(statement).scalar_one_or_none()
     
     if not room:
-        return {"message": "No room found"}
+        raise HTTPException(status_code=404, detail="Room not found")
 
     if room.google_calendar_id:
         try:
@@ -299,9 +303,12 @@ async def delete_room(
             service.calendars().delete(calendarId=room.google_calendar_id).execute()
         except Exception as e:
             print(f"Warning: Failed to delete Google Calendar (ID: {room.google_calendar_id}). Error: {e}")
-
-    if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+    images_name = db.execute(select(RoomImage.image_name).where(RoomImage.room_name == room_name)).scalars().all()
+    
+    for image in images_name:
+        file_path = f"{room_name}/{image.lower()}"
+        supabase.storage.from_("rooms-images").remove([file_path])
+        
     try:
         db.delete(room)
         db.commit()
@@ -338,13 +345,27 @@ async def upload_room_images(
     for image in upload_images:
         contents = await image.read()
         
-        new_image_record = RoomImage(
-            room_name=room_name,
-            image_name=image.filename,
-            image_data=contents,
-            content_type=image.content_type
-        )
-        db.add(new_image_record)
+        file_path = f"{room_name}/{image.filename.lower()}"
+        
+        try:
+            supabase.storage.from_("rooms-images").upload(
+                path=file_path,
+                file=contents,
+                file_options={"content-type": image.content_type, "upsert": "true"}
+            )
+            public_url = supabase.storage.from_("rooms-images").get_public_url(file_path)
+            new_image_record = RoomImage(
+                room_name=room_name,
+                image_name=image.filename,
+                content_type=image.content_type,
+                image_url=public_url,
+            )
+            db.add(new_image_record)
+            print(public_url)
+        except Exception as e:
+            db.rollback()
+            print(str(e))
+            raise HTTPException(status_code=500, detail=f"Failed to upload {image.filename}: {str(e)}")
         
         uploaded_files_info.append({"filename": image.filename, "size": len(contents)})
         
