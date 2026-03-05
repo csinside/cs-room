@@ -825,7 +825,14 @@ const confirmAction = async () => {
     isSendingData.value = false;
     closeActionModal();
   } catch (error) {
-    console.error(`Failed to ${currentAction.value}:`, error);
+    if (error.response && error.response.status === 409) {     
+      alert( error.response.data.detail);
+    } else {
+      alert("An error occurred while communicating with the server.");
+    }
+  } finally {
+    isSendingData.value = false;
+    showActionModal.value = false;  
   }
 };
 
