@@ -15,6 +15,7 @@ from app.mail import mailService, create_msg, EmailModel, send_email_unapproved,
 from app.authentication.users_handler import get_current_user
 import supabase
 from app.config import settings
+from sqlalchemy.exc import OperationalError
 
 def admin_only(current_user: User = Depends(get_current_user)):
     if current_user.role != "admin":
@@ -91,7 +92,6 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
 
     try:
         db.execute(stmt)
-        db.commit()
     except Exception as e:
         return str(e)
 
@@ -139,76 +139,78 @@ async def request_permit(
     action: str, comment: AdminCommentForm,
     db: Session = Depends(get_db)
 ):
+    try:
+        room_subquery = select(ReservationRequest.room_name).where(ReservationRequest.request_id.in_(request_id))
+        db.execute(select(RoomData).where(RoomData.room_name.in_(room_subquery)).with_for_update(nowait=True)).all()
+        
+        statement = select(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).with_for_update(nowait=True)
+        requests = db.execute(statement).scalars().all()
 
-    statement = select(ReservationRequest).where(ReservationRequest.request_id.in_(request_id))
-    request = db.execute(statement).scalars().all()
-    if not request:
-        return {"status": "failed", "message": f"No request ID: {request_id}"}
-    request = request[0]
-    date_list = request.multiple_request_details.get(
-        "all_date", [request.date])
-    
-    detail_str = f"<li>Room: {request.room_name} | Date: {request.date}</li>"
-    if action.lower() == "approved":
-        request.admin_approved = action.capitalize()
-        for d_item in date_list:
-            if isinstance(d_item, str):
-                parsed_date = datetime.strptime(d_item, "%Y-%m-%d").date()
+        
+        if not requests:
+            return {"status": "failed", "message": f"No request ID: {request_id}"}
+        success = 0
+        for req in requests:
+            date_list = req.multiple_request_details.get("all_date", [req.date])
+            detail_str = f"<li>Room: {req.room_name} | Date: {req.date}</li>"
+            if action.lower() in ["approved", "rejected"] and req.admin_approved.lower() != "pending":
+                continue
+            if action.lower() == "cancel" and req.admin_approved.lower() == "pending":
+                continue
+            if action.lower() == "approved":
+                req.admin_approved = action.capitalize()
+                for d_item in date_list:
+                    if isinstance(d_item, str):
+                        parsed_date = datetime.strptime(d_item, "%Y-%m-%d").date()
+                    else:
+                        parsed_date = d_item
+                    db.add(ReservedData(
+                        reserved_id=req.request_id,
+                        owner=req.request_by,
+                        date=parsed_date,
+                        room_name=req.room_name,
+                        start_time=req.start_time,
+                        end_time=req.end_time,
+                        propose=req.propose,
+                        title=req.title,
+                    ))
+                    db.flush()
+                    clean_up_invalid_request(
+                        date=req.date,
+                        st=req.start_time,
+                        ed=req.end_time,
+                        room=req.room_name,
+                        id=req.request_id,
+                        db=db
+                    )
+                await create_event(req.request_id, db)
+                await send_email_approved(EmailModel(addresses=[req.request_by]), detail_str)
+            elif action.lower() == "cancel":
+                if req.admin_approved.lower() == "approved":
+                    await delete_calendar_events(req.request_id, db)
+                    db.execute(delete(ReservedData).where(ReservedData.reserved_id == req.request_id))
+                    db.flush()
+                db.execute(update(ReservationRequest).where(ReservationRequest.request_id == req.request_id).values({
+                    "rejected_reason": "",
+                    "admin_approved": "Pending"
+                }))
+                await send_email_unapproved(EmailModel(addresses=[req.request_by]), detail_str)
+
             else:
-                parsed_date = d_item
-            db.add(ReservedData(
-                reserved_id=request.request_id,
-                owner=request.request_by,
-                date=parsed_date,
-                room_name=request.room_name,
-                start_time=request.start_time,
-                end_time=request.end_time,
-                propose=request.propose,
-                title=request.title,
-            ))
-            clean_up_invalid_request(
-                date=request.date,
-                st=request.start_time,
-                ed=request.end_time,
-                room=request.room_name,
-                id=request.request_id,
-                db=db
-            )
-        try:
-            db.commit()
-            await create_event(request.request_id, db)
-            await send_email_approved(EmailModel(addresses=[request.request_by]), detail_str)
-            return {"status": "success", "message": f"{action} {request_id} request(s)"}
-        except Exception as e:
-            db.rollback()
-            raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
-
-    elif action.lower() == "cancel":
-        if request.admin_approved.lower() == "approved":
-            await delete_calendar_events(request_id[0], db)
-            db.execute(delete(ReservedData).where(ReservedData.reserved_id.in_(request_id)))
-        db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
-            "rejected_reason": "",
-            "admin_approved": "Pending"
-        }))
+                db.execute(update(ReservationRequest).where(ReservationRequest.request_id == req.request_id).values({
+                    "rejected_reason": f"{comment.reason}",
+                    "admin_approved": action.capitalize()
+                }).execution_options(synchronize_session=False))
+                await send_email_reject(EmailModel(addresses=[req.request_by]), comment.reason, detail_str)
+            success += 1
         db.commit()
-        await send_email_unapproved(EmailModel(addresses=[request.request_by]), detail_str)
-        return {"status": "success", "message": "Canceled and removed from calendar"}
-
-    else:
-        rejected = db.execute(update(ReservationRequest).where(ReservationRequest.request_id.in_(request_id)).values({
-            "rejected_reason": f"{comment.reason}",
-            "admin_approved": action.capitalize()
-        }).execution_options(synchronize_session=False))
-
-        try:
-            db.commit()
-            await send_email_reject(EmailModel(addresses=[request.request_by]), comment.reason, detail_str)
-            return {"status": "success", "message": f"{action} {rejected.rowcount} request(s)"}
-        except Exception as e:
-            db.rollback()
-        raise HTTPException(
-            status_code=500, detail=f"Database error: {str(e)}")
+        return {"status": "success", "message": f"Success {action} {success} request(s)!!"}
+    except OperationalError as e:
+        db.rollback()
+        raise HTTPException(status_code=409,detail= "This room is currently being updated by an admin. Please refresh this page to update")
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 
 @router.post('/edit/{room_name}')
