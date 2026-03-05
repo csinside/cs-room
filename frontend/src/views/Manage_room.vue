@@ -98,20 +98,67 @@
                       errors.type
                     }}</span>
                   </label>
-                  <select
-                    :class="[
-                      'form-select custom-input text-muted select-dropdown',
-                      errors.type ? 'border border-danger' : 'border-0',
-                    ]"
-                    v-model="form.type"
-                    @change="errors.type = ''"
-                  >
-                    <option value="" disabled selected>Type</option>
-                    <option value="Lecture">Lecture</option>
-                    <option value="Laboratory">Laboratory</option>
-                    <option value="Meeting">Meeting</option>
-                    <option value="Studio">Studio</option>
-                  </select>
+
+                  <div class="dropdown w-100">
+                    <button
+                      class="btn w-100 text-start d-flex justify-content-between align-items-center"
+                      :class="[
+                        'form-control custom-input',
+                        errors.type ? 'border border-danger' : 'border-0',
+                        !form.type ? 'text-muted' : 'text-dark',
+                      ]"
+                      type="button"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false"
+                    >
+                      <span>{{ form.type || "Type" }}</span>
+                      <i
+                        class="fas fa-chevron-down text-muted"
+                        style="font-size: 0.8rem"
+                      ></i>
+                    </button>
+
+                    <ul
+                      class="dropdown-menu w-100 shadow-lg border-0 mt-2 rounded-4 p-2"
+                    >
+                      <li>
+                        <a
+                          class="dropdown-item rounded px-3 py-2"
+                          href="#"
+                          @click.prevent="selectRoomType('Lecture')"
+                        >
+                          Lecture
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="dropdown-item rounded px-3 py-2"
+                          href="#"
+                          @click.prevent="selectRoomType('Laboratory')"
+                        >
+                          Laboratory
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="dropdown-item rounded px-3 py-2"
+                          href="#"
+                          @click.prevent="selectRoomType('Meeting')"
+                        >
+                          Meeting
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="dropdown-item rounded px-3 py-2"
+                          href="#"
+                          @click.prevent="selectRoomType('Studio')"
+                        >
+                          Studio
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -233,6 +280,11 @@ const form = ref({
 });
 
 const errors = ref({}); // เพิ่มตัวแปรสำหรับเก็บ Error
+
+const selectRoomType = (selectedType) => {
+  form.value.type = selectedType;
+  errors.value.type = ""; // เคลียร์ Error กรอบแดง
+};
 
 const is_edit_mode = computed(() => !!route.params.id);
 
@@ -677,5 +729,27 @@ const handleSubmit = async () => {
 
 .delete-file-btn:hover {
   transform: scale(1.1);
+}
+
+/* Custom Dropdown Items */
+.dropdown-menu .dropdown-item {
+  transition: background-color 0.2s;
+  color: #334155;
+  font-weight: 500;
+}
+
+.dropdown-menu .dropdown-item:active,
+.dropdown-menu .dropdown-item:focus {
+  background-color: #eff6ff !important; /* พื้นหลังสีฟ้าอ่อนตอนกด */
+  color: #4361ee !important; /* ตัวหนังสือสีน้ำเงินตอนกด */
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: #f1f5f9 !important; /* พื้นหลังสีเทาอ่อนตอนชี้ */
+}
+
+/* ลบกรอบสีฟ้าตอนคลิกปุ่ม Dropdown */
+.dropdown-toggle:focus {
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15) !important;
 }
 </style>
