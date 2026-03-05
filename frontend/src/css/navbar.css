@@ -170,8 +170,7 @@
   position: absolute;
   top: 70px;
   left: 0;
-  width: 880px;
-  height: 100vh;
+  width: 100%;
   background: #009fc2; /* Matches the theme */
   padding: 0;
   max-height: 0;
@@ -200,7 +199,7 @@
 }
 
 /* Breakpoint for Mobile (Tablet and down) */
-@media (max-width: 768px) {
+@media (max-width: 880px) {
   .desktop-menu {
     display: none !important; /* Hide standard links */
   }

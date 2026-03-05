@@ -82,7 +82,7 @@
           </div>
         </div>
 
-        <div class="description-card shadow-sm" style="height: 280px; max-width: 450px;">
+        <div class="description-card shadow-sm" style="height: 280px; max-width: 100%;">
           <div class="scroll-content">
             <p>{{ roomData.description || "No Details Provided" }}</p>
           </div>
@@ -1537,7 +1537,7 @@ const confirmRequest = async () => {
 .metal-ring {
   width: 14px;
   height: 55px;
-  background: linear-gradient(90deg, #9e9e9e 0%, #d4d4d4 50%, #757575 100%);
+  background: linear-gradient(90deg,#d4d4d4 100%);
   border-radius: 8px;
   box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
   z-index: 2;

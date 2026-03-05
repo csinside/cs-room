@@ -18,17 +18,21 @@
           <div class="col-12 col-lg-5">
             <h5 class="section-title mb-3">
               <i class="fas fa-folder-plus me-2"></i>Upload room photo
+              <span v-if="errors.images" class="text-red-500 text-sm">
+                {{ errors.images }}
+              </span>
             </h5>
 
             <div
               class="upload-zone d-flex flex-column justify-content-center align-items-center mb-3"
+              :class="{ 'border border-danger': errors.images }"
             >
               <div class="icon-circle mb-3">
                 <i class="fas fa-cloud-upload-alt text-white"></i>
               </div>
               <h6 class="fw-bold mb-1">Click or drag images to upload</h6>
               <small class="text-muted"
-                >PNG, JPG or JPEG (Max. 10MB per file)</small
+                >PNG, JPG or JPEG (Max. 2MB per file)</small
               >
               <input
                 type="file"
@@ -41,7 +45,9 @@
 
             <div class="file-list d-flex flex-column gap-2">
               <div
-                v-for="(file, index) in (is_edit_mode ? existedFile : uploadedFiles)"
+                v-for="(file, index) in is_edit_mode
+                  ? existedFile
+                  : uploadedFiles"
                 :key="index"
                 class="file-item d-flex align-items-center px-3 py-2"
               >
@@ -53,7 +59,7 @@
                 </button>
 
                 <span class="text-secondary text-truncate">{{
-                  typeof file === 'string' ? file : file.name 
+                  typeof file === "string" ? file : file.name
                 }}</span>
               </div>
             </div>
@@ -211,8 +217,8 @@ const isLoading = ref(false);
 const route = useRoute();
 const router = useRouter();
 const room_name = route.params.id;
-const targetFilesList = ref([])
-const hasNewFilesToAdd = ref(false)
+const targetFilesList = ref([]);
+const hasNewFilesToAdd = ref(false);
 
 const uploadedFiles = ref([]);
 const newFilesToUpload = ref([]);
@@ -246,11 +252,12 @@ const closeErrorModal = () => {
 };
 const fetchingExistFile = async () => {
   try {
-    const response = await api.get(`/room/get_all_images/${room_name}?name_only=true`)
-    existedFile.value = response.data
-  } catch {
-  }
-}
+    const response = await api.get(
+      `/room/get_all_images/${room_name}?name_only=true`,
+    );
+    existedFile.value = response.data;
+  } catch {}
+};
 
 // --- ฟังก์ชันดึงข้อมูลจาก API ---
 const fetchRoomData = async () => {
@@ -299,9 +306,9 @@ onMounted(() => {
 
 const removeFile = (index, file) => {
   if (is_edit_mode.value) {
-    if (typeof file === 'string') {
+    if (typeof file === "string") {
       existedFile.value.splice(index, 1);
-      targetFilesList.value.push(file); 
+      targetFilesList.value.push(file);
     } else {
       const newFileIndex = newFilesToUpload.value.indexOf(file);
       if (newFileIndex > -1) newFilesToUpload.value.splice(newFileIndex, 1);
@@ -316,12 +323,12 @@ const confirmRemoveFile = async () => {
   try {
     const deletion = targetFilesList.value.map(async (fileName) => {
       try {
-        console.log(fileName)
+        console.log(fileName);
         await api.delete(`/room/delete_image`, {
           params: {
             room_name: room_name,
-            image_name: fileName
-          }
+            image_name: fileName,
+          },
         });
         console.log(`Successfully deleted: ${fileName}`);
       } catch (err) {
@@ -338,13 +345,40 @@ const confirmRemoveFile = async () => {
 
 const handleFileUpload = (event) => {
   const files = Array.from(event.target.files);
-  if (is_edit_mode.value) {
-    hasNewFilesToAdd.value = true;
-    newFilesToUpload.value.push(...files);
-    existedFile.value.push(...files); 
+  const maxSizeBytes = 2 * 1024 * 1024; // 2MB ในหน่วย Bytes
+  const validFiles = [];
+  let hasError = false;
+
+  // วนลูปเช็คไฟล์แต่ละตัว
+  files.forEach((file) => {
+    if (file.size > maxSizeBytes) {
+      hasError = true;
+    } else {
+      validFiles.push(file);
+    }
+  });
+
+  // ถ้ามีไฟล์ที่ใหญ่เกินไป ให้แจ้ง Error
+  if (hasError) {
+    errors.value.images = "* Some files are larger than 2MB and were skipped.";
   } else {
-    uploadedFiles.value.push(...files);
+    // ถ้าผ่านหมด ให้ล้าง Error เดิมทิ้ง
+    errors.value.images = "";
   }
+
+  // นำเฉพาะไฟล์ที่ขนาดผ่านเกณฑ์ไปใช้งานต่อ
+  if (validFiles.length > 0) {
+    if (is_edit_mode.value) {
+      hasNewFilesToAdd.value = true;
+      newFilesToUpload.value.push(...validFiles);
+      existedFile.value.push(...validFiles);
+    } else {
+      uploadedFiles.value.push(...validFiles);
+    }
+  }
+
+  // รีเซ็ตค่าของ input file เผื่อกรณีที่ผู้ใช้เลือกลบไฟล์แล้วอยากอัปโหลดไฟล์ชื่อเดิมใหม่
+  event.target.value = "";
 };
 
 const clearAll = () => {
@@ -372,6 +406,14 @@ const validateForm = () => {
   if (!form.value.capacity || form.value.capacity <= 0)
     errors.value.capacity = "* Required";
 
+  const hasImages = is_edit_mode.value
+    ? existedFile.value.length > 0
+    : uploadedFiles.value.length > 0;
+
+  if (!hasImages) {
+    errors.value.images = "* Require at least 1 image";
+  }
+
   // ถ้าไม่มีคีย์ใดๆ ใน Object errors เลย แสดงว่าผ่าน
   return Object.keys(errors.value).length === 0;
 };
@@ -384,24 +426,28 @@ const handleSubmit = async () => {
 
   if (is_edit_mode.value) {
     try {
-        const response = await api.post(`/admin/edit/${route.params.id}`, {
+      const response = await api.post(`/admin/edit/${route.params.id}`, {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
-      
-      if (response.status >= 200 && response.status < 300 && hasNewFilesToAdd.value) {
-          if (newFilesToUpload.value.length > 0) {
-            const createdRoomName = form.value.name.trim().toUpperCase();
-            const formData = new FormData();
-            newFilesToUpload.value.forEach((file) => {
-              formData.append("upload_images", file);
-            });
-            await api.post(`/admin/add_images/${createdRoomName}`, formData, {
-              headers: { "Content-Type": "multipart/form-data" },
-            });
-          }
+
+      if (
+        response.status >= 200 &&
+        response.status < 300 &&
+        hasNewFilesToAdd.value
+      ) {
+        if (newFilesToUpload.value.length > 0) {
+          const createdRoomName = form.value.name.trim().toUpperCase();
+          const formData = new FormData();
+          newFilesToUpload.value.forEach((file) => {
+            formData.append("upload_images", file);
+          });
+          await api.post(`/admin/add_images/${createdRoomName}`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+        }
       }
       await confirmRemoveFile();
       successMessage.value = `Update ${form.value.type} Room ${form.value.name}`;
@@ -415,14 +461,14 @@ const handleSubmit = async () => {
     }
   } else {
     try {
-      targetFilesList.value = []
+      targetFilesList.value = [];
       const response = await api.post("/admin/add_room", {
         room_name: form.value.name,
         capacity: form.value.capacity,
         type: form.value.type,
         description: form.value.details,
       });
-      if (response.status >= 200 && response.status < 300 && hasNewFilesToAdd.value) {
+      if (response.status >= 200 && response.status < 300) {
         if (uploadedFiles.value.length > 0) {
           const createdRoomName = form.value.name.trim().toUpperCase();
           const formData = new FormData();
@@ -438,12 +484,14 @@ const handleSubmit = async () => {
       }
 
       if (response.status === 400) {
-        errorMessage.value = "Room name already exists. Please choose a different name.";
+        errorMessage.value =
+          "Room name already exists. Please choose a different name.";
         showErrorModal.value = true;
       }
     } catch (error) {
       console.error("Failed to create room:", error);
-      errorMessage.value = "Failed to create room. Please check if the room name already exists.";
+      errorMessage.value =
+        "Failed to create room. Please check if the room name already exists.";
       showErrorModal.value = true;
     } finally {
       isLoading.value = false;

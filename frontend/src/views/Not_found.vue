@@ -7,7 +7,7 @@
       </div>
 
       <h1 class="error-code">404</h1>
-      <h3 class="error-title">Room Not Found</h3>
+      <h3 class="error-title">Page Not Found</h3>
       <p class="error-description text-secondary">
         Sorry, we couldn't find the room or page you're looking for. <br />
         The link might be broken, or the page may have been removed.
