@@ -1252,6 +1252,9 @@ const confirmRequest = async () => {
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
       isSendingData.value = false;
+    } else {
+      alert("This room was just reserved by another user. Please refresh this page to update");
+      isSendingData.value = false;
     }
   } catch (error) {
     alert("Confirmation failed: " + error.response.message);

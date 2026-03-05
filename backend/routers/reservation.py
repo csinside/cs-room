@@ -116,7 +116,6 @@ async def clean_up_overlapping_request(req: ReservationConfirm, db: Session, id:
             .where(ReservedData.reserved_id.in_(overlapping_request_ids))
         )
 
-        db.commit()
         return {"status": "success", "message": f"Rejected {len(overlapping_request_ids)} full request series."}
 
     except Exception as e:
@@ -130,7 +129,7 @@ def get_room_conflicts(formData: ReservationForm, db: Session):
         ReservedData.room_name == formData.room_name,
         ReservedData.start_time < formData.end_time,
         ReservedData.end_time > formData.start_time
-    )
+    ).with_for_update(nowait=True)
 
     conflicts = db.execute(statement).scalars().all()
     return conflicts
@@ -253,54 +252,72 @@ async def confirm_request(
         current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
         user: User = Depends(get_current_user)):
-
-    role = user.role.lower()
-
-    if role == "admin":
-        p_status, a_status = "Approved", "Approved"
-    elif role == "professor":
-        p_status, a_status = "Approved", "Pending"
-    else:
-        p_status, a_status = "Pending", "Pending"
-
-    is_multiple_request = requests.more_details["request_size"] != 1
-
-    new_request = ReservationRequest(
-        request_by=current_user.cmu_email,
-        request_at=requests.request_at,
-        is_multiple_request=is_multiple_request,
-        multiple_request_details=requests.more_details if is_multiple_request else {},
-        title=requests.title,
-        propose=requests.propose,
-        room_name=requests.room_name,
-        date=requests.date,
-        start_time=requests.start_time,
-        end_time=requests.end_time,
-        professor_approved=p_status,
-        admin_approved=a_status,
-        rejected_reason="",
-        to_professor=requests.to_professor
-    )
-
-    db.add(new_request)
-    db.flush()
-    if role == "admin":
-        await clean_up_overlapping_request(requests, db, new_request.request_id)
-        for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
-            db.add(ReservedData(
-                reserved_id=new_request.request_id,
-                owner=user.cmu_email,
-                date=date_str,
-                room_name=requests.room_name,
-                start_time=requests.start_time,
-                end_time=requests.end_time,
-                propose=requests.propose,
-                title=requests.title,
-            ))
-            db.flush()
-        await create_event(new_request.request_id, db)
-
     try:
+        role = user.role.lower()
+        db.execute(select(RoomData).where(RoomData.room_name == requests.room_name).with_for_update(nowait=True))
+
+        if role == "admin":
+            p_status, a_status = "Approved", "Approved"
+        elif role == "professor":
+            p_status, a_status = "Approved", "Pending"
+        else:
+            p_status, a_status = "Pending", "Pending"
+
+        is_multiple_request = requests.more_details["request_size"] != 1
+        
+        if is_multiple_request and "all_date" in requests.more_details:
+            date_list = requests.more_details["all_date"]
+        else:
+            date_list = [requests.date.strftime("%Y-%m-%d") if not isinstance(requests.date, str) else requests.date]
+        conflict_check = select(ReservedData).where(
+            ReservedData.room_name == requests.room_name,
+            ReservedData.date.in_(date_list),
+            ReservedData.start_time < requests.end_time,
+            ReservedData.end_time > requests.start_time
+        )
+        existing_reservation = db.execute(conflict_check).scalars().first()
+        
+        if existing_reservation:
+            raise HTTPException(
+                status_code=409, 
+                detail="This room was just reserved by another user for this time slot. Please choose another time."
+            )
+
+        new_request = ReservationRequest(
+            request_by=current_user.cmu_email,
+            request_at=requests.request_at,
+            is_multiple_request=is_multiple_request,
+            multiple_request_details=requests.more_details if is_multiple_request else {},
+            title=requests.title,
+            propose=requests.propose,
+            room_name=requests.room_name,
+            date=requests.date,
+            start_time=requests.start_time,
+            end_time=requests.end_time,
+            professor_approved=p_status,
+            admin_approved=a_status,
+            rejected_reason="",
+            to_professor=requests.to_professor
+        )
+
+        db.add(new_request)
+        db.flush()
+        if role == "admin":
+            await clean_up_overlapping_request(requests, db, new_request.request_id)
+            for date_str in requests.more_details.get("all_date", [requests.date.strftime("%Y-%m-%d")]):
+                db.add(ReservedData(
+                    reserved_id=new_request.request_id,
+                    owner=user.cmu_email,
+                    date=date_str,
+                    room_name=requests.room_name,
+                    start_time=requests.start_time,
+                    end_time=requests.end_time,
+                    propose=requests.propose,
+                    title=requests.title,
+                ))
+                db.flush()
+            await create_event(new_request.request_id, db)
+
         db.commit()
         return {"status": "Success", "message": f"Send {requests.more_details['request_size']} request(s)"}
     except Exception as e:
