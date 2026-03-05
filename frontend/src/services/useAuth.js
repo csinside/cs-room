@@ -22,8 +22,9 @@ export function useAuth() {
 
       //localStorage.setItem('userRole', response.data.role);
       //localStorage.setItem('userName', response.data.username);
-      Cookies.set('userRole', response.data.role, { expires: 7 });
-      Cookies.set('userName', response.data.username, { expires: 7 });
+      Cookies.set('user_token', Cookies.get('user_token'), { expires: 7, secure: true, sameSite: 'strict' });
+      Cookies.set('userRole', response.data.role, { expires: 7, secure: true, sameSite: 'strict' });
+      Cookies.set('userName', response.data.username, { expires: 7, secure: true, sameSite: 'strict' });
     } catch (error) {
       console.error("Failed to fetch profile:", error);
       //logout();
