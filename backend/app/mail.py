@@ -22,6 +22,20 @@ def create_msg(recipients:list[str], subject:str, body:str):
 class EmailModel(BaseModel):
     addresses: list[str]
 
+async def send_email_new_reservation(emails: EmailModel, details_html: str):
+    emails_list = emails.addresses
+    html = f"""
+    <div>
+        <h2>CS-Room Notification</h2>
+        <p>You got new reservation request(s).</p>
+        <hr>
+        <p><strong>Reservation Details:</strong></p>
+        <ul>{details_html}</ul>
+    </div>
+    """
+    message = create_msg(recipients=emails_list, subject="CS-Room New Reservation Request", body=html)
+    await mailService.send_message(message)
+
 async def send_email_reject(emails: EmailModel, comment: str, details_html: str):
     emails_list = emails.addresses
     html = f"""

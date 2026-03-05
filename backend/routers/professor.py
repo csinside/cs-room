@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from datetime import date, time, datetime
 from app.authentication.users_handler import get_current_user
-from app.mail import mailService, create_msg, send_email_reject, EmailModel
+from app.mail import mailService, create_msg, send_email_reject, send_email_new_reservation, EmailModel
 
 def professor_only(user: User = Depends(get_current_user)):
     role = user.role
@@ -62,20 +62,24 @@ async def request_permit(
     details_str = ""
     for req in requests:
         req.professor_approved = action.capitalize()
+        email = req.request_by
         if comment.reason and action.lower() == "rejected":
             req.rejected_reason = comment.reason
-
-            email = req.request_by
             detail_str = f"<li>Room: {req.room_name} | Date: {req.date}</li>"
+        else:
+            detail_str = f"<li>Room: {req.room_name} | Date: {req.date}</li><li>By: {req.request_by}</li><li>Title: {req.title}</li><li>Purpose: {req.propose}</li>"
         success_ids.append(req.request_id)
 
     try:
         db.commit()
 
         # 3. Handle Email Notification if Rejected
+        email_payload = EmailModel(addresses=[email])
         if action.lower() == "rejected":
-            email_payload = EmailModel(addresses=[email])
             await send_email_reject(email_payload, comment.reason, detail_str)
+
+        else:
+            await send_email_new_reservation(email_payload, detail_str)
 
         return {"status": "success", "message": f"Requests {success_ids} set to {action}"}
     except Exception as e:
