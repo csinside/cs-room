@@ -167,7 +167,7 @@ professor_list = {
     "benjamas.p@cmu.ac.th": "Assistant Professor Benjamas Panyangam",
     "noparut.v@cmu.ac.th": "Dr. Noparut Vanitchanant",
     "kamonphop.s@cmu.ac.th": "Dr. Kamonphop Srisopha",
-    "kittipitch.k@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
+    "jankit@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
     "sitthichoke.s@cmu.ac.th": "Dr. Sitthichoke Subpaiboonkit"
 }
 
