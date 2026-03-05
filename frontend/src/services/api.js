@@ -1,4 +1,5 @@
 import axios from "axios";
+import Cookies from "js-cookie";
 import { useAuth } from "@/services/useAuth";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
@@ -10,7 +11,8 @@ const api = axios.create({
 
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem("user_token");
+        //const token = localStorage.getItem("user_token");
+        const token = Cookies.get("user_token");
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }

@@ -781,6 +781,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
+import Cookies from "js-cookie";
 const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 import LoadingScreen from "@/components/Loading_screen.vue";
@@ -797,7 +798,8 @@ const router = useRouter();
 const route = useRoute();
 const room_name = route.params.id || "";
 const roomImages = ref([]);
-const user_role = localStorage.getItem("userRole");
+//const user_role = localStorage.getItem("userRole");
+const user_role = Cookies.get("userRole");
 
 // --- Data ---
 const frequencyOptions = ["Daily", "Weekly", "Monthly", "Yearly"];
@@ -1217,7 +1219,8 @@ const handleRequest = async () => {
 
     const response = await api.post("/reservation/request_preview", payload, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("user_token")}`,
+        //Authorization: `Bearer ${localStorage.getItem("user_token")}`,
+        Authorization: `Bearer ${Cookies.get("user_token")}`,
       },
     });
     if (response.data.is_valid) {

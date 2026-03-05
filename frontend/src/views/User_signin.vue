@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuth } from "@/services/useAuth";
 import api from "@/services/api";
+import Cookies from "js-cookie";
 import Iridescence from "@/components/Iridescence.vue";
 import eyeOpen from "@/assets/eye-open.png";
 import eyeClose from "@/assets/eye-close.png";
@@ -68,9 +69,11 @@ const handle_signin = async () => {
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
-    localStorage.setItem("user_token", token);
+    //localStorage.setItem("user_token", token);
+    Cookies.set("user_token", token, { expires: 7, secure: true, sameSite: 'strict' });
+
     await fetchProfile();
-    await router.push("/dashboard"); // it didn't cathc up with fetchProfile
+    //await router.push("/dashboard"); // it didn't cathc up with fetchProfile
     window.location.href = "/dashboard"; // force to go to this url
   } catch (error) {
     console.error("Sign In Error:", error.response?.data);
@@ -94,7 +97,8 @@ const sign_in_with_github = () => {
 onMounted(async () => {
   //fetchProfile();
   // prevent already login
-  if (localStorage.getItem("user_token")) {
+  //if (localStorage.getItem("user_token")) {
+  if (Cookies.get("user_token")) {
     router.push("/dashboard");
     return;
   }
@@ -104,7 +108,8 @@ onMounted(async () => {
 
   if (urlToken) {
     // Perform the exact same steps as handleLogin success
-    localStorage.setItem("user_token", urlToken);
+    //localStorage.setItem("user_token", urlToken);
+    Cookies.set("user_token", urlToken, { expires: 7, secure: true, sameSite: 'strict' });
     await fetchProfile();
 
     // Optional: Clean the URL so the token doesn't linger

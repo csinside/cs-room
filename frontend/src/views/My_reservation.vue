@@ -789,6 +789,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import api from "@/services/api";
+import Cookies from "js-cookie";
 import { useAuth } from "@/services/useAuth";
 import LoadingScreen from "@/components/Loading_screen.vue";
 import PopUpAlert from "@/components/pop_up_alert.vue";
@@ -832,7 +833,8 @@ const setFilter = (status) => {
 };
 
 const fetchRequests = async () => {
-  const role = localStorage.getItem("userRole");
+  //const role = localStorage.getItem("userRole");
+  const role = Cookies.get("userRole");
   try {
     const response = await api.get("/users/my_request_list");
     requests.value = response.data;
@@ -1198,7 +1200,8 @@ const openConfirmModal = (item) => {
   form.value = {
     title: item.title,
     purpose: item.purpose || "-",
-    user_role: localStorage.getItem("userRole"),
+    //user_role: localStorage.getItem("userRole"),
+    user_role: Cookies.get("userRole"),
     to_professor: item.to_professor || "-",
     frequency: item.frequency || "Daily",
     every: item.every || 1,
@@ -1241,7 +1244,8 @@ const openEditModal = (item) => {
   form.value = {
     title: item.title,
     purpose: item.purpose || "",
-    user_role: localStorage.getItem("userRole"),
+    //user_role: localStorage.getItem("userRole"),
+    user_role: Cookies.get("userRole"),
     to_professor: item.to_professor || "",
     frequency: item.frequency || "Daily",
     every: item.every || 1,
@@ -1381,7 +1385,8 @@ const handleEditRequest = async () => {
     };
 
     const previewRes = await api.post("/reservation/request_preview", payload, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("user_token")}` },
+      //headers: { Authorization: `Bearer ${localStorage.getItem("user_token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("user_token")}` },
     });
     if (previewRes.data.is_valid) {
       const confirmRes = await api.post(

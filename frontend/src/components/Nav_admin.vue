@@ -137,6 +137,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
+import Cookies from "js-cookie";
 
 const router = useRouter();
 const { currentRole: authRole, currentUser, logout: authLogOut } = useAuth();
@@ -152,11 +153,13 @@ const closeMobileMenu = () => {
 // --- 1. จัดการเรื่อง Role และสถานะ Login ---
 // ดึงค่าจาก authRole (Shared State) ถ้าไม่มีให้เอาจาก localStorage
 const currentRole = computed(
-  () => authRole.value || localStorage.getItem("userRole") || "guest",
+  //() => authRole.value || localStorage.getItem("userRole") || "guest",
+  () => authRole.value || Cookies.get("userRole") || "guest",
 );
 
 const isLoggedIn = computed(() => {
-  return !!localStorage.getItem("user_token") && currentRole.value !== "guest";
+  //return !!localStorage.getItem("user_token") && currentRole.value !== "guest";
+  return !!Cookies.get("user_token") && currentRole.value !== "guest";
 });
 
 // --- 2. จัดการดึงชื่อและ Role เพื่อแสดงใน Dropdown (มี \n) ---
@@ -168,7 +171,8 @@ const userName = computed(() => {
     user: "STUDENT",
   };
 
-  const name = currentUser.value || localStorage.getItem("userName");
+  //const name = currentUser.value || localStorage.getItem("userName");
+  const name = currentUser.value || Cookies.get("userName");
   const roleLabel = labels[currentRole.value] || "GUEST";
 
   if (name) {
@@ -178,11 +182,14 @@ const userName = computed(() => {
 });
 
 const userProfileImage = computed(() => {
-  return localStorage.getItem("userProfileImage") || null;
+  //return localStorage.getItem("userProfileImage") || null;
+  return Cookies.get("userProfileImage") || null;
 });
 const userInitials = computed(() => {
-  const name = localStorage.getItem("userName");
-  const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  //const name = localStorage.getItem("userName");
+  //const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  const name = Cookies.get("userName");
+  const email = Cookies.get("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
 
   let text = name || email || "US"; // ถ้าไม่มีทั้งคู่ ให้ใช้คำว่า US (User)
   text = text.trim().toUpperCase();

@@ -443,6 +443,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import api from "@/services/api";
+import Cookies from "js-cookie";
 
 import allRoom from "@/moc-data/all_room.json";
 import allUser from "@/moc-data/user_request.json";
@@ -644,7 +645,8 @@ const selectedItem = ref(null);
 const selected_room_name = ref("");
 const isDeleteMode = ref(false);
 const previewData = ref([]);
-const user_role = localStorage.getItem("userRole").toLowerCase();
+//const user_role = localStorage.getItem("userRole").toLowerCase();
+const user_role = Cookies.get("userRole").toLowerCase();
 
 const form = ref({
   frequency: "",
@@ -719,7 +721,8 @@ const populateDetails = (item) => {
   form.value = {
     title: item.title,
     purpose: item.purpose || "-",
-    user_role: localStorage.getItem("userRole"),
+    //user_role: localStorage.getItem("userRole"),
+    user_role: Cookies.get("userRole"),
     to_professor: item.to_professor || "-",
     frequency: item.frequency || "Daily",
     every: item.every || 1,

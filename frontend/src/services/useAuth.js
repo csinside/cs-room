@@ -1,49 +1,29 @@
-//// src/composables/useAuth.js
-//import { ref } from 'vue';
-//import api from "@/services/api";
-//
-//// สร้างตัวแปร Global State (อยู่นอก function เพื่อให้ค่าคงที่แม้เปลี่ยนหน้า)
-//
-//const currentRole = ref(localStorage.getItem('userRole') || 'guest');
-//
-//export function useAuth() {
-//  const setRole = async(role) => {
-//
-//    const response = await api.post("/profile")
-//
-//    currentRole.value = role;
-//    if (role) {
-//      localStorage.setItem('userRole', role);
-//    } else {
-//      localStorage.removeItem('userRole');
-//    }
-//  };
-//
-//  return {
-//    currentRole,
-//    setRole
-//  };
-//}
-
 import { ref } from 'vue';
 import api from "@/services/api";
+import Cookies from "js-cookie";
 
-const currentRole = ref(localStorage.getItem('userRole') || 'guest');
-const currentUser = ref(null); // Store the full user object (email, role, etc.)
+//const currentRole = ref(localStorage.getItem('userRole') || 'guest');
+//const currentUser = ref(null); // Store the full user object (email, role, etc.)
+
+const currentRole = ref(Cookies.get('userRole') || 'guest');
+const currentUser = ref(Cookies.get('userName') || null);
 
 export function useAuth() {
 
   const fetchProfile = async () => {
     try {
       // Check if token exists before calling API
-      if (!localStorage.getItem('user_token')) return;
+      //if (!localStorage.getItem('user_token')) return;
+      if (!Cookies.get('user_token')) return;
 
       const response = await api.get("/users/profile"); // Match the backend GET
       currentUser.value = response.data.username;
       currentRole.value = response.data.role;
 
-      localStorage.setItem('userRole', response.data.role);
-      localStorage.setItem('userName', response.data.username);
+      //localStorage.setItem('userRole', response.data.role);
+      //localStorage.setItem('userName', response.data.username);
+      Cookies.set('userRole', response.data.role, { expires: 7 });
+      Cookies.set('userName', response.data.username, { expires: 7 });
     } catch (error) {
       console.error("Failed to fetch profile:", error);
       //logout();
@@ -51,9 +31,14 @@ export function useAuth() {
   };
 
   const logout = () => {
-    localStorage.removeItem('user_token');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userName');
+    //localStorage.removeItem('user_token');
+    //localStorage.removeItem('userRole');
+    //localStorage.removeItem('userName');
+
+    Cookies.remove('user_token');
+    Cookies.remove('userRole');
+    Cookies.remove('userName');
+
     currentUser.value = null;
     currentRole.value = 'guest';
   };

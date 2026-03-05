@@ -6,6 +6,7 @@ import api from "@/services/api";
 import Iridescence from "@/components/Iridescence.vue";
 import eyeOpen from "@/assets/eye-open.png";
 import eyeClose from "@/assets/eye-close.png";
+import Cookies from "js-cookie";
 
 const router = useRouter();
 const loading = ref(false);
@@ -70,7 +71,8 @@ const handle_signup = async () => {
 
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
-    localStorage.setItem("user_token", token);
+    //localStorage.setItem("user_token", token);
+    Cookies.set("user_token", token, { expires: 7, secure: true, sameSite: 'strict' });
     await fetchProfile();
     await router.push("/dashboard");
     window.location.href = "/dashboard";
@@ -94,7 +96,8 @@ const sign_in_with_github = () => {
 
 onMounted(() => {
   //fetchProfile();
-  if (localStorage.getItem("user_token")) {
+  //if (localStorage.getItem("user_token")) {
+  if (Cookies.get("user_token")) {
     router.push("/dashboard");
     return;
     //window.location.href = "/dashboard"; // force to go to this url

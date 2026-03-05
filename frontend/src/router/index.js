@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import Cookies from "js-cookie";
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
@@ -85,7 +86,8 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const userRole = localStorage.getItem('userRole') || 'guest';
+  //const userRole = localStorage.getItem('userRole') || 'guest';
+  const userRole = Cookies.get('userRole') || 'guest';
 
   // 1. ถ้าหน้านี้ต้องการ role 'admin' แต่คนเข้าไม่ใช่ admin
   if (to.meta.role === 'admin' && userRole !== 'admin') {

@@ -116,6 +116,7 @@
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
+import Cookies from "js-cookie";
 
 const router = useRouter();
 const { currentRole: authRole, logout: authLogOut } = useAuth();
@@ -130,12 +131,14 @@ const closeMobileMenu = () => {
 };
 
 // --- 1. จัดการเรื่อง Role และสถานะ Login ---
-const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
+//const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
+const userRoleRef = ref(Cookies.get("userRole") || "guest");
 const currentRole = computed(() => authRole?.value || userRoleRef.value);
 
 const isLoggedIn = computed(() => {
   return (
-    localStorage.getItem("user_token") ||
+    //localstorage.getitem("user_token") ||
+    Cookies.get("user_token") ||
     (currentRole.value && currentRole.value !== "guest")
   );
 });
@@ -149,7 +152,8 @@ const userName = computed(() => {
     user: "STUDENT",
   };
 
-  const userNameFromStorage = localStorage.getItem("userName");
+  //const userNameFromStorage = localStorage.getItem("userName");
+  const userNameFromStorage = Cookies.get("userName");
   const roleLabel = labels[currentRole.value] || "PROFESSOR";
 
   // ถ้ามีชื่อในระบบ ให้แสดง Role ขึ้นบรรทัดใหม่ตามด้วยชื่อ
@@ -162,11 +166,14 @@ const userName = computed(() => {
 });
 
 const userProfileImage = computed(() => {
-  return localStorage.getItem("userProfileImage") || null;
+  //return localStorage.getItem("userProfileImage") || null;
+  return Cookies.get("userProfileImage") || null;
 });
 const userInitials = computed(() => {
-  const name = localStorage.getItem("userName");
-  const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  //const name = localStorage.getItem("userName");
+  //const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  const name = Cookies.get("userName");
+  const email = Cookies.get("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
 
   let text = name || email || "US"; // ถ้าไม่มีทั้งคู่ ให้ใช้คำว่า US (User)
   text = text.trim().toUpperCase();

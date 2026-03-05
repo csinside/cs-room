@@ -138,6 +138,7 @@
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/services/useAuth";
+import Cookies from "js-cookie";
 
 const router = useRouter();
 const { logout: authLogOut } = useAuth();
@@ -154,10 +155,12 @@ const closeMobileMenu = () => {
 
 // computed is a vue reactive function
 const isLoggedIn = computed(() => {
-  return localStorage.getItem("userRole") && currentRole.value !== "guest";
+  //return localStorage.getItem("userRole") && currentRole.value !== "guest";
+  return Cookies.get("userRole") && currentRole.value !== "guest";
 });
 
-const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
+//const userRoleRef = ref(localStorage.getItem("userRole") || "guest");
+const userRoleRef = ref(Cookies.get("userRole") || "guest");
 const currentRole = computed(() => userRoleRef.value);
 
 // This is reactive! As soon as fetchProfile() finishes,
@@ -170,7 +173,8 @@ const userName = computed(() => {
     user: "STUDENT",
   };
 
-  const userNameFromStorage = localStorage.getItem("userName");
+  //const userNameFromStorage = localStorage.getItem("userName");
+  const userNameFromStorage = Cookies.get("userName");
   const roleLabel = labels[currentRole.value];
 
   if (userNameFromStorage) {
@@ -179,11 +183,14 @@ const userName = computed(() => {
   return roleLabel || "GUEST";
 });
 const userProfileImage = computed(() => {
-  return localStorage.getItem("userProfileImage") || null;
+  //return localStorage.getItem("userProfileImage") || null;
+  return Cookies.get("userProfileImage") || null;
 });
 const userInitials = computed(() => {
-  const name = localStorage.getItem("userName");
-  const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  //const name = localStorage.getItem("userName");
+  //const email = localStorage.getItem("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
+  const name = Cookies.get("userName");
+  const email = Cookies.get("userEmail"); // เผื่อกรณีไม่มีชื่อ ให้ใช้อีเมลแทน
 
   let text = name || email || "US"; // ถ้าไม่มีทั้งคู่ ให้ใช้คำว่า US (User)
   text = text.trim().toUpperCase();
