@@ -1,8 +1,8 @@
 <template>
   <div class="page-container pt-5 position-relative">
     <LoadingScreen
-      :isLoading="isLoading"
-      message="Loading Data . . ."
+      :isLoading="isLoading || isDeleting"
+      :message="loadingMessage"
       mode="spin"
       speed="4s"
     />
@@ -321,6 +321,7 @@
       @close="showDeleteModal = false"
       @confirm="confirmDeleteAction"
     >
+
       <div class="room-list-scroll custom-scroll mb-3">
         <div
           v-for="(room, index) in roomsToDelete"
@@ -347,6 +348,8 @@ import PopUpAlert from '@/components/pop_up_alert.vue';
 import duckDot from "@/assets/duck-dot.png";
 import duckSleep from "@/assets/duck-sleep.png";
 const isLoading = ref(true); 
+const isDeleting = ref(false);
+const loadingMessage = computed(() => isDeleting.value ? 'Deleting...' : 'Loading Rooms...');
 
 const router = useRouter();
 const { currentRole } = useAuth();
@@ -572,15 +575,20 @@ const deleteSingle = (room_name) => {
 };
 
 const confirmDeleteAction = async () => {
+  isDeleting.value = true;
+  showDeleteModal.value = false;
   try {
     await Promise.all(roomsToDelete.value.map((name) => api.delete(`/admin/${name}`)));
     await fetchRooms();
     cancelSelection();
-    showDeleteModal.value = false;
     roomsToDelete.value = [];
   } catch (error) {
+    alert("Failed to delete room(s). Please try again.");
     console.error("Failed to delete:", error);
   }
+  finally {
+      isDeleting.value = false;
+    }
 };
 
 onMounted( async () => {

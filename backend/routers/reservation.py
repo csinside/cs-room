@@ -319,10 +319,13 @@ async def confirm_request(
                 db.flush()
             await create_event(new_request.request_id, db)
 
-        detail_str = f"<li>Room: {requests.room_name} | Date: {requests.date}</li><li>By: {user.cmu_email}</li><li>Title: {requests.title}</li><li>Purpose: {requests.propose}</li>"
-        await send_email_new_reservation(EmailModel(addresses=[requests.to_professor]), detail_str)
+        else:
+            detail_str = f"<li>Room: {requests.room_name} | Date: {requests.date}</li><li>By: {user.cmu_email}</li><li>Title: {requests.title}</li><li>Purpose: {requests.propose}</li>"
+            await send_email_new_reservation(EmailModel(addresses=[requests.to_professor]), detail_str)
+        
         db.commit()
         return {"status": "Success", "message": f"Send {requests.more_details['request_size']} request(s)"}
     except Exception as e:
         db.rollback()
-        return {"status": "failed", "message": str(e)}
+        # return {"status": "failed", "message": str(e)}
+        raise HTTPException(status_code=500, detail=str(e))

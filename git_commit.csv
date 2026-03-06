@@ -1,0 +1,765 @@
+107a2f0,Nanthiphat,2026-03-05,chore(user api): use mock cmu_mail for Dr. Kittipitch,1,1,backend/routers/users.py
+5e90442,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & user],63,46,backend/routers/reservation.py
+5e90442,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & user],3,0,frontend/src/views/Room_detail.vue
+f0c2753,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & admin],70,68,backend/routers/admin.py
+f0c2753,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & admin],8,1,frontend/src/views/Approval_request.vue
+243c61f,Nanthiphat,2026-03-04,fixed(Manage_room): Delete/Insert bugs,32,14,frontend/src/views/Manage_room.vue
+19861dc,Nanthiphat,2026-03-04,feat(Manage_room): Delete/Insert images,59,7,frontend/src/views/Manage_room.vue
+eb3c89b,Nanthiphat,2026-03-04,feat(front): Handle new image api,16,3,frontend/src/views/Dashboard.vue
+eb3c89b,Nanthiphat,2026-03-04,feat(front): Handle new image api,2,3,frontend/src/views/Room_detail.vue
+68bc582,Nanthiphat,2026-03-04,feat(Room image api): handle new image url,33,12,backend/routers/admin.py
+68bc582,Nanthiphat,2026-03-04,feat(Room image api): handle new image url,30,25,backend/routers/room.py
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,1,1,backend/Dockerfile
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,2,0,backend/app/config.py
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,3,4,backend/app/db/models.py
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,9,4,backend/requirements.txt
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,58,supabase/migrations/20260223133518_initial_models.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,1,supabase/migrations/20260223142125_add_to_professor_column.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,8,supabase/migrations/20260223143246_ChangeForeignKey.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,8,supabase/migrations/20260223143519_ChangeForeignKeyAgain.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,3,supabase/migrations/20260224141419_update_room_images_to_bytes.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,5,supabase/migrations/20260224144827_update_room_images_col.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,10,supabase/migrations/20260227121414_roomImage_relations_change.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,18,supabase/migrations/20260227160850_add_google_calendar.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,30,supabase/migrations/20260301094102_update_calendar.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,0,3,supabase/migrations/20260301102245_remove_calendar_id_from_events.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,88,0,supabase/migrations/20260304081447_create_new_project.sql
+5a86432,Nanthiphat,2026-03-04,feat(DB): use database bucket to store images,2,0,supabase/migrations/20260304140540_remove_imagedata_column.sql
+3d05969,patchar1948,2026-03-04,feat(manage-room): add error handling with PopUpAlert for room update and creation failures,24,7,frontend/src/views/Manage_room.vue
+4ab66e9,patchar1948,2026-03-04,feat(signin/signup): add form validation for email and password fields,43,4,frontend/src/views/User_signin.vue
+4ab66e9,patchar1948,2026-03-04,feat(signin/signup): add form validation for email and password fields,53,7,frontend/src/views/User_signup.vue
+79b31f8,patchar1948,2026-03-04,feat(nav): add user profile image handling and default avatar display,36,3,frontend/src/components/Nav_admin.vue
+79b31f8,patchar1948,2026-03-04,feat(nav): add user profile image handling and default avatar display,36,4,frontend/src/components/Nav_teacher.vue
+79b31f8,patchar1948,2026-03-04,feat(nav): add user profile image handling and default avatar display,25,2,frontend/src/components/Nav_user.vue
+79b31f8,patchar1948,2026-03-04,feat(nav): add user profile image handling and default avatar display,18,1,frontend/src/css/navbar.css
+be2ccad,patchar1948,2026-03-04,feat(navbar): enhance dropdown item styles for active and hover states,18,0,frontend/src/css/navbar.css
+0a0b5af,patchar1948,2026-03-04,chore(navbar): remove unused notification dropdown styles,0,17,frontend/src/css/navbar.css
+fd15b68,patchar1948,2026-03-04,feat(nav): implement responsive mobile menu and update styles,74,6,frontend/src/components/Nav_admin.vue
+fd15b68,patchar1948,2026-03-04,feat(nav): implement responsive mobile menu and update styles,66,5,frontend/src/components/Nav_teacher.vue
+fd15b68,patchar1948,2026-03-04,feat(nav): implement responsive mobile menu and update styles,52,9,frontend/src/components/Nav_user.vue
+fd15b68,patchar1948,2026-03-04,feat(nav): implement responsive mobile menu and update styles,68,1,frontend/src/css/navbar.css
+234bff9,patchar1948,2026-03-04,feat(Manage_room): add alert for duplicate room name on submit,5,0,frontend/src/views/Manage_room.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,184,0,frontend/src/components/pop_up_alert.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,8,114,frontend/src/views/Approval_request.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,23,112,frontend/src/views/Dashboard.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,11,112,frontend/src/views/Manage_room.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,8,114,frontend/src/views/My_reservation.vue
+195f957,sin0105,2026-03-04,feat(frontend): make component of alert pop up,21,112,frontend/src/views/Room_detail.vue
+44f4978,sin0105,2026-03-04,chore(fix): reponsive for my reservation and approval request,0,0,frontend/src/components/pop_up_alert.vue
+44f4978,sin0105,2026-03-04,chore(fix): reponsive for my reservation and approval request,17,2,frontend/src/views/Approval_request.vue
+44f4978,sin0105,2026-03-04,chore(fix): reponsive for my reservation and approval request,8,0,frontend/src/views/My_reservation.vue
+1f88294,sin0105,2026-03-04,chore(fix): fix loading picture overlab and change duck icon,28,3,frontend/src/views/Room_detail.vue
+cecdd1f,sin0105,2026-03-04,chore(fix): fix list of picture of manage room,16,5,frontend/src/views/Manage_room.vue
+8679955,sin0105,2026-03-04,feat(frontend): redesign format of room detail,0,0,"Icon\r"
+8679955,sin0105,2026-03-04,feat(frontend): redesign format of room detail,2,4,frontend/src/components/Loading_screen.vue
+8679955,sin0105,2026-03-04,feat(frontend): redesign format of room detail,7,2,frontend/src/views/Dashboard.vue
+8679955,sin0105,2026-03-04,feat(frontend): redesign format of room detail,742,588,frontend/src/views/Room_detail.vue
+8679955,sin0105,2026-03-04,feat(frontend): redesign format of room detail,0,171,frontend/src/views/Test.vue
+bc662ad,Nanthiphat,2026-03-03,fixed(google cal): forgot await,1,1,backend/routers/admin.py
+f4d6280,sin0105,2026-03-03,chore(picture): add new icon duck sleep,1,1,frontend/src/views/Dashboard.vue
+f4d6280,sin0105,2026-03-03,chore(picture): add new icon duck sleep,11,2,frontend/src/views/Not_found.vue
+f4d6280,sin0105,2026-03-03,chore(picture): add new icon duck sleep,9,7,frontend/src/views/Room_detail.vue
+3dbf21f,Nanthiphat,2026-03-03,chore(google calendar): Handle multiple user's request,2,2,backend/routers/admin.py
+3dbf21f,Nanthiphat,2026-03-03,chore(google calendar): Handle multiple user's request,40,36,backend/routers/google_cal.py
+3dbf21f,Nanthiphat,2026-03-03,chore(google calendar): Handle multiple user's request,5,5,backend/routers/reservation.py
+3dbf21f,Nanthiphat,2026-03-03,chore(google calendar): Handle multiple user's request,3,3,backend/routers/users.py
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,2,3,Readme.md
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,4,3,frontend/src/components/Nav_admin.vue
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,2,2,frontend/src/components/Nav_teacher.vue
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,2,2,frontend/src/components/Nav_user.vue
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,12,18,frontend/src/router/index.js
+e258131,sin0105,2026-03-03,feat(frontend): restrict access rights,300,0,frontend/src/views/Calendar.vue
+3f27eec,sin0105,2026-03-03,feat(frontend): redesign calendar,1,0,frontend/src/assets/google-cal.svg
+3f27eec,sin0105,2026-03-03,feat(frontend): redesign calendar,0,63,frontend/src/views/Main_Calendar.vue
+3f27eec,sin0105,2026-03-03,feat(frontend): redesign calendar,1,1,frontend/src/views/Not_found.vue
+3f27eec,sin0105,2026-03-03,feat(frontend): redesign calendar,0,62,frontend/src/views/Personal_calendar.vue
+411d3e2,nacs-970,2026-03-03,feat(email-noti): add working email notification for reject/approval,48,0,backend/app/mail.py
+411d3e2,nacs-970,2026-03-03,feat(email-noti): add working email notification for reject/approval,12,18,backend/routers/admin.py
+411d3e2,nacs-970,2026-03-03,feat(email-noti): add working email notification for reject/approval,1,1,backend/routers/auth.py
+411d3e2,nacs-970,2026-03-03,feat(email-noti): add working email notification for reject/approval,13,2,backend/routers/professor.py
+b4ac7e8,sin0105,2026-03-03,chore(README): add gif for README,5,5,Readme.md
+b4ac7e8,sin0105,2026-03-03,chore(README): add gif for README,1,0,frontend/src/components/Loading_screen.vue
+b4ac7e8,sin0105,2026-03-03,chore(README): add gif for README,7,2,frontend/src/views/Dashboard.vue
+d8f59e9,sin0105,2026-03-03,chore(README): add infomation for README,40,0,Readme.md
+29d9e7d,Nanthiphat,2026-03-03,chore(Google Calendar): access google credentials via .env,9,0,.env.example
+29d9e7d,Nanthiphat,2026-03-03,chore(Google Calendar): access google credentials via .env,1,2,backend/app/config.py
+29d9e7d,Nanthiphat,2026-03-03,chore(Google Calendar): access google credentials via .env,20,22,backend/routers/google_cal.py
+5dbbfdf,patchar1948,2026-03-02,feat: update page-container styles for consistent layout and improved overflow handling,3,2,frontend/src/views/Approval_request.vue
+5dbbfdf,patchar1948,2026-03-02,feat: update page-container styles for consistent layout and improved overflow handling,3,2,frontend/src/views/Dashboard.vue
+5dbbfdf,patchar1948,2026-03-02,feat: update page-container styles for consistent layout and improved overflow handling,1,1,frontend/src/views/Main_Calendar.vue
+5dbbfdf,patchar1948,2026-03-02,feat: update page-container styles for consistent layout and improved overflow handling,77,48,frontend/src/views/Manage_room.vue
+5dbbfdf,patchar1948,2026-03-02,feat: update page-container styles for consistent layout and improved overflow handling,3,2,frontend/src/views/My_reservation.vue
+b6493d6,patchar1948,2026-03-02,feat(manage_room): add loading screen during room data submission and disable floor selection input,21,11,frontend/src/views/Manage_room.vue
+1d2923c,patchar1948,2026-03-02,feat(manage_room): add success modal for room creation and update notifications,129,3,frontend/src/views/Manage_room.vue
+1d2923c,patchar1948,2026-03-02,feat(manage_room): add success modal for room creation and update notifications,1,0,frontend/src/views/User_signup.vue
+b99f471,patchar1948,2026-03-02,feat(manage_room): reorder submit button and clean up fetchRoomData error handling,13,15,frontend/src/views/Manage_room.vue
+976f2d7,patchar1948,2026-03-02,feat(manage_room): add minimum capacity validation to room form,1,0,frontend/src/views/Manage_room.vue
+5a016de,patchar1948,2026-03-02,feat(frontend): add 404 route and improve error handling in room views,5,0,frontend/src/router/index.js
+5a016de,patchar1948,2026-03-02,feat(frontend): add 404 route and improve error handling in room views,31,142,frontend/src/views/Manage_room.vue
+5a016de,patchar1948,2026-03-02,feat(frontend): add 404 route and improve error handling in room views,138,48,frontend/src/views/Room_detail.vue
+12ac3f0,nacs-970,2026-03-02,feat(room_detail) : fetch all image for that room,2,0,.env.example
+12ac3f0,nacs-970,2026-03-02,feat(room_detail) : fetch all image for that room,18,7,backend/routers/room.py
+12ac3f0,nacs-970,2026-03-02,feat(room_detail) : fetch all image for that room,2,2,frontend/src/views/Dashboard.vue
+12ac3f0,nacs-970,2026-03-02,feat(room_detail) : fetch all image for that room,33,0,frontend/src/views/Room_detail.vue
+87eab56,patchar1948,2026-03-02,feat(frontend): add 404 Not Found page and update room form validation,5,0,frontend/src/router/index.js
+87eab56,patchar1948,2026-03-02,feat(frontend): add 404 Not Found page and update room form validation,14,11,frontend/src/views/Manage_room.vue
+87eab56,patchar1948,2026-03-02,feat(frontend): add 404 Not Found page and update room form validation,110,0,frontend/src/views/Not_found.vue
+50acd2a,sin0105,2026-03-02,chore(frontend): fix lenght purpose,1,1,frontend/src/views/Approval_request.vue
+50acd2a,sin0105,2026-03-02,chore(frontend): fix lenght purpose,1,1,frontend/src/views/My_reservation.vue
+50acd2a,sin0105,2026-03-02,chore(frontend): fix lenght purpose,5,2,frontend/src/views/Room_detail.vue
+cbdd1f8,patchar1948,2026-03-02,feat(admin): add validation for room edits to prevent changes on pending reservations feat(Dashboard): update room image fetching logic and improve error handling fix(ManageRoom): adjust button styles and update alert messages for better UX,44,6,backend/routers/admin.py
+cbdd1f8,patchar1948,2026-03-02,feat(admin): add validation for room edits to prevent changes on pending reservations feat(Dashboard): update room image fetching logic and improve error handling fix(ManageRoom): adjust button styles and update alert messages for better UX,4,26,frontend/src/views/Dashboard.vue
+cbdd1f8,patchar1948,2026-03-02,feat(admin): add validation for room edits to prevent changes on pending reservations feat(Dashboard): update room image fetching logic and improve error handling fix(ManageRoom): adjust button styles and update alert messages for better UX,9,6,frontend/src/views/Manage_room.vue
+e647c9f,sin0105,2026-03-02,chore(frontend): change ui capacity icon & paddding calendar,3,3,backend/routers/auth.py
+e647c9f,sin0105,2026-03-02,chore(frontend): change ui capacity icon & paddding calendar,15,13,frontend/src/views/Main_Calendar.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,1,1,frontend/index.html
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,51,28,frontend/src/components/Loading_screen.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,2,2,frontend/src/views/Approval_request.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,1,1,frontend/src/views/Dashboard.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,1,1,frontend/src/views/Main_Calendar.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,1,1,frontend/src/views/My_reservation.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,1,1,frontend/src/views/Personal_calendar.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,169,31,frontend/src/views/Room_detail.vue
+9af20a2,sin0105,2026-03-02,feat(frontend): change loading, web icon, flex of card reservation & add pop up time overlap,10,10,frontend/src/views/Verify.vue
+e91cef2,Nanthiphat,2026-03-01,fixed(room API): handle str type.,2,0,backend/routers/room.py
+bd01ef6,Nanthiphat,2026-03-01,chore(SSO): google calendar for sso user,4,2,backend/routers/auth.py
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,93,0,frontend/src/components/Loading_screen.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,2,2,frontend/src/components/Nav_admin.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,2,2,frontend/src/components/Nav_teacher.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,2,2,frontend/src/components/Nav_user.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,4,10,frontend/src/router/index.js
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,87,50,frontend/src/views/Approval_request.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,0,48,frontend/src/views/Calendar.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,15,3,frontend/src/views/Dashboard.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,61,0,frontend/src/views/Main_Calendar.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,0,3,frontend/src/views/My_calendar.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,70,19,frontend/src/views/My_reservation.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,7,3,frontend/src/views/Personal_calendar.vue
+e9bf144,Nanthiphat,2026-03-01,feat(frontend): Loading Screen,752,310,frontend/src/views/Room_detail.vue
+be269fd,Nanthiphat,2026-03-01,chore(Google Cal): Protect API. Admin only,3,1,backend/routers/google_cal.py
+60d22ee,Nanthiphat,2026-03-01,fixed(Google Cal): Remove unused column,71,2,backend/routers/google_cal.py
+c8b4792,Nanthiphat,2026-03-01,feat(Google API):Add Delete function,73,0,backend/routers/google_cal.py
+382da7b,Nanthiphat,2026-03-01,chore(Google Cal): New page for personal calendar && sync data with master calendar,6,0,frontend/src/router/index.js
+382da7b,Nanthiphat,2026-03-01,chore(Google Cal): New page for personal calendar && sync data with master calendar,58,0,frontend/src/views/Personal_calendar.vue
+382da7b,Nanthiphat,2026-03-01,chore(Google Cal): New page for personal calendar && sync data with master calendar,10,0,frontend/src/views/Room_detail.vue
+8445aad,Nanthiphat,2026-03-01,Update(Google Cal): Personal Calendar, Room's Calendar, Master Calendar,13,26,backend/routers/admin.py
+8445aad,Nanthiphat,2026-03-01,Update(Google Cal): Personal Calendar, Room's Calendar, Master Calendar,3,0,backend/routers/auth.py
+8445aad,Nanthiphat,2026-03-01,Update(Google Cal): Personal Calendar, Room's Calendar, Master Calendar,183,77,backend/routers/google_cal.py
+8445aad,Nanthiphat,2026-03-01,Update(Google Cal): Personal Calendar, Room's Calendar, Master Calendar,5,37,backend/routers/reservation.py
+8445aad,Nanthiphat,2026-03-01,Update(Google Cal): Personal Calendar, Room's Calendar, Master Calendar,8,22,backend/routers/users.py
+0af7b30,Nanthiphat,2026-03-01,Update(DB): Update table for google event id,12,5,backend/app/db/models.py
+0af7b30,Nanthiphat,2026-03-01,Update(DB): Update table for google event id,30,0,supabase/migrations/20260301094102_update_calendar.sql
+0af7b30,Nanthiphat,2026-03-01,Update(DB): Update table for google event id,3,0,supabase/migrations/20260301102245_remove_calendar_id_from_events.sql
+839d667,sin0105,2026-03-01,chore(dashboard): decorate alert,8,4,frontend/src/views/Approval_request.vue
+839d667,sin0105,2026-03-01,chore(dashboard): decorate alert,2,2,frontend/src/views/Manage_room.vue
+9e95a08,sin0105,2026-03-01,chore(frontend): change background picture of form search,167,23,frontend/src/views/Dashboard.vue
+b2b3e55,sin0105,2026-03-01,feat(forntend): change eye icon,7,4,frontend/src/views/User_signin.vue
+b2b3e55,sin0105,2026-03-01,feat(forntend): change eye icon,7,1,frontend/src/views/User_signup.vue
+7b89394,sin0105,2026-03-01,feat(frontend): finish verify page,39,10,frontend/src/components/Nav_user.vue
+7b89394,sin0105,2026-03-01,feat(frontend): finish verify page,357,4,frontend/src/views/Verify.vue
+9d70b1a,sin0105,2026-03-01,feat(frontend): change page icon and title,2,1,frontend/index.html
+5aa664f,sin0105,2026-03-01,chore(dashboard): fix time,2,2,frontend/src/css/navbar.css
+5aa664f,sin0105,2026-03-01,chore(dashboard): fix time,3,3,frontend/src/views/Dashboard.vue
+14e1f42,Nanthiphat,2026-03-01,Update(Master Calendar): Sync all event into one calendar,2,0,backend/app/config.py
+14e1f42,Nanthiphat,2026-03-01,Update(Master Calendar): Sync all event into one calendar,2,1,backend/app/main.py
+14e1f42,Nanthiphat,2026-03-01,Update(Master Calendar): Sync all event into one calendar,56,4,backend/routers/google_cal.py
+14e1f42,Nanthiphat,2026-03-01,Update(Master Calendar): Sync all event into one calendar,47,2,frontend/src/views/Calendar.vue
+ac57039,sin0105,2026-03-01,chore(change): change C to c,4,3,frontend/src/router/index.js
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,3,0,frontend/src/components/Nav_admin.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,3,0,frontend/src/components/Nav_teacher.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,3,0,frontend/src/components/Nav_user.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,11,0,frontend/src/router/index.js
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,1,1,frontend/src/views/Approval_request.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,3,0,frontend/src/views/Calendar.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,1,1,frontend/src/views/Dashboard.vue
+23051fa,sin0105,2026-03-01,feat(frontend): add navigation bar - calendar & add page my_calendar,3,0,frontend/src/views/My_calendar.vue
+1078586,Nanthiphat,2026-03-01,Update(Admin Page): Can edit room now (except picture),3,10,frontend/src/views/Manage_room.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,11,5,frontend/src/views/Approval_request.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,3,3,frontend/src/views/Dashboard.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,122,5,frontend/src/views/Manage_room.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,3,3,frontend/src/views/My_reservation.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,7,4,frontend/src/views/Room_detail.vue
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,0,0,frontend/src/vue-content-loading.d.ts
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,183,0,package-lock.json
+df85aec,sin0105,2026-03-01,feat(frontend): add pop up create room,5,0,package.json
+bc675e9,sin0105,2026-02-28,chore(sort): sort reservation,9,5,frontend/src/views/Approval_request.vue
+f57f7d2,Nanthiphat,2026-02-28,chore(Room Detail): Connect with api && Change .JPG => .jpg,22,10,frontend/src/views/Room_detail.vue
+6344b08,sin0105,2026-02-28,chore(picture): fix picture room detail format,20,12,frontend/src/views/Approval_request.vue
+6344b08,sin0105,2026-02-28,chore(picture): fix picture room detail format,22,10,frontend/src/views/My_reservation.vue
+6344b08,sin0105,2026-02-28,chore(picture): fix picture room detail format,29,28,frontend/src/views/Room_detail.vue
+e0f7558,sin0105,2026-02-28,chore(picture): add box of picture for room detail,80,0,frontend/src/views/Room_detail.vue
+4f0f11d,sin0105,2026-02-28,chore(ignore): change direction of google calendar,1,1,.gitignore
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,1,0,.gitignore
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,8,0,backend/requirements.txt
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,60,21,backend/routers/admin.py
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,89,0,backend/routers/google_cal.py
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,43,9,backend/routers/reservation.py
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,24,2,backend/routers/users.py
+3189145,Nanthiphat,2026-02-28,Update(Google Calendar): Calendar for each room,40,156,frontend/src/views/Room_detail.vue
+4b309d8,Nanthiphat,2026-02-27,Update(db): Add column for google calendar data,4,0,backend/app/config.py
+4b309d8,Nanthiphat,2026-02-27,Update(db): Add column for google calendar data,7,8,backend/app/db/models.py
+4b309d8,Nanthiphat,2026-02-27,Update(db): Add column for google calendar data,10,0,supabase/migrations/20260227121414_roomImage_relations_change.sql
+4b309d8,Nanthiphat,2026-02-27,Update(db): Add column for google calendar data,18,0,supabase/migrations/20260227160850_add_google_calendar.sql
+94f711d,sin0105,2026-02-27,feat(frontend): add undo button & change detail of approve and reject,246,260,frontend/src/views/Approval_request.vue
+94f711d,sin0105,2026-02-27,feat(frontend): add undo button & change detail of approve and reject,3,3,frontend/src/views/My_reservation.vue
+92bc3f8,sin0105,2026-02-27,feat(frontend): add approval request,5,1,backend/routers/admin.py
+92bc3f8,sin0105,2026-02-27,feat(frontend): add approval request,1,0,backend/routers/professor.py
+92bc3f8,sin0105,2026-02-27,feat(frontend): add approval request,362,42,frontend/src/views/Approval_request.vue
+fd7f6f8,nacs-970,2026-02-27,fix(delete): recover delete room function, and try set thumbnail image,1,1,backend/routers/room.py
+fd7f6f8,nacs-970,2026-02-27,fix(delete): recover delete room function, and try set thumbnail image,54,16,frontend/src/views/Dashboard.vue
+f7a40e5,patchar1948,2026-02-27,feat(Navigation): Update navigation links and role-based visibility for admin refactor(Dashboard): Improve layout and formatting for better readability fix(Manage Room): Enhance room data fetching and form handling for edit mode,30,135,frontend/src/components/Nav_admin.vue
+f7a40e5,patchar1948,2026-02-27,feat(Navigation): Update navigation links and role-based visibility for admin refactor(Dashboard): Improve layout and formatting for better readability fix(Manage Room): Enhance room data fetching and form handling for edit mode,2,2,frontend/src/components/Nav_teacher.vue
+f7a40e5,patchar1948,2026-02-27,feat(Navigation): Update navigation links and role-based visibility for admin refactor(Dashboard): Improve layout and formatting for better readability fix(Manage Room): Enhance room data fetching and form handling for edit mode,9,5,frontend/src/components/Nav_user.vue
+f7a40e5,patchar1948,2026-02-27,feat(Navigation): Update navigation links and role-based visibility for admin refactor(Dashboard): Improve layout and formatting for better readability fix(Manage Room): Enhance room data fetching and form handling for edit mode,103,29,frontend/src/views/Dashboard.vue
+f7a40e5,patchar1948,2026-02-27,feat(Navigation): Update navigation links and role-based visibility for admin refactor(Dashboard): Improve layout and formatting for better readability fix(Manage Room): Enhance room data fetching and form handling for edit mode,58,54,frontend/src/views/Manage_room.vue
+a4242d6,Nanthiphat,2026-02-27,chore(room API): Change endpoint returned type,11,3,backend/routers/room.py
+81178b4,Nanthiphat,2026-02-27,update(Calendar): Vue-cal beta,16,5,backend/routers/room.py
+81178b4,Nanthiphat,2026-02-27,update(Calendar): Vue-cal beta,67,11,frontend/package-lock.json
+81178b4,Nanthiphat,2026-02-27,update(Calendar): Vue-cal beta,5,0,frontend/package.json
+81178b4,Nanthiphat,2026-02-27,update(Calendar): Vue-cal beta,155,4,frontend/src/views/Room_detail.vue
+4009b95,patchar1948,2026-02-26,feat(Navigation): Update role checks and modify navigation components for 'professor',3,3,frontend/src/App.vue
+4009b95,patchar1948,2026-02-26,feat(Navigation): Update role checks and modify navigation components for 'professor',39,136,frontend/src/components/Nav_teacher.vue
+4009b95,patchar1948,2026-02-26,feat(Navigation): Update role checks and modify navigation components for 'professor',19,150,frontend/src/components/Nav_user.vue
+4009b95,patchar1948,2026-02-26,feat(Navigation): Update role checks and modify navigation components for 'professor',3,3,frontend/src/router/index.js
+223bdf1,sin0105,2026-02-26,chore(frontend): change icon,1,1,frontend/src/views/Approval_request.vue
+223bdf1,sin0105,2026-02-26,chore(frontend): change icon,10,0,frontend/src/views/My_reservation.vue
+e307a22,sin0105,2026-02-26,chore(frontend): fix porfesser select,64,44,frontend/src/views/My_reservation.vue
+e307a22,sin0105,2026-02-26,chore(frontend): fix porfesser select,25,8,frontend/src/views/Room_detail.vue
+6ef77d4,Nanthiphat,2026-02-26,update(Prof. Approval): 70% Working,2,0,backend/routers/professor.py
+6ef77d4,Nanthiphat,2026-02-26,update(Prof. Approval): 70% Working,644,764,frontend/src/views/Approval_request.vue
+b81fd12,Nanthiphat,2026-02-25,update(MyReservation): Edit feature can edit "to_professor" request,22,7,frontend/src/views/My_reservation.vue
+69d19f6,Nanthiphat,2026-02-25,chore(MyReservation): new format,1026,389,frontend/src/views/My_reservation.vue
+e92fdb8,patchar1948,2026-02-25,feat(Notification): Enhance notification dropdown with display logic and styling,125,16,frontend/src/components/Nav_admin.vue
+e92fdb8,patchar1948,2026-02-25,feat(Notification): Enhance notification dropdown with display logic and styling,118,15,frontend/src/components/Nav_teacher.vue
+e92fdb8,patchar1948,2026-02-25,feat(Notification): Enhance notification dropdown with display logic and styling,53,19,frontend/src/components/Nav_user.vue
+e92fdb8,patchar1948,2026-02-25,feat(Notification): Enhance notification dropdown with display logic and styling,9,0,frontend/src/css/navbar.css
+b5f5e85,sin0105,2026-02-25,chore(frontend): after pull something bomb,2,3,frontend/src/views/My_reservation.vue
+ed77fd0,patchar1948,2026-02-25,feat(Notification): Implement notification dropdown and clear functionality,24,10,frontend/src/components/Nav_admin.vue
+ed77fd0,patchar1948,2026-02-25,feat(Notification): Implement notification dropdown and clear functionality,8,2,frontend/src/components/Nav_teacher.vue
+ed77fd0,patchar1948,2026-02-25,feat(Notification): Implement notification dropdown and clear functionality,97,27,frontend/src/components/Nav_user.vue
+ed77fd0,patchar1948,2026-02-25,feat(Notification): Implement notification dropdown and clear functionality,17,0,frontend/src/css/navbar.css
+a51a6f9,Nanthiphat,2026-02-25,chore(professor API): Professor filtered request.,4,2,backend/routers/professor.py
+01a3ed7,sin0105,2026-02-25,feat(frontend): design approval request,1294,54,frontend/src/views/Approval_request.vue
+a44cc53,Nanthiphat,2026-02-25,feat(Room_detail): Only show active professor.,44,0,backend/routers/users.py
+a44cc53,Nanthiphat,2026-02-25,feat(Room_detail): Only show active professor.,1,0,frontend/src/views/My_reservation.vue
+a44cc53,Nanthiphat,2026-02-25,feat(Room_detail): Only show active professor.,17,8,frontend/src/views/Room_detail.vue
+60f0346,sin0105,2026-02-25,chore(comment): separate part of pop up,18,12,frontend/src/views/My_reservation.vue
+a68a5c4,sin0105,2026-02-25,feat(frontend): handle Edit & Cancel my reservation,338,26,frontend/src/views/My_reservation.vue
+a68a5c4,sin0105,2026-02-25,feat(frontend): handle Edit & Cancel my reservation,17,5,frontend/src/views/Room_detail.vue
+bfebd41,Nanthiphat,2026-02-25,feat(MyReservation): Detail button work.,1,0,backend/routers/users.py
+bfebd41,Nanthiphat,2026-02-25,feat(MyReservation): Detail button work.,2,2,frontend/src/views/My_reservation.vue
+7f61f57,sin0105,2026-02-25,feat(frontend): finish pop up request deatail - bus still doesn't have professor,72,20,frontend/src/views/My_reservation.vue
+7f61f57,sin0105,2026-02-25,feat(frontend): finish pop up request deatail - bus still doesn't have professor,3,0,frontend/src/views/Room_detail.vue
+59eb4d2,sin0105,2026-02-25,chore(frontend): change detail pop up on page my_reservation - but still doesn't fill with real data,176,45,frontend/src/views/My_reservation.vue
+dedf615,sin0105,2026-02-25,feat(frontend): change confirm room,8,9,frontend/src/views/My_reservation.vue
+dedf615,sin0105,2026-02-25,feat(frontend): change confirm room,118,101,frontend/src/views/Room_detail.vue
+2b139ef,Nanthiphat,2026-02-25,chore(Auth): Separate back/front sign in,1,1,backend/app/authentication/users_handler.py
+2b139ef,Nanthiphat,2026-02-25,chore(Auth): Separate back/front sign in,13,0,backend/routers/auth.py
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,2,1,backend/app/db/models.py
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,27,4,backend/routers/admin.py
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,18,2,backend/routers/room.py
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,23,66,frontend/src/views/Dashboard.vue
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,42,25,frontend/src/views/Manage_room.vue
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,3,0,supabase/migrations/20260224141419_update_room_images_to_bytes.sql
+e0a42d9,Nanthiphat,2026-02-24,feat(Dashboard & DB): Display image,5,0,supabase/migrations/20260224144827_update_room_images_col.sql
+0adb8d4,patchar1948,2026-02-24,feat(Nav): add 'My Reservation' link to navigation,5,1,frontend/src/components/Nav_admin.vue
+0adb8d4,patchar1948,2026-02-24,feat(Nav): add 'My Reservation' link to navigation,7,2,frontend/src/router/index.js
+0adb8d4,patchar1948,2026-02-24,feat(Nav): add 'My Reservation' link to navigation,33,33,frontend/src/views/Manage_room.vue
+9f3350e,Nanthiphat,2026-02-24,feat(Admin API): Cancel previous action,22,9,backend/routers/admin.py
+3a2d658,patchar1948,2026-02-24,feat(Signin/Signup): add password visibility toggle and improve autofill styles,72,3,frontend/src/views/User_signin.vue
+3a2d658,patchar1948,2026-02-24,feat(Signin/Signup): add password visibility toggle and improve autofill styles,67,3,frontend/src/views/User_signup.vue
+d7f3995,patchar1948,2026-02-24,feat(Dashboard): add current date display and style adjustments,26,1,frontend/src/views/Dashboard.vue
+d7f3995,patchar1948,2026-02-24,feat(Dashboard): add current date display and style adjustments,47,43,frontend/src/views/User_signin.vue
+d7f3995,patchar1948,2026-02-24,feat(Dashboard): add current date display and style adjustments,27,25,frontend/src/views/User_signup.vue
+b63a8be,patchar1948,2026-02-24,feat(Dashboard): enhance room selection and filtering functionality,90,39,frontend/src/views/Dashboard.vue
+1eb590f,patchar1948,2026-02-24,fix(Nav): remove unnecessary animation class from dropdown menu fix(Nav): remove unnecessary animation class from dropdown menu style(Nav_user): update dropdown styles for better visibility on hover and focus,1,1,frontend/src/components/Nav_admin.vue
+1eb590f,patchar1948,2026-02-24,fix(Nav): remove unnecessary animation class from dropdown menu fix(Nav): remove unnecessary animation class from dropdown menu style(Nav_user): update dropdown styles for better visibility on hover and focus,1,1,frontend/src/components/Nav_teacher.vue
+1eb590f,patchar1948,2026-02-24,fix(Nav): remove unnecessary animation class from dropdown menu fix(Nav): remove unnecessary animation class from dropdown menu style(Nav_user): update dropdown styles for better visibility on hover and focus,25,14,frontend/src/components/Nav_user.vue
+1eb590f,patchar1948,2026-02-24,fix(Nav): remove unnecessary animation class from dropdown menu fix(Nav): remove unnecessary animation class from dropdown menu style(Nav_user): update dropdown styles for better visibility on hover and focus,12,1,frontend/src/css/navbar.css
+cdf281a,patchar1948,2026-02-24,feat(Dashboard): add clear filters functionality and update button label,27,2,frontend/src/views/Dashboard.vue
+cecef45,nacs-970,2026-02-24,feat(implement): admin delete room w/ bulk & single,16,5,frontend/src/views/Approval_request.vue
+cecef45,nacs-970,2026-02-24,feat(implement): admin delete room w/ bulk & single,18,24,frontend/src/views/Dashboard.vue
+3507d2f,patchar1948,2026-02-24,refactor(router): rename route name to follow camelCase convention and update room key references in Dashboard.vue,1,2,frontend/src/router/index.js
+3507d2f,patchar1948,2026-02-24,refactor(router): rename route name to follow camelCase convention and update room key references in Dashboard.vue,61,27,frontend/src/views/Dashboard.vue
+f456272,sin0105,2026-02-24,feat(frontend): cancel from approve & err page empty,1,1,frontend/src/views/My_reservation.vue
+c2874dd,nacs-970,2026-02-24,feat(implement): update prof./admin api call and my_reservation fetch rooms,16,1,frontend/src/views/Approval_request.vue
+c2874dd,nacs-970,2026-02-24,feat(implement): update prof./admin api call and my_reservation fetch rooms,47,19,frontend/src/views/Dashboard.vue
+c2874dd,nacs-970,2026-02-24,feat(implement): update prof./admin api call and my_reservation fetch rooms,32,3,frontend/src/views/Manage_room.vue
+c2874dd,nacs-970,2026-02-24,feat(implement): update prof./admin api call and my_reservation fetch rooms,18,18,frontend/src/views/My_reservation.vue
+14616b2,nacs-970,2026-02-24,fix(api/env): edit BASE_URL in .env variable,1,1,.env.example
+14616b2,nacs-970,2026-02-24,fix(api/env): edit BASE_URL in .env variable,1,1,.github/workflows/main.yml
+14616b2,nacs-970,2026-02-24,fix(api/env): edit BASE_URL in .env variable,1,1,backend/app/config.py
+14616b2,nacs-970,2026-02-24,fix(api/env): edit BASE_URL in .env variable,1,1,backend/app/main.py
+7e74137,nacs-970,2026-02-24,fix(ci): update for backend test,5,0,.github/workflows/main.yml
+7e74137,nacs-970,2026-02-24,fix(ci): update for backend test,1,0,backend/app/config.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,1,1,.env.example
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,1,0,backend/app/config.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,2,2,backend/app/db/database.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,2,2,backend/app/main.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,2,0,backend/pytest.ini
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,10,0,backend/requirements.txt
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,2,2,backend/routers/auth.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,1,1,backend/routers/reservation.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,67,0,backend/tests/conftest.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,28,0,backend/tests/test_admin.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,21,0,backend/tests/test_auth.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,0,2,backend/tests/test_placeholder.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,36,0,backend/tests/test_reservation.py
+5704eff,nacs-970,2026-02-24,fix(ci): update for backend test,17,0,backend/tests/test_room.py
+e509f34,sin0105,2026-02-24,feat(frontend): change format of confirm pop up &&  not finish yet-- I'm so sleepy bro,93,9,frontend/src/views/Room_detail.vue
+70ebf12,sin0105,2026-02-24,chore(require): fix require professor,24,77,frontend/src/views/Room_detail.vue
+e8ee4a6,sin0105,2026-02-24,chore(db): add database design,12217,0,design/db/v0/db_design.pdf
+989040a,nacs-970,2026-02-23,fix(front_end/room_detail): to_professor variable,5,5,frontend/src/views/Room_detail.vue
+6e45cd0,Nanthiphat,2026-02-23,chore: Match new data with db,6,5,frontend/src/views/Room_detail.vue
+7046aef,Nanthiphat,2026-02-23,chore(cleanup): Change username to email,3,3,backend/routers/auth.py
+7046aef,Nanthiphat,2026-02-23,chore(cleanup): Change username to email,2,2,frontend/src/views/User_signin.vue
+7046aef,Nanthiphat,2026-02-23,chore(cleanup): Change username to email,1,1,frontend/src/views/User_signup.vue
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,4,2,backend/app/db/models.py
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,3,3,backend/routers/auth.py
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,35,19,backend/routers/reservation.py
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,2,2,backend/routers/users.py
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,1,0,supabase/migrations/20260223142125_add_to_professor_column.sql
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,8,0,supabase/migrations/20260223143246_ChangeForeignKey.sql
+7d1f537,Nanthiphat,2026-02-23,Update(db):Add new column && Change fkey,8,0,supabase/migrations/20260223143519_ChangeForeignKeyAgain.sql
+15d0eb6,Nanthiphat,2026-02-23,feat(Auth): Use uid for token,4,4,backend/app/authentication/users_handler.py
+15d0eb6,Nanthiphat,2026-02-23,feat(Auth): Use uid for token,20,17,backend/routers/auth.py
+15d0eb6,Nanthiphat,2026-02-23,feat(Auth): Use uid for token,1,1,backend/routers/users.py
+15d0eb6,Nanthiphat,2026-02-23,feat(Auth): Use uid for token,1,1,frontend/src/views/User_signup.vue
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,116,alembic.ini
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,21,12,backend/app/db/models.py
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,1,database_version_control/README
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,88,database_version_control/env.py
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,26,database_version_control/script.py.mako
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,30,database_version_control/versions/8e21b395c3e8_basetable.py
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,0,6,package-lock.json
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,8,0,supabase/.gitignore
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,62,0,supabase/bun.lock
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,388,0,supabase/config.toml
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,58,0,supabase/migrations/20260223133518_initial_models.sql
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,345,0,supabase/package-lock.json
+d24685b,Nanthiphat,2026-02-23,feat(supabase): Change alembic to supabase cli,5,0,supabase/package.json
+349829a,nacs-970,2026-02-23,feat(ci): working ci,5,2,.github/workflows/main.yml
+349829a,nacs-970,2026-02-23,feat(ci): working ci,0,0,backend/tests/__init__.py
+349829a,nacs-970,2026-02-23,feat(ci): working ci,2,0,backend/tests/test_placeholder.py
+349829a,nacs-970,2026-02-23,feat(ci): working ci,1,0,frontend/package.json
+349829a,nacs-970,2026-02-23,feat(ci): working ci,2,2,frontend/postcss.config.js
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,1,1,.env.example
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,76,0,.github/workflows/main.yml
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,1,1,backend/routers/auth.py
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,1,1,backend/routers/reservation.py
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,6,14,backend/routers/users.py
+8d248cd,nacs-970,2026-02-23,feat(implement): working cancel btn in my_reservation,12,2,frontend/src/views/My_reservation.vue
+53c7bf8,nacs-970,2026-02-23,chore(cleaning): deleted otp debuging code, update .env.example,12,0,.env.example
+53c7bf8,nacs-970,2026-02-23,chore(cleaning): deleted otp debuging code, update .env.example,0,2,backend/app/authentication/users_handler.py
+53c7bf8,nacs-970,2026-02-23,chore(cleaning): deleted otp debuging code, update .env.example,0,5,backend/routers/auth.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,1,0,backend/app/authentication/users_handler.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,11,1,backend/app/config.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,19,0,backend/app/mail.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,2,1,backend/requirements.txt
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,1,1,backend/routers/admin.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,86,8,backend/routers/auth.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,1,1,backend/routers/professor.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,4,4,backend/routers/reservation.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,3,3,backend/routers/users.py
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,15,6,frontend/src/components/Nav_user.vue
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,11,1,frontend/src/router/index.js
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,1,1,frontend/src/services/api.js
+42b0348,nacs-970,2026-02-23,feat(otp/update): basic otp, update get_current_user to return User model,77,0,frontend/src/views/Verify.vue
+ae21def,Nanthiphat,2026-02-22,fix: import error,1,1,backend/app/db/database.py
+dd0624e,Nanthiphat,2026-02-22,fix(db): fix local db version to match with supabase,6,6,database_version_control/versions/{e3afbc9d4933_test.py => 8e21b395c3e8_basetable.py}
+c75c4cf,sin0105,2026-02-22,chore(form): fix form size - can't search professer & still use moc-data,45,28,frontend/src/views/Room_detail.vue
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,116,0,alembic.ini
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,0,5,backend/__init__.py
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,1,1,backend/app/config.py
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,1,1,backend/app/db/database.py
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,1,0,database_version_control/README
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,88,0,database_version_control/env.py
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,26,0,database_version_control/script.py.mako
+4ec27fa,Nanthiphat,2026-02-22,feat(db): alembic libary for database version control,30,0,database_version_control/versions/e3afbc9d4933_test.py
+b9b4b64,sin0105,2026-02-22,feat(frontend): add moc-data professor in room detail,60,0,frontend/src/moc-data/professor_list.json
+b9b4b64,sin0105,2026-02-22,feat(frontend): add moc-data professor in room detail,79,35,frontend/src/views/Room_detail.vue
+756a77f,nacs-970,2026-02-21,update .env.example,15,3,.env.example
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,2,2,backend/app/authentication/users_handler.py
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,6,2,backend/app/db/models.py
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,35,4,frontend/src/services/api.js
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,56,6,frontend/src/views/My_reservation.vue
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,58,6,frontend/src/views/Room_detail.vue
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,2,2,frontend/src/views/User_signin.vue
+bdc1a17,nacs-970,2026-02-21,feat(task/implement) request room & my reservation connected to db & add token refresher,2,2,frontend/src/views/User_signup.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),2,2,backend/app/authentication/users_handler.py
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),3,3,backend/app/db/models.py
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),32,19,backend/routers/auth.py
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),1,1,docker-compose.yml
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),3,3,frontend/src/App.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),9,3,frontend/src/components/Nav_admin.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),10,2,frontend/src/components/Nav_teacher.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),44,19,frontend/src/components/Nav_user.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),45,0,frontend/src/services/cookieHandler.js
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),62,5,frontend/src/services/useAuth.js
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),47,15,frontend/src/views/User_signin.vue
+9486198,nacs-970,2026-02-21,feat(implement) sing-in, sing-up, sso (sort of?),32,13,frontend/src/views/User_signup.vue
+af5411c,sin0105,2026-02-20,feat(frontend): show all request on page My reservation & the btn edit-cancel still doesn't work,14,14,frontend/src/moc-data/user_request_list.json
+af5411c,sin0105,2026-02-20,feat(frontend): show all request on page My reservation & the btn edit-cancel still doesn't work,139,56,frontend/src/views/My_reservation.vue
+af5411c,sin0105,2026-02-20,feat(frontend): show all request on page My reservation & the btn edit-cancel still doesn't work,24,21,frontend/src/views/Room_detail.vue
+d2803f1,Nanthiphat,2026-02-19,chore(API): clean up,6,1,backend/routers/professor.py
+d2803f1,Nanthiphat,2026-02-19,chore(API): clean up,6,1,backend/routers/room.py
+eb4130a,Nanthiphat,2026-02-19,feat(User API): User can cancle approved requests,11,6,backend/routers/users.py
+566fad1,Nanthiphat,2026-02-19,Update(Admin API): 1 request reject can effect all the same request in group,56,64,backend/routers/admin.py
+9428c54,Nanthiphat,2026-02-19,chore(Reservation API): comments and clean up,61,49,backend/routers/reservation.py
+f937b62,Nanthiphat,2026-02-19,chore(database): Add reserved_id in reserved_data TABLE,3,0,backend/app/db/models.py
+d0fb50c,sin0105,2026-02-19,chore(room_detail): change variable name of frequency & add new user_request_list,126,0,frontend/src/moc-data/user_request_list.json
+d0fb50c,sin0105,2026-02-19,chore(room_detail): change variable name of frequency & add new user_request_list,2,2,frontend/src/views/My_reservation.vue
+d0fb50c,sin0105,2026-02-19,chore(room_detail): change variable name of frequency & add new user_request_list,37,35,frontend/src/views/Room_detail.vue
+073f9a5,Nanthiphat,2026-02-19,chore(database): Add column in TABLE reserved_data,4,3,backend/app/db/models.py
+073f9a5,Nanthiphat,2026-02-19,chore(database): Add column in TABLE reserved_data,2,2,backend/routers/admin.py
+073f9a5,Nanthiphat,2026-02-19,chore(database): Add column in TABLE reserved_data,1,1,backend/routers/users.py
+83381ad,sin0105,2026-02-19,chore(data): add moc-data,6,0,frontend/src/moc-data/admin_request.json
+83381ad,sin0105,2026-02-19,chore(data): add moc-data,0,66,frontend/src/moc-data/request_from_user.json
+83381ad,sin0105,2026-02-19,chore(data): add moc-data,12,0,frontend/src/moc-data/request_list.json
+83381ad,sin0105,2026-02-19,chore(data): add moc-data,170,9,frontend/src/views/My_reservation.vue
+83381ad,sin0105,2026-02-19,chore(data): add moc-data,1,1,frontend/src/views/Room_detail.vue
+f020b36,Nanthiphat,2026-02-18,feat(Reservation API): Make universal reseravtion for every role,2,1,backend/app/main.py
+f020b36,Nanthiphat,2026-02-18,feat(Reservation API): Make universal reseravtion for every role,2,104,backend/routers/admin.py
+f020b36,Nanthiphat,2026-02-18,feat(Reservation API): Make universal reseravtion for every role,278,0,backend/routers/reservation.py
+f020b36,Nanthiphat,2026-02-18,feat(Reservation API): Make universal reseravtion for every role,0,173,backend/routers/users.py
+57be3d1,Nanthiphat,2026-02-18,Update(Pro. & Admin API): Handle user multi requests,18,19,backend/routers/admin.py
+57be3d1,Nanthiphat,2026-02-18,Update(Pro. & Admin API): Handle user multi requests,7,5,backend/routers/professor.py
+15b62eb,sin0105,2026-02-18,chore(size) change start-end time,1,1,frontend/src/views/Room_detail.vue
+eae2e8a,sin0105,2026-02-18,feat(frontend): create confirm room reservation - wait for room_name & requst_by,94,15,frontend/src/views/Room_detail.vue
+d3c33b3,Nanthiphat,2026-02-18,Update(User API): Group multiple requests into 1,2,0,backend/app/db/models.py
+d3c33b3,Nanthiphat,2026-02-18,Update(User API): Group multiple requests into 1,65,44,backend/routers/users.py
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,44,0,frontend/src/moc-data/all_room.txt
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,66,0,frontend/src/moc-data/request_from_user.json
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,1,1,frontend/src/moc-data/request_list.json
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,12,4,frontend/src/views/My_reservation.vue
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,478,120,frontend/src/views/Room_detail.vue
+8aab388,sin0105,2026-02-18,feat(frontend): create room detail form - don't have real request -> request_at, request_by, room_name,167,16,frontend/src/views/Test.vue
+c0e3b0e,Nanthiphat,2026-02-18,Update(User API) : Request with more specific conditions,91,32,backend/routers/users.py
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,302,0,frontend/src/moc-data/API_Details_V1.txt
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,44,0,frontend/src/moc-data/admin_request.json
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,44,0,frontend/src/moc-data/all_room.json
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,62,0,frontend/src/moc-data/request_list.json
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,73,0,frontend/src/moc-data/user_request.json
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,6,0,frontend/src/router/index.js
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,125,64,frontend/src/views/My_reservation.vue
+9347a28,sin0105,2026-02-16,feat(frontend): add moc-data,18,26,frontend/src/views/Test.vue
+8cd07a6,sin0105,2026-02-15,feat(frontend): add hover status summary cards,9,9,frontend/src/views/My_reservation.vue
+d2c8827,patchar1948,2026-02-15,feat: update room management functionality with create/edit capabilities and improved UI elements,29,30,frontend/src/components/Nav_admin.vue
+d2c8827,patchar1948,2026-02-15,feat: update room management functionality with create/edit capabilities and improved UI elements,13,15,frontend/src/router/index.js
+d2c8827,patchar1948,2026-02-15,feat: update room management functionality with create/edit capabilities and improved UI elements,84,90,frontend/src/views/Dashboard.vue
+d2c8827,patchar1948,2026-02-15,feat: update room management functionality with create/edit capabilities and improved UI elements,0,303,frontend/src/views/Edit_room.vue
+d2c8827,patchar1948,2026-02-15,feat: update room management functionality with create/edit capabilities and improved UI elements,98,26,frontend/src/views/Manage_room.vue
+de292f6,patchar1948,2026-02-15,feat: implement room management interface with upload functionality and role-based access,1,2,frontend/package-lock.json
+de292f6,patchar1948,2026-02-15,feat: implement room management interface with upload functionality and role-based access,75,78,frontend/src/App.vue
+de292f6,patchar1948,2026-02-15,feat: implement room management interface with upload functionality and role-based access,21,0,frontend/src/services/useAuth.js
+de292f6,patchar1948,2026-02-15,feat: implement room management interface with upload functionality and role-based access,261,113,frontend/src/views/Dashboard.vue
+de292f6,patchar1948,2026-02-15,feat: implement room management interface with upload functionality and role-based access,337,1,frontend/src/views/Manage_room.vue
+5257e42,sin0105,2026-02-15,feat(frontend): redesign my reservation page,1,1,frontend/src/main.js
+5257e42,sin0105,2026-02-15,feat(frontend): redesign my reservation page,223,45,frontend/src/views/My_reservation.vue
+5213729,Nanthiphat,2026-02-15,minor-fixed : clean-up and fix typo,1,1,backend/app/db/models.py
+5213729,Nanthiphat,2026-02-15,minor-fixed : clean-up and fix typo,2,11,backend/routers/admin.py
+5213729,Nanthiphat,2026-02-15,minor-fixed : clean-up and fix typo,1,4,backend/routers/professor.py
+5213729,Nanthiphat,2026-02-15,minor-fixed : clean-up and fix typo,5,3,backend/routers/room.py
+5213729,Nanthiphat,2026-02-15,minor-fixed : clean-up and fix typo,13,15,backend/routers/users.py
+ea8a7cd,Nanthiphat,2026-02-15,feat(Admin API) : Admin can reserved room,77,62,backend/routers/admin.py
+c0cfbf4,sin0105,2026-02-14,chore(none): noting change,2,2,frontend/src/main.js
+c0cfbf4,sin0105,2026-02-14,chore(none): noting change,1,1,frontend/src/views/Manage_room.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,876,3,frontend/package-lock.json
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,5,0,frontend/package.json
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,6,0,frontend/postcss.config.js
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,104,2,frontend/src/App.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,97,19,frontend/src/components/Nav_admin.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,98,19,frontend/src/components/Nav_teacher.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,64,99,frontend/src/components/Nav_user.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,3,4,frontend/src/css/main.css
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,102,56,frontend/src/css/navbar.css
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,7,8,frontend/src/main.js
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,72,16,frontend/src/router/index.js
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,5,6,frontend/src/views/Dashboard.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,11,0,frontend/src/views/User_signin.vue
+75e182a,patchar1948,2026-02-14,feat: (Resturcture file) and integrate Tailwind CSS and enhance navigation components,1,2,frontend/tailwind.config.js
+5b2854c,sin0105,2026-02-14,chore(icon): add and change icon,22,3,frontend/src/views/Dashboard.vue
+5b6956e,Nanthiphat,2026-02-14,Update(Admin API) : Check if request conflict with other admin,24,28,backend/routers/admin.py
+36630b1,Nanthiphat,2026-02-14,minor-fixed(API) : fix bug in function,6,4,backend/routers/admin.py
+36630b1,Nanthiphat,2026-02-14,minor-fixed(API) : fix bug in function,0,2,backend/routers/room.py
+36630b1,Nanthiphat,2026-02-14,minor-fixed(API) : fix bug in function,34,16,backend/routers/users.py
+28c1365,patchar1948,2026-02-14,feat(Dashboard): add no room found message for empty search results,12,1,frontend/src/views/Dashboard.vue
+d66c3fb,sin0105,2026-02-14,feat(frontend): fix signin-card & siginup-card,10,10,frontend/src/views/User_signin.vue
+d66c3fb,sin0105,2026-02-14,feat(frontend): fix signin-card & siginup-card,10,8,frontend/src/views/User_signup.vue
+694ede4,sin0105,2026-02-14,feat(frontend): Add iridescence background from vue bits -> change background singin signup,2,13,frontend/src/App.vue
+694ede4,sin0105,2026-02-14,feat(frontend): Add iridescence background from vue bits -> change background singin signup,1,1,frontend/src/components/Iridescence.vue
+694ede4,sin0105,2026-02-14,feat(frontend): Add iridescence background from vue bits -> change background singin signup,2,5,frontend/src/router/index.js
+694ede4,sin0105,2026-02-14,feat(frontend): Add iridescence background from vue bits -> change background singin signup,15,0,frontend/src/views/User_signin.vue
+694ede4,sin0105,2026-02-14,feat(frontend): Add iridescence background from vue bits -> change background singin signup,15,0,frontend/src/views/User_signup.vue
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,7,0,frontend/package-lock.json
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,1,0,frontend/package.json
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,12,1,frontend/src/App.vue
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,200,0,frontend/src/components/Iridescence.vue
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,4,0,frontend/src/css/main.css
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,3,1,frontend/src/router/index.js
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,28,0,frontend/src/views/Test.vue
+eba5237,sin0105,2026-02-14,feat(frontend): Add temp App.vue to be background and fail to fix height,154,0,frontend/tailwind.config.js
+508ea3a,patchar1948,2026-02-14,feat(Edit_room): add Edit Room component and routing,3,1,frontend/src/router/index.js
+508ea3a,patchar1948,2026-02-14,feat(Edit_room): add Edit Room component and routing,303,0,frontend/src/views/Edit_room.vue
+508ea3a,patchar1948,2026-02-14,feat(Edit_room): add Edit Room component and routing,2,302,frontend/src/views/Manage_room.vue
+2ac8315,patchar1948,2026-02-14,feat(Manage_room): implement room management UI with upload functionality,3,5,frontend/src/components/Nav_user.vue
+2ac8315,patchar1948,2026-02-14,feat(Manage_room): implement room management UI with upload functionality,302,2,frontend/src/views/Manage_room.vue
+d04ba48,patchar1948,2026-02-14,feat(Nav_user): add dropdown for user profile with login/logout functionality feat(Dashboard): enhance room search layout and improve responsiveness fix(router): update room_detail route to include room ID parameter fix(User_signup): remove username field from signup form,139,10,frontend/src/components/Nav_user.vue
+d04ba48,patchar1948,2026-02-14,feat(Nav_user): add dropdown for user profile with login/logout functionality feat(Dashboard): enhance room search layout and improve responsiveness fix(router): update room_detail route to include room ID parameter fix(User_signup): remove username field from signup form,1,1,frontend/src/router/index.js
+d04ba48,patchar1948,2026-02-14,feat(Nav_user): add dropdown for user profile with login/logout functionality feat(Dashboard): enhance room search layout and improve responsiveness fix(router): update room_detail route to include room ID parameter fix(User_signup): remove username field from signup form,259,251,frontend/src/views/Dashboard.vue
+d04ba48,patchar1948,2026-02-14,feat(Nav_user): add dropdown for user profile with login/logout functionality feat(Dashboard): enhance room search layout and improve responsiveness fix(router): update room_detail route to include room ID parameter fix(User_signup): remove username field from signup form,0,10,frontend/src/views/User_signup.vue
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,1,1,backend/app/db/init_db.py
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,47,56,backend/app/db/models.py
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,263,71,backend/routers/admin.py
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,37,26,backend/routers/professor.py
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,36,19,backend/routers/room.py
+b787fd0,Nanthiphat,2026-02-14,Update(API) : Use sqlalchemy ver2.0 systax, User now can edit request,134,46,backend/routers/users.py
+0b06a97,patchar1948,2026-02-13,feat(Dashboard): enhance room search UI and add room listing feature feat(UserSignin): update placeholder text and improve background styling,1,0,frontend/index.html
+0b06a97,patchar1948,2026-02-13,feat(Dashboard): enhance room search UI and add room listing feature feat(UserSignin): update placeholder text and improve background styling,1,1,frontend/src/main.js
+0b06a97,patchar1948,2026-02-13,feat(Dashboard): enhance room search UI and add room listing feature feat(UserSignin): update placeholder text and improve background styling,204,12,frontend/src/views/Dashboard.vue
+0b06a97,patchar1948,2026-02-13,feat(Dashboard): enhance room search UI and add room listing feature feat(UserSignin): update placeholder text and improve background styling,3,1,frontend/src/views/User_signin.vue
+58685ff,sin0105,2026-02-13,chore(page): add some feature,0,1,frontend/src/views/Approval_request.vue
+58685ff,sin0105,2026-02-13,chore(page): add some feature,214,1,frontend/src/views/My_reservation.vue
+999b8be,sin0105,2026-02-13,feat(frontend): My reservation page status summary card,1,1,frontend/src/components/Nav_teacher.vue
+999b8be,sin0105,2026-02-13,feat(frontend): My reservation page status summary card,0,4,frontend/src/css/navbar.css
+999b8be,sin0105,2026-02-13,feat(frontend): My reservation page status summary card,2,2,frontend/src/main.js
+999b8be,sin0105,2026-02-13,feat(frontend): My reservation page status summary card,130,2,frontend/src/views/Approval_request.vue
+999b8be,sin0105,2026-02-13,feat(frontend): My reservation page status summary card,129,2,frontend/src/views/My_reservation.vue
+0b97b35,patchar1948,2026-02-12,feat(Dashboard): add Bootstrap for styling and enhance search functionality layout,20,0,frontend/package-lock.json
+0b97b35,patchar1948,2026-02-12,feat(Dashboard): add Bootstrap for styling and enhance search functionality layout,1,0,frontend/package.json
+0b97b35,patchar1948,2026-02-12,feat(Dashboard): add Bootstrap for styling and enhance search functionality layout,3,0,frontend/src/main.js
+0b97b35,patchar1948,2026-02-12,feat(Dashboard): add Bootstrap for styling and enhance search functionality layout,159,187,frontend/src/views/Dashboard.vue
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,13,2,backend/app/authentication/users_handler.py
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,1,1,backend/app/db/models.py
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,81,16,backend/routers/admin.py
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,2,1,backend/routers/auth.py
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,24,11,backend/routers/professor.py
+7c9d514,Nanthiphat,2026-02-12,feat(Admin API) : Admin can edit and delete, Role Checker,1,2,backend/routers/users.py
+bfa1f33,Nanthiphat,2026-02-12,feat(Room API) : RoomAPI for sending data to frontend,2,1,backend/app/main.py
+bfa1f33,Nanthiphat,2026-02-12,feat(Room API) : RoomAPI for sending data to frontend,34,0,backend/routers/room.py
+37dbcbe,patchar1948,2026-02-12,feat(Dashboard): add search functionality with filters and update styles,1,5,frontend/src/css/navbar.css
+37dbcbe,patchar1948,2026-02-12,feat(Dashboard): add search functionality with filters and update styles,213,2,frontend/src/views/Dashboard.vue
+0c199b9,Nanthiphat,2026-02-12,Update(Database) : Add room's details, images  and remove activities in UserRequest table,4,13,backend/app/db/models.py
+0c199b9,Nanthiphat,2026-02-12,Update(Database) : Add room's details, images  and remove activities in UserRequest table,10,12,backend/routers/admin.py
+0c199b9,Nanthiphat,2026-02-12,Update(Database) : Add room's details, images  and remove activities in UserRequest table,9,8,backend/routers/professor.py
+0c199b9,Nanthiphat,2026-02-12,Update(Database) : Add room's details, images  and remove activities in UserRequest table,1,2,backend/routers/users.py
+0c199b9,Nanthiphat,2026-02-12,Update(Database) : Add room's details, images  and remove activities in UserRequest table,9,3,docker-compose.yml
+49c94fb,patchar1948,2026-02-12,refactor(Dashboard): remove external CSS import and integrate styles directly,0,26,frontend/src/css/app.css
+49c94fb,patchar1948,2026-02-12,refactor(Dashboard): remove external CSS import and integrate styles directly,34,6,frontend/src/views/Dashboard.vue
+906c5c4,sin0105,2026-02-12,chore(css): change path,0,58,frontend/src/components/HelloWorld.vue
+906c5c4,sin0105,2026-02-12,chore(css): change path,3,3,frontend/src/{Page_admin.vue => components/Nav_admin.vue}
+906c5c4,sin0105,2026-02-12,chore(css): change path,3,3,frontend/src/{Page_teacher.vue => components/Nav_teacher.vue}
+906c5c4,sin0105,2026-02-12,chore(css): change path,3,3,frontend/src/{Page_user.vue => components/Nav_user.vue}
+906c5c4,sin0105,2026-02-12,chore(css): change path,26,0,frontend/src/css/app.css
+906c5c4,sin0105,2026-02-12,chore(css): change path,0,11,frontend/src/{assets => }/css/navbar.css
+906c5c4,sin0105,2026-02-12,chore(css): change path,4,5,frontend/src/main.js
+906c5c4,sin0105,2026-02-12,chore(css): change path,1,23,frontend/src/views/Dashboard.vue
+9437a13,patchar1948,2026-02-12,feat(frontend): enhance Dashboard layout and update styles for User Sign In and Sign Up components,20,4,frontend/src/views/Dashboard.vue
+9437a13,patchar1948,2026-02-12,feat(frontend): enhance Dashboard layout and update styles for User Sign In and Sign Up components,8,0,frontend/src/views/User_signin.vue
+9437a13,patchar1948,2026-02-12,feat(frontend): enhance Dashboard layout and update styles for User Sign In and Sign Up components,7,0,frontend/src/views/User_signup.vue
+e72ccd1,patchar1948,2026-02-12,feat(frontend): restructure Dashboard component layout and styles for improved presentation,32,2,frontend/src/views/Dashboard.vue
+aa31a44,patchar1948,2026-02-12,style(frontend): update styles for Sign Up and Sign In components for consistency,6,4,frontend/src/views/User_signin.vue
+aa31a44,patchar1948,2026-02-12,style(frontend): update styles for Sign Up and Sign In components for consistency,12,10,frontend/src/views/User_signup.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,3,0,frontend/src/App.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,1,1,frontend/src/Page_admin.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,1,1,frontend/src/Page_teacher.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,1,1,frontend/src/Page_user.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,0,33,frontend/src/Temp.vue
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,5,1,frontend/src/assets/css/navbar.css
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,1,1,frontend/src/main.js
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,1,1,frontend/src/router/index.js
+6d3b6ad,sin0105,2026-02-12,chore(css): delete padding-top,2,0,frontend/src/views/UserLogin.vue
+9516b46,patchar1948,2026-02-12,feat(frontend): implement sign-in and sign-up components with API integration,5,5,frontend/src/router/index.js
+9516b46,patchar1948,2026-02-12,feat(frontend): implement sign-in and sign-up components with API integration,0,139,frontend/src/views/UserRegister.vue
+9516b46,patchar1948,2026-02-12,feat(frontend): implement sign-in and sign-up components with API integration,20,21,frontend/src/views/{UserLogin.vue => User_signin.vue}
+9516b46,patchar1948,2026-02-12,feat(frontend): implement sign-in and sign-up components with API integration,430,0,frontend/src/views/User_signup.vue
+7af6e6a,patchar1948,2026-02-12,refactor(frontend): standardize variable naming and improve error handling in UserLogin component,18,19,frontend/src/views/UserLogin.vue
+eb2e88a,patchar1948,2026-02-12,style(frontend): update UserLogin styles for consistent font and padding,2,1,frontend/src/views/UserLogin.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,1,1,frontend/src/Page_admin.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,1,1,frontend/src/Page_teacher.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,1,1,frontend/src/Page_user.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,3,3,frontend/src/main.js
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,4,2,frontend/src/router/index.js
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,2,170,frontend/src/views/My_reservation.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,170,0,frontend/src/views/Room_detail.vue
+d2fffc4,sin0105,2026-02-11,chore(frontend): change room detail,0,151,frontend/src/views/UserLogin.vue
+813d151,patchar1948,2026-02-11,feat(frontend): update UserLogin component and remove unused files - Refactor UserLogin component for improved UI and functionality - Correct spelling in Page_admin.vue - Remove HomeViews.vue and UserLogin_2.vue as they are no longer needed,1,1,frontend/src/Page_admin.vue
+813d151,patchar1948,2026-02-11,feat(frontend): update UserLogin component and remove unused files - Refactor UserLogin component for improved UI and functionality - Correct spelling in Page_admin.vue - Remove HomeViews.vue and UserLogin_2.vue as they are no longer needed,1,3,frontend/src/router/index.js
+813d151,patchar1948,2026-02-11,feat(frontend): update UserLogin component and remove unused files - Refactor UserLogin component for improved UI and functionality - Correct spelling in Page_admin.vue - Remove HomeViews.vue and UserLogin_2.vue as they are no longer needed,0,116,frontend/src/views/HomeViews.vue
+813d151,patchar1948,2026-02-11,feat(frontend): update UserLogin component and remove unused files - Refactor UserLogin component for improved UI and functionality - Correct spelling in Page_admin.vue - Remove HomeViews.vue and UserLogin_2.vue as they are no longer needed,386,118,frontend/src/views/UserLogin.vue
+813d151,patchar1948,2026-02-11,feat(frontend): update UserLogin component and remove unused files - Refactor UserLogin component for improved UI and functionality - Correct spelling in Page_admin.vue - Remove HomeViews.vue and UserLogin_2.vue as they are no longer needed,0,351,frontend/src/views/UserLogin_2.vue
+47c9d3a,patchar1948,2026-02-11,sign_in_page,7,0,frontend/package-lock.json
+47c9d3a,patchar1948,2026-02-11,sign_in_page,1,1,frontend/src/router/index.js
+47c9d3a,patchar1948,2026-02-11,sign_in_page,351,0,frontend/src/views/UserLogin_2.vue
+47c9d3a,patchar1948,2026-02-11,sign_in_page,6,0,package-lock.json
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,1,93,frontend/src/Page_admin.vue
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,1,93,frontend/src/Page_teacher.vue
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,1,93,frontend/src/Page_user.vue
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,1,91,frontend/src/Temp.vue
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,98,0,frontend/src/assets/css/navbar.css
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,4,2,frontend/src/main.js
+1c76d70,sin0105,2026-02-11,chore(frontend): fix Navbar,12,2,frontend/src/views/My_reservation.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,94,1,frontend/package-lock.json
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,3,1,frontend/package.json
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,0,35,frontend/src/App.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,120,0,frontend/src/Page_admin.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,120,0,frontend/src/Page_teacher.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,119,0,frontend/src/Page_user.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,123,0,frontend/src/Temp.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,7,1,frontend/src/main.js
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,9,1,frontend/src/router/index.js
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,3,0,frontend/src/views/Approval_request.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,3,0,frontend/src/views/Dashboard.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,1,1,frontend/src/views/HomeViews.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,3,0,frontend/src/views/Manage_room.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,161,0,frontend/src/views/My_reservation.vue
+0a6dc33,sin0105,2026-02-11,feat(frontend) separate page by role:,1,1,frontend/src/views/UserLogin.vue
+92528cf,Nanthiphat,2026-02-07,feat(user) : Multiple request for user,1,1,backend/requirements.txt
+92528cf,Nanthiphat,2026-02-07,feat(user) : Multiple request for user,2,1,backend/routers/professor.py
+92528cf,Nanthiphat,2026-02-07,feat(user) : Multiple request for user,93,41,backend/routers/users.py
+7318594,Nanthiphat,2026-02-06,Minor-update : professor can provide a reason for user,6,1,backend/routers/professor.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,1,1,backend/app/db/init_db.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,32,25,backend/app/db/models.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,2,2,backend/app/main.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,43,33,backend/routers/admin.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,43,0,backend/routers/professor.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,0,95,backend/routers/reserve_request.py
+2d2ce7e,Nanthiphat,2026-02-06,Update&Fixed(Database) : Add professor permission, Fixed datetime logic in db,62,3,backend/routers/users.py
+a176b72,nacs-970,2026-02-05,chore(feat & fix): add github sso & fix multiple log-in from exist token,4,1,backend/app/config.py
+a176b72,nacs-970,2026-02-05,chore(feat & fix): add github sso & fix multiple log-in from exist token,50,6,backend/routers/auth.py
+a176b72,nacs-970,2026-02-05,chore(feat & fix): add github sso & fix multiple log-in from exist token,23,7,frontend/src/views/UserLogin.vue
+a176b72,nacs-970,2026-02-05,chore(feat & fix): add github sso & fix multiple log-in from exist token,21,5,frontend/src/views/UserRegister.vue
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,9,0,backend/app/config.py
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,3,1,backend/requirements.txt
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,58,2,backend/routers/auth.py
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,3,9,docker-compose.yml
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,35,3,frontend/src/views/UserLogin.vue
+04f1d35,nacs-970,2026-02-05,chore(feat): google sso,29,3,frontend/src/views/UserRegister.vue
+9c6cab0,Nanthiphat,2026-02-04,Change .gitignore,0,4,.gitignore
+5c71857,Nanthiphat,2026-02-04,fixed(Database) : Change port and tablename,2,3,backend/app/db/models.py
+5c71857,Nanthiphat,2026-02-04,fixed(Database) : Change port and tablename,2,2,docker-compose.yml
+e72e852,Nanthiphat,2026-02-04,Add comment,7,0,.env.example
+e72e852,Nanthiphat,2026-02-04,Add comment,1,1,backend/app/{ => authentication}/users_handler.py
+e72e852,Nanthiphat,2026-02-04,Add comment,1,1,backend/app/db/init_db.py
+e72e852,Nanthiphat,2026-02-04,Add comment,25,5,backend/app/db/models.py
+e72e852,Nanthiphat,2026-02-04,Add comment,7,4,backend/app/main.py
+e72e852,Nanthiphat,2026-02-04,Add comment,3,3,backend/routers/admin.py
+e72e852,Nanthiphat,2026-02-04,Add comment,1,1,backend/routers/auth.py
+e72e852,Nanthiphat,2026-02-04,Add comment,12,7,backend/routers/reserve_request.py
+e72e852,Nanthiphat,2026-02-04,Add comment,1,1,backend/routers/users.py
+e72e852,Nanthiphat,2026-02-04,Add comment,0,11,frontend/Dockerfile.dev
+e72e852,Nanthiphat,2026-02-04,Add comment,0,18,frontend/nginx.conf
+338df44,Nanthiphat,2026-02-04,feat(Admin Site) : Add room and Request permission,17,2,backend/app/db/models.py
+338df44,Nanthiphat,2026-02-04,feat(Admin Site) : Add room and Request permission,2,1,backend/app/main.py
+338df44,Nanthiphat,2026-02-04,feat(Admin Site) : Add room and Request permission,96,0,backend/routers/admin.py
+338df44,Nanthiphat,2026-02-04,feat(Admin Site) : Add room and Request permission,15,6,backend/routers/reserve_request.py
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,2,2,docker-compose.yml
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,6,13,frontend/Dockerfile
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,12,0,frontend/index.html
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,2542,10202,frontend/package-lock.json
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,8,9,frontend/package.json
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,0,17,frontend/public/index.html
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,0,1,frontend/src/views/HomeViews.vue
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,14,0,frontend/vite.config.js
+634293c,Nanthiphat,2026-02-04,Change Build Tool to Vite,0,4,frontend/vue.config.js
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,1,1,backend/app/{ => db}/database.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,0,0,backend/app/{ => db}/init_db.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,15,12,backend/app/{ => db}/models.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,1,1,backend/app/main.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,2,2,backend/routers/auth.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,2,2,backend/routers/reserve_request.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,1,1,backend/routers/users.py
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,0,298,package-lock.json
+409054e,Nanthiphat,2026-02-04,update(Database) : Change dir structure && Add more data in tables,0,5,package.json
+360f904,sin0105,2026-02-03,chore(init): add .gitignore,1,0,.gitignore
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,1,1,backend/app/config.py
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,1,1,backend/app/init_db.py
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,0,2,backend/app/main.py
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,17,21,backend/app/models.py
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,24,30,backend/routers/reserve_request.py
+935f266,Nanthiphat,2026-02-02,Fixed(Database) : Change stored datatype for ReseverdRoom Table,4,4,docker-compose.yml
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,2,1,backend/app/config.py
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,5,9,backend/app/database.py
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,5,0,backend/app/init_db.py
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,10,3,backend/app/main.py
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,2,3,backend/app/models.py
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,1,0,backend/requirements.txt
+0368108,Nanthiphat,2026-02-01,Add postgresql as a database,25,1,docker-compose.yml
+106977c,Nanthiphat,2026-02-01,Room Reservation,3,1,backend/app/main.py
+106977c,Nanthiphat,2026-02-01,Room Reservation,40,2,backend/app/models.py
+106977c,Nanthiphat,2026-02-01,Room Reservation,1,1,backend/routers/auth.py
+106977c,Nanthiphat,2026-02-01,Room Reservation,87,0,backend/routers/reserve_request.py
+106977c,Nanthiphat,2026-02-01,Room Reservation,2,2,backend/routers/users.py
+106977c,Nanthiphat,2026-02-01,Room Reservation,1,1,frontend/src/router/index.js
+106977c,Nanthiphat,2026-02-01,Room Reservation,33,0,frontend/src/views/HomeViews.vue
+106977c,Nanthiphat,2026-02-01,Room Reservation,2,2,frontend/src/views/UserRegister.vue
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,8,111,backend/app/main.py
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,34,0,backend/app/users_handler.py
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,38,0,backend/routers/auth.py
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,5,6,backend/routers/users.py
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,8,1,frontend/src/App.vue
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,2,0,frontend/src/router/index.js
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,22,0,frontend/src/services/api.js
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,84,0,frontend/src/views/HomeViews.vue
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,98,4,frontend/src/views/UserLogin.vue
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,103,5,frontend/src/views/UserRegister.vue
+0d67bf0,Nanthiphat,2026-01-31,chore(back-front) : Readjust python file, Create HomeViews.vue,0,0,frontend/src/views/mainpage.vue
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,1,1,.gitignore
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,8,8,backend/app/main.py
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,21,1,frontend/package-lock.json
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,2,1,frontend/package.json
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,23,24,frontend/src/App.vue
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,5,1,frontend/src/main.js
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,16,0,frontend/src/router/index.js
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,57,0,frontend/src/views/UserLogin.vue
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,41,0,frontend/src/views/UserRegister.vue
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,0,0,frontend/src/views/mainpage.vue
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,298,0,package-lock.json
+179fcab,Nanthiphat,2026-01-31,feat(Vue) : Use axios to GET & POST with api,5,0,package.json
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,2,1,.gitignore
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,1,1,backend/Dockerfile
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,9,0,backend/app/config.py
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,21,0,backend/app/database.py
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,107,3,backend/app/main.py
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,10,0,backend/app/models.py
+ab24f40,Nanthiphat,2026-01-30,Register&Login with Authentication,78,42,backend/requirements.txt
+e6515ab,Nanthiphat,2026-01-18,feat : Send data from FastAPI to Vue,17,2,backend/app/main.py
+e6515ab,Nanthiphat,2026-01-18,feat : Send data from FastAPI to Vue,80,870,frontend/package-lock.json
+e6515ab,Nanthiphat,2026-01-18,feat : Send data from FastAPI to Vue,1,0,frontend/package.json
+e6515ab,Nanthiphat,2026-01-18,feat : Send data from FastAPI to Vue,19,15,frontend/src/App.vue
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,4,.dockerignore
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,34,Dockerfile
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,5,app/__init__.py
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,15,app/main.py
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,20,0,backend/.dockerignore
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,19,0,backend/Dockerfile
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,5,0,backend/__init__.py
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,8,0,backend/app/main.py
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,0,requirements.txt => backend/requirements.txt
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,0,{app => backend}/routers/users.py
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,15,6,docker-compose.yml
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,20,0,frontend/.dockerignore
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,23,0,frontend/.gitignore
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,19,0,frontend/Dockerfile
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,11,0,frontend/Dockerfile.dev
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,24,0,frontend/README.md
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,5,0,frontend/babel.config.js
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,19,0,frontend/jsconfig.json
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,18,0,frontend/nginx.conf
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,12106,0,frontend/package-lock.json
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,43,0,frontend/package.json
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,17,0,frontend/public/index.html
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,25,0,frontend/src/App.vue
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,58,0,frontend/src/components/HelloWorld.vue
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,4,0,frontend/src/main.js
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,4,0,frontend/vue.config.js
+f996390,Nanthiphat,2026-01-17,feat(Docker) : Vue and FastAPI in Docker,0,5,main.py
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,4,0,.dockerignore
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,36,0,.gitignore
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,34,0,Dockerfile
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,5,0,app/__init__.py
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,15,0,app/main.py
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,14,0,app/routers/users.py
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,11,0,docker-compose.yml
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,5,0,main.py
+e6b13d8,Nanthiphat,2026-01-16,feat(FastAPI) : Get start with FastAPI,42,0,requirements.txt

@@ -52,7 +52,7 @@ const viewMode = ref('department'); // 'department' or 'personal'
 const isLoading = ref(true);
 const googleCalendarId = ref("");
 
-const title = computed(() => viewMode.value === 'department' ? 'DEPARTMENT CALENDAR' : 'MY CALENDAR');
+const title = computed(() => viewMode.value === 'department' ? "DEPARTMENT'S CALENDAR" : "MY CALENDAR");
 const buttonText = computed(() => viewMode.value === 'department' ? 'My Calendar' : 'Department Calendar');
 
 

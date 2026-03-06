@@ -101,7 +101,7 @@
               </div>
             </div>
             <div class="card-header-red">
-              <h1 class="calendar-title">ROOM {{ room_name }} CALENDAR</h1>
+              <h1 class="calendar-title">{{ room_name }} CALENDAR</h1>
             </div>
             <div class="card-body-white">
               <div class="iframe-container">
