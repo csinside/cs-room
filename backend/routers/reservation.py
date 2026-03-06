@@ -319,7 +319,7 @@ async def confirm_request(
                 db.flush()
             await create_event(new_request.request_id, db)
 
-        else:
+        elif role == "user":
             detail_str = f"<li>Room: {requests.room_name} | Date: {requests.date}</li><li>By: {user.cmu_email}</li><li>Title: {requests.title}</li><li>Purpose: {requests.propose}</li>"
             await send_email_new_reservation(EmailModel(addresses=[requests.to_professor]), detail_str)
         

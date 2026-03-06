@@ -219,18 +219,22 @@ def edit_room(
     formData: RoomDataForm,
     db: Session = Depends(get_db)
 ):
-    check_for_pending_stmt = select(ReservationRequest).where(and_(
-        ReservationRequest.room_name == room_name,or_(
-        func.lower(ReservationRequest.admin_approved) != "rejected",
-        func.lower(ReservationRequest.professor_approved) != "rejected"  
-        )
-    ))
+    soft_delete = delete(ReservationRequest).where(
+    ReservationRequest.room_name == room_name,
+    or_(func.lower(ReservationRequest.admin_approved) == "rejected",
+        func.lower(ReservationRequest.professor_approved) == "rejected"))
+    
+    db.execute(soft_delete)
+    db.flush
+    
+    check_for_pending_stmt = select(ReservationRequest).where(ReservationRequest.room_name == room_name)
     pending_request = db.execute(check_for_pending_stmt).scalars().first()
 
     if pending_request:
+        db.rollback()
         raise HTTPException(
             status_code=400,
-            detail="Cannot edit room because it has pending reservation requests."
+            detail="Cannot edit room because it has reservation requests."
         )
 
     new_room_name = formData.room_name.upper()
@@ -283,11 +287,19 @@ async def delete_room(
     room_name: str,
     db: Session = Depends(get_db)
 ):
+    soft_delete = delete(ReservationRequest).where(
+        ReservationRequest.room_name == room_name,
+        or_(func.lower(ReservationRequest.admin_approved) == "rejected",
+            func.lower(ReservationRequest.professor_approved) == "rejected"))
+    
+    db.execute(soft_delete)
+    db.flush
     
     check_stmt = select(ReservationRequest).where(ReservationRequest.room_name == room_name)
     existing_request = db.execute(check_stmt).scalars().first()
 
     if existing_request:
+        db.rollback()
         raise HTTPException(
             status_code=400,
             detail="Cannot delete room because it has existing reservation requests."
