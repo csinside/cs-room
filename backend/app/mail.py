@@ -31,6 +31,8 @@ async def send_email_new_reservation(emails: EmailModel, details_html: str):
         <hr>
         <p><strong>Reservation Details:</strong></p>
         <ul>{details_html}</ul>
+        <p>Click the link below to review the request(s) and take action:</p>
+        <a href='{settings.BASE_FRONTEND_URL}/approval_request'>Review Requests</a
     </div>
     """
     message = create_msg(recipients=emails_list, subject="CS-Room New Reservation Request", body=html)

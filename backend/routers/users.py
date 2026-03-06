@@ -169,6 +169,7 @@ professor_list = {
     "kamonphop.s@cmu.ac.th": "Dr. Kamonphop Srisopha",
     "jankit@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
     "sitthichoke.s@cmu.ac.th": "Dr. Sitthichoke Subpaiboonkit",
+    "atithep_thepkit@cmu.ac.th":"Dr. Atitape Charoenpornwattana",
 }
 
 @router.get("/get_active_professor")
