@@ -140,7 +140,7 @@
                 'form-control bg-light py-2',
                 errors.title ? 'border border-danger' : 'border-0',
               ]"
-              placeholder="e.g. Lecture for 204212"
+              placeholder="e.g. Lecture for class 204212"
               @input="errors.title = ''"
             />
             <!-- <div class="text-end text-muted small mt-1" style="font-size: 12px;">{{ form.title.length }}/25</div> -->
