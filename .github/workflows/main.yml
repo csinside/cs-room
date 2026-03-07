@@ -9,11 +9,31 @@ on:
       - main 
 
 jobs:
+  # --- DETECT CHANGES JOB ---
+  # This job quickly checks which folders have changed
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
+
   # --- BACKEND JOB ---
   backend-tests:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.backend == 'true' }} # Only run if backend/ changed
     runs-on: ubuntu-latest
     services:
-      db: # Named 'db' to match your docker-compose logic
+      db:
         image: postgres:15
         env:
           POSTGRES_DB: test_db
@@ -21,7 +41,6 @@ jobs:
           POSTGRES_PASSWORD: test_password
         ports:
           - 5432:5432
-        # Ensure postgres is ready before tests start
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -41,14 +60,12 @@ jobs:
           pip install pytest httpx sqlalchemy psycopg2-binary
 
       - name: Run Tests
-        # We define the env vars here so FastAPI picks them up
         env:
           TESTING: True
           DB_NAME: test_db
           DB_USER: test_user
           DB_PASSWORD: test_password
           DATABASE_PORT: 5432
-          # In GitHub Actions services, 'localhost' is used to reach the service container
           SQLALCHEMY_DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
           SECRET_KEY: "ci-test-key"
           ALGORITHM: HS256
@@ -63,6 +80,8 @@ jobs:
 
   # --- FRONTEND JOB ---
   frontend-build:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.frontend == 'true' }} # Only run if frontend/ changed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
