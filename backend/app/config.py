@@ -4,13 +4,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     TESTING : bool = False
-    SECRET_KEY: str = ''
-    SECRET_KEY_CSRF: str = ''
+    SECRET_KEY: str = 'dummy-secret-key'
+    SECRET_KEY_CSRF: str = 'dummy-secret-key'
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     OTP_EXPIRE_MINUTES: int = 3
-    SUPABASE_KEY: str = '' 
-    SUPABASE_URL: str = ''
+    SUPABASE_KEY: str = 'dummy-key' 
+    SUPABASE_URL: str = 'https://dummy.supabase.co'
     SQLALCHEMY_DATABASE_URL: str = ''
 
     GOOGLE_CLIENT_ID : str = ''

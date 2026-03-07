@@ -9,6 +9,8 @@ from app.db.database import Base, get_db
 from app.authentication.users_handler import get_current_user
 from app.db.models import User
 
+from unittest.mock import patch, AsyncMock
+
 # Use an in-memory SQLite database for blazing-fast, isolated tests
 # (Or keep your Postgres CI URL if you prefer to test against real Postgres)
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -45,13 +47,23 @@ def client(db_session):
         yield c
 
 # --- CSRF Fixture ---
+@pytest.fixture(autouse=True)
+def mock_external_apis():
+    """Mocks Google Calendar and Email to prevent 500 errors in CI tests."""
+    with patch("routers.auth.create_google_cal_id", return_value="mock_cal_id"), \
+         patch("routers.admin.create_google_cal_id", return_value="mock_cal_id"), \
+         patch("routers.reservation.create_event", new_callable=AsyncMock), \
+         patch("routers.reservation.delete_calendar_events", new_callable=AsyncMock), \
+         patch("app.mail.mailService.send_message", new_callable=AsyncMock):
+        yield
+
 @pytest.fixture
 def csrf_headers_and_cookies(client: TestClient):
     """Fetches a fresh CSRF token and cookie for testing state-changing routes."""
     response = client.get("/api/csrf-token")
     assert response.status_code == 200
     token = response.json()["csrf_token"]
-    cookies = response.cookies.get_dict()
+    cookies = dict(response.cookies)
     headers = {"X-CSRF-Token": token}
     return headers, cookies
 

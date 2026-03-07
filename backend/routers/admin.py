@@ -105,7 +105,7 @@ async def add_room(
     csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
 
     existing_room = db.execute(
         select(RoomData).where(func.lower(RoomData.room_name)
@@ -146,7 +146,7 @@ async def request_permit(
     csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     try:
         room_subquery = select(ReservationRequest.room_name).where(ReservationRequest.request_id.in_(request_id))
         db.execute(select(RoomData).where(RoomData.room_name.in_(room_subquery)).with_for_update(nowait=True)).all()
@@ -229,7 +229,7 @@ async def edit_room(
     csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     soft_delete = delete(ReservationRequest).where(
     ReservationRequest.room_name == room_name,
     or_(func.lower(ReservationRequest.admin_approved) == "rejected",
@@ -300,7 +300,7 @@ async def delete_room(
     csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     soft_delete = delete(ReservationRequest).where(
         ReservationRequest.room_name == room_name,
         or_(func.lower(ReservationRequest.admin_approved) == "rejected",
@@ -371,7 +371,7 @@ async def upload_room_images(
     db: Session = Depends(get_db)
 ):
     uploaded_files_info = []
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
 
     for image in upload_images:
         contents = await image.read()

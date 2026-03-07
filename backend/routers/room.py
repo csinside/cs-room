@@ -100,14 +100,14 @@ def get_room_images(room_name: str, name_only: bool = False, db: Session = Depen
     return images_url
 
 @router.delete("/delete_image")
-def delete_image(
+async def delete_image(
     request: Request,
     room_name: str, 
     image_name: str, 
     csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     try:
         image_to_delete = db.execute(select(RoomImage).where(RoomImage.image_name == image_name)).scalars().first()
         file_path = f"{room_name}/{image_name.lower()}" 
