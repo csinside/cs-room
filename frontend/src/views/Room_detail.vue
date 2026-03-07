@@ -751,7 +751,7 @@
 
     <PopUpAlert
       :visible="showErrorModal"
-      title="Unavailable!"
+      title="UNAVAILABLE!"
       :message="errorMessage"
       icon="fas fa-exclamation-triangle"
       iconWrapperClass="warning-bg"

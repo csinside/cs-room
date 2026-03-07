@@ -740,7 +740,7 @@
     <!-- POP UP - Rejected Reason -->
     <PopUpAlert
       :visible="showDetailModal"
-      title="Rejected!"
+      title="REJECTED!"
       :message="detailReason"
       icon="fas fa-times"
       @close="closeDetailModal"

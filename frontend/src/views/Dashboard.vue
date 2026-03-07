@@ -311,7 +311,7 @@
     <!-- Delete Confirmation Modal -->
     <PopUpAlert
       :visible="showDeleteModal"
-      title="Delete Room"
+      title="DELETE ROOM"
       message="Please confirm the deletion of the selected room."
       icon="fas fa-trash-alt"
       iconWrapperClass="delete-bg"
@@ -340,11 +340,10 @@
     <!-- Deletion Error Modal -->
     <PopUpAlert
       :visible="showDeleteErrorModal"
-      title="Deletion Failed"
+      title="DELETION FAILED"
       message="Some rooms could not be deleted because they have existing or pending reservations:"
       icon="fas fa-exclamation-triangle"
       iconWrapperClass="delete-bg"
-      closeText="UNDERSTAND"
       closeButtonClass="btn-delete"
       @close="showDeleteErrorModal = false"
     >

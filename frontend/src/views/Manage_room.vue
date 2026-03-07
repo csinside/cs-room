@@ -230,7 +230,7 @@
     <!-- Success Modal -->
     <PopUpAlert
       :visible="showSuccessModal"
-      title="Success!"
+      title="SUCCESS!"
       :message="successMessage"
       icon="fas fa-check"
       iconWrapperClass="success-bg"
@@ -241,7 +241,7 @@
 
     <PopUpAlert
       :visible="showErrorModal"
-      title="Error!"
+      title="UPDATE FAILED"
       :message="errorMessage"
       icon="fas fa-exclamation-triangle"
       iconWrapperClass="delete-bg"

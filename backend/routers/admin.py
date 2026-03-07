@@ -215,7 +215,7 @@ async def request_permit(
         return {"status": "success", "message": f"Success {action} {success} request(s)!!"}
     except OperationalError as e:
         db.rollback()
-        raise HTTPException(status_code=409,detail= "This room is currently being updated by an admin. Please refresh this page to update")
+        raise HTTPException(status_code=409,detail= "A reservation conflict has occurred. This record is currently being modified by another administrator.")
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")

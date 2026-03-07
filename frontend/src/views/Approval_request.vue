@@ -398,10 +398,20 @@
 
     <PopUpAlert
       :visible="showDetailModal"
-      title="Rejected!"
+      title="REJECTED!"
       :message="detailReason"
       icon="fas fa-times"
       @close="closeDetailModal"
+    />
+
+    <PopUpAlert
+      :visible="showErrorModal"
+      title="UPDATE CONFLICT"
+      :message="errorMessage"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="warning-bg"
+      closeButtonClass="btn-warning-action"
+      @close="closeErrorModal"
     />
 
     <div class="pagination" v-if="paginatedData.length > 0">
@@ -500,9 +510,12 @@ const allReservations = computed(() => {
 
   // Filter out requests made by the admin if the current user is an admin
   if (user_role === "admin") {
-    const adminEmail = Cookies.get("userEmail");
+    const adminEmail = Cookies.get("userName"); // Assuming the admin's email is stored in a cookie named "userName"
+    console.log(Cookies);
+    console.log("Admin Email:", adminEmail);
     if (adminEmail) {
       sourceRequests = sourceRequests.filter((req) => req.request_by !== adminEmail);
+      console.log("Filtered Requests for Admin:", sourceRequests);
     }
   }
 
@@ -656,6 +669,8 @@ const rejectReasonError = ref(false);
 const selectedItem = ref(null);
 const selected_room_name = ref("");
 const isDeleteMode = ref(false);
+const showErrorModal = ref(false);
+const errorMessage = ref("");
 const previewData = ref([]);
 //const user_role = localStorage.getItem("userRole").toLowerCase();
 const user_role = Cookies.get("userRole").toLowerCase();
@@ -785,6 +800,11 @@ const closeActionModal = () => {
   currentAction.value = "";
 };
 
+const closeErrorModal = () => {
+  showErrorModal.value = false;
+  window.location.reload();
+};
+
 // Handlers
 const handleApprove = (item) => openActionModal(item, "approve");
 const handleReject = (item) => openActionModal(item, "reject");
@@ -840,10 +860,12 @@ const confirmAction = async () => {
     isSendingData.value = false;
     closeActionModal();
   } catch (error) {
-    if (error.response && error.response.status === 409) {     
-      alert( error.response.data.detail);
+    if (error.response && error.response.status === 409) {
+      errorMessage.value = error.response.data.detail;
+      showErrorModal.value = true;
     } else {
-      alert("An error occurred while communicating with the server.");
+      errorMessage.value = "An error occurred while communicating with the server.";
+      showErrorModal.value = true;
     }
   } finally {
     isSendingData.value = false;
