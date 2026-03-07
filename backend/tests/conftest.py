@@ -44,6 +44,17 @@ def client(db_session):
     with TestClient(app) as c:
         yield c
 
+# --- CSRF Fixture ---
+@pytest.fixture
+def csrf_headers_and_cookies(client: TestClient):
+    """Fetches a fresh CSRF token and cookie for testing state-changing routes."""
+    response = client.get("/api/csrf-token")
+    assert response.status_code == 200
+    token = response.json()["csrf_token"]
+    cookies = response.cookies.get_dict()
+    headers = {"X-CSRF-Token": token}
+    return headers, cookies
+
 # --- Role-Based User Fixtures ---
 @pytest.fixture
 def mock_admin(client):
