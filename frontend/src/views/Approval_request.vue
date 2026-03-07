@@ -496,7 +496,17 @@ const fetchRequests = async () => {
 };
 // Transform Data
 const allReservations = computed(() => {
-  const sortedRequests = [...requests.value].sort((a, b) => {
+  let sourceRequests = [...requests.value];
+
+  // Filter out requests made by the admin if the current user is an admin
+  if (user_role === "admin") {
+    const adminEmail = Cookies.get("userEmail");
+    if (adminEmail) {
+      sourceRequests = sourceRequests.filter((req) => req.request_by !== adminEmail);
+    }
+  }
+
+  const sortedRequests = sourceRequests.sort((a, b) => {
     const getPriority = (req) => {
       const p = (req.professor_approved || "").toLowerCase();
       const a = (req.admin_approved || "pending").toLowerCase();
@@ -531,7 +541,9 @@ const allReservations = computed(() => {
     // Floor
     let floor = "";
     if (req.room_name && req.room_name.length >= 4) {
-      const floorDigit = req.room_name[3];
+      // const floorDigit = req.room_name[3];
+      const match = req.room_name.match(/\d/); 
+      const floorDigit = match ? match[0] : null;
       let name_floor = "th";
       if (floorDigit === "1") name_floor = "st";
       else if (floorDigit === "2") name_floor = "nd";
