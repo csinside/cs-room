@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import RedirectResponse
 from fastapi_sso.sso.google import GoogleSSO
 from fastapi_sso.sso.github import GithubSSO
+from fastapi_csrf_protect import CsrfProtect
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -47,7 +48,6 @@ github_sso = GithubSSO(
 class CreateUser(BaseModel):
     email: str
     password: str
-    #role: str #ชั่วคราว
 
 class EmailModel(BaseModel):
     addresses: list[str]
@@ -62,7 +62,8 @@ class otpModel(BaseModel):
 # --- Plain login/register --- #
 
 @router.post("/signup")
-def register(user: CreateUser, db: Session = Depends(get_db)):
+def register(request: Request, user: CreateUser, csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
+    csrf_protect.validate_csrf(request)
     if db.query(User).filter(User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already exists")
     hashed = get_password_hash(user.password)
@@ -81,7 +82,8 @@ def register(user: CreateUser, db: Session = Depends(get_db)):
 
 @router.post("/signin")
 # def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-def login(form_data: CreateUser, db: Session = Depends(get_db)):
+def login(request: Request, form_data: CreateUser, csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
+    csrf_protect.validate_csrf(request)
     user = db.query(User).filter(User.email == form_data.email).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
@@ -196,7 +198,9 @@ async def send_email_otp(emails : EmailModel, otp : str):
     return {"message" : "Email sent successfully!"}
 
 @router.post('/auth/request-otp')
-async def request_otp(formEmail: cmuMailModel, db: Session = Depends(get_db)):
+async def request_otp(request: Request, formEmail: cmuMailModel, csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
+    csrf_protect.validate_csrf(request)
+
     # Check if a user with this username/identifier exists first 
     # (Or check if this CMU email is already linked elsewhere)
     user = db.query(User).filter(User.cmu_email == formEmail.cmu_email).first()
@@ -210,8 +214,10 @@ async def request_otp(formEmail: cmuMailModel, db: Session = Depends(get_db)):
     await send_email_otp(EmailModel(addresses=[formEmail.cmu_email]), otp)
     return {"message" : "OTP sent", "otpToken": otpToken}
 
-@router.post('/auth/verity-otp')
-def verity_otp(otpData: otpModel, currentUser: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@router.post('/auth/verify-otp')
+
+def verity_otp(request: Request, otpData: otpModel, csrf_protect: CsrfProtect = Depends(), currentUser: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    csrf_protect.validate_csrf(request)
 
     try:
         payload = jwt.decode(otpData.otpToken, settings.SECRET_KEY, algorithms=settings.ALGORITHM)

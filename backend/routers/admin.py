@@ -1,5 +1,7 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status, Request
+from fastapi_csrf_protect import CsrfProtect
+
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
@@ -97,10 +99,13 @@ def clean_up_invalid_request(date: date, st: time, ed: time, room: str, id: int,
 
 
 @router.post('/add_room')
-def add_room(
+async def add_room(
+    request: Request,
     formData: RoomDataForm,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
+    csrf_protect.validate_csrf(request)
 
     existing_room = db.execute(
         select(RoomData).where(func.lower(RoomData.room_name)
@@ -135,10 +140,13 @@ def add_room(
 
 @router.post('/approved')
 async def request_permit(
+    request: Request,
     request_id: list[int],
     action: str, comment: AdminCommentForm,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
+    csrf_protect.validate_csrf(request)
     try:
         room_subquery = select(ReservationRequest.room_name).where(ReservationRequest.request_id.in_(request_id))
         db.execute(select(RoomData).where(RoomData.room_name.in_(room_subquery)).with_for_update(nowait=True)).all()
@@ -214,11 +222,14 @@ async def request_permit(
 
 
 @router.post('/edit/{room_name}')
-def edit_room(
+async def edit_room(
+    request: Request,
     room_name: str,
     formData: RoomDataForm,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
+    csrf_protect.validate_csrf(request)
     soft_delete = delete(ReservationRequest).where(
     ReservationRequest.room_name == room_name,
     or_(func.lower(ReservationRequest.admin_approved) == "rejected",
@@ -284,9 +295,12 @@ def edit_room(
 
 @router.delete('/{room_name}')
 async def delete_room(
+    request: Request,
     room_name: str,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
+    csrf_protect.validate_csrf(request)
     soft_delete = delete(ReservationRequest).where(
         ReservationRequest.room_name == room_name,
         or_(func.lower(ReservationRequest.admin_approved) == "rejected",
@@ -350,12 +364,15 @@ def get_admin_request_list(
 
 @router.post("/add_images/{room_name}")
 async def upload_room_images(
+    request: Request,
     room_name: str, 
     upload_images: List[UploadFile] = File(...), 
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
     uploaded_files_info = []
-    
+    csrf_protect.validate_csrf(request)
+
     for image in upload_images:
         contents = await image.read()
         

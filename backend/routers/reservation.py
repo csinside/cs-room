@@ -1,18 +1,21 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi_csrf_protect import CsrfProtect
+
 from sqlalchemy import delete, or_, select, and_, update
+from sqlalchemy.orm import Session
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+
 from app.db.models import RoomData, ReservationRequest, User, ReservedData
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from app.mail import mailService, create_msg, send_email_reject, send_email_new_reservation, EmailModel
-from sqlalchemy.orm import Session
+
 from datetime import time, date, datetime
 from dateutil.relativedelta import relativedelta
 from dateutil.rrule import *
 from dateutil.parser import *
+
 import calendar
 from routers.google_cal import create_event, delete_calendar_events
 
@@ -137,11 +140,12 @@ def get_room_conflicts(formData: ReservationForm, db: Session):
 
 
 @router.post("/request_preview")
-def request_preview(formData: ReservationForm, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def request_preview(csrf_req: Request, formData: ReservationForm, current_user: User = Depends(get_current_user), csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
     """
     Check if request valid and preview it to user.
     If is is_valid user can confirm request
     """
+    csrf_protect.validate_csrf(csrf_req)
 
     target_room = db.execute(select(RoomData).where(
         RoomData.room_name == formData.room_name)).scalars().first()
@@ -249,11 +253,14 @@ def request_preview(formData: ReservationForm, current_user: User = Depends(get_
 
 @router.post("/request_confirm")
 async def confirm_request(
+        csrf_req: Request,
         requests: ReservationConfirm,
         current_user: User = Depends(get_current_user),
+        csrf_protect: CsrfProtect = Depends(),
         db: Session = Depends(get_db),
         user: User = Depends(get_current_user)):
     try:
+        csrf_protect.validate_csrf(csrf_req)
         role = user.role.lower()
         db.execute(select(RoomData).where(RoomData.room_name == requests.room_name).with_for_update(nowait=True))
 

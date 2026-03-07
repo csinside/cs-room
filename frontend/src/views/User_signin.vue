@@ -70,7 +70,9 @@ const handle_signin = async () => {
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
     //localStorage.setItem("user_token", token);
-    Cookies.set("user_token", token, { expires: 7, secure: true, sameSite: 'strict' });
+
+    const isHttps = window.location.protocol === 'https:';
+    Cookies.set("user_token", token, { expires: 7, secure: isHttps, sameSite: 'strict' });
 
     await fetchProfile();
     //await router.push("/dashboard"); // it didn't cathc up with fetchProfile
@@ -109,7 +111,9 @@ onMounted(async () => {
   if (urlToken) {
     // Perform the exact same steps as handleLogin success
     //localStorage.setItem("user_token", urlToken);
-    Cookies.set("user_token", urlToken, { expires: 7, secure: true, sameSite: 'strict' });
+
+    const isHttps = window.location.protocol === 'https:';
+    Cookies.set("user_token", urlToken, { expires: 7, secure: isHttps, sameSite: 'strict' });
     await fetchProfile();
 
     // Optional: Clean the URL so the token doesn't linger

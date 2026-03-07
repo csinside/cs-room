@@ -36,6 +36,7 @@ bcrypt==4.2.1               # Low-level hashing algorithm used by passlib
 cryptography>=42.0.0        # Foundational security math for the app
 python-multipart==0.0.21    # Required to parse OAuth2 login forms
 email-validator==2.3.0      # Validates email format in schemas
+fastapi-csrf-protect==1.0.7 # Csrf
 
 # ==========================================
 # CLIENTS & NETWORKING

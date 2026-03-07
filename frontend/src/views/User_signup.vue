@@ -72,7 +72,9 @@ const handle_signup = async () => {
     // เก็บ Token และ Redirect
     const token = response.data.access_token;
     //localStorage.setItem("user_token", token);
-    Cookies.set("user_token", token, { expires: 7, secure: true, sameSite: 'strict' });
+
+    const isHttps = window.location.protocol === 'https:';
+    Cookies.set("user_token", token, { expires: 7, secure: isHttps, sameSite: 'strict' });
     await fetchProfile();
     await router.push("/dashboard");
     window.location.href = "/dashboard";

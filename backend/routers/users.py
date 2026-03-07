@@ -1,12 +1,16 @@
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi_csrf_protect import CsrfProtect
+
 from sqlalchemy import delete, func, or_, select, and_
+from sqlalchemy.orm import Session
+
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+
 from app.db.models import ReservedData, ReservationRequest, RoomData, User
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
-from sqlalchemy.orm import Session
+
 from datetime import time, date, datetime
 from dateutil.rrule import *
 from dateutil.parser import *
@@ -41,11 +45,14 @@ class RequestList(BaseModel):
 
 @router.post("/edit/{request_id}")
 def edit_request(
+    request: Request,
     request_id: int,
     formData: EditReservationTime,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
+    csrf_protect.validate_csrf(request)
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         ReservationRequest.request_by == user.cmu_email,
@@ -108,8 +115,8 @@ def get_your_request_list(
 
 
 @router.delete('/request_delete')
-async def cancel_request(db: Session = Depends(get_db),request_id: int = Query(...)):
-
+async def cancel_request(request: Request, csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db), request_id: int = Query(...)):
+    csrf_protect.validate_csrf(request)
     await delete_calendar_events(request_id, db)
     
     delete_request = delete(ReservationRequest).where(

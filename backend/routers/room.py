@@ -1,14 +1,18 @@
 import base64
 from datetime import date
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, Request
+from fastapi_csrf_protect import CsrfProtect
+
 from sqlalchemy.orm import Session
+from sqlalchemy import func, select
 from supabase import Client, create_client
+
 from app.db.models import RoomData, ReservedData, RoomImage
 from app.db.database import get_db
-from sqlalchemy import func, select
-import supabase
 from app.config import settings
+
+import supabase
 
 router = APIRouter(tags=["Room"], prefix="/room")
 supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
@@ -96,7 +100,14 @@ def get_room_images(room_name: str, name_only: bool = False, db: Session = Depen
     return images_url
 
 @router.delete("/delete_image")
-def delete_image(room_name:str, image_name:str, db: Session = Depends(get_db)):
+def delete_image(
+    request: Request,
+    room_name: str, 
+    image_name: str, 
+    csrf_protect: CsrfProtect = Depends(),
+    db: Session = Depends(get_db)
+):
+    csrf_protect.validate_csrf(request)
     try:
         image_to_delete = db.execute(select(RoomImage).where(RoomImage.image_name == image_name)).scalars().first()
         file_path = f"{room_name}/{image_name.lower()}" 

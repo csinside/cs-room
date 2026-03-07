@@ -209,6 +209,7 @@ const userInitials = computed(() => {
 const handleLogout = () => {
   authLogOut();
   router.push("/signin");
+  window.location.href = "/signin";
 };
 </script>
 

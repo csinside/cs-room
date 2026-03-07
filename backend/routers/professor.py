@@ -1,5 +1,6 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi_csrf_protect import CsrfProtect
 from app.db.models import ReservationRequest, User
 from app.db.database import get_db
 from pydantic import BaseModel, ConfigDict
@@ -43,10 +44,14 @@ class ProfessorComment(BaseModel):
 
 @router.post('/approved')
 async def request_permit(
+    request: Request,
     request_id: list[int],
     action: str, comment: ProfessorComment,
+    csrf_protect: CsrfProtect = Depends(),
     db: Session = Depends(get_db)
 ):
+
+    csrf_protect.validate_csrf(request)
     
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
