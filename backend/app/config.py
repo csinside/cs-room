@@ -1,10 +1,11 @@
 import uuid
-
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    TESTING : str = ''
+    TESTING : bool = False
     SECRET_KEY: str = ''
+    SECRET_KEY_CSRF: str = ''
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     OTP_EXPIRE_MINUTES: int = 3
@@ -39,3 +40,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 settings = Settings()
 
+class CsrfSettings(BaseModel):
+    secret_key: str = settings.SECRET_KEY_CSRF
+    
+    # Optional: configure the cookie settings (ensure secure=True in production)
+    cookie_samesite: str = "none" if not settings.TESTING else "lax" # "none" mean cross domain, "lax" same domain
+    cookie_secure: bool = not settings.TESTING # Set to True in production (HTTPS)

@@ -129,7 +129,7 @@ const handleVerify = async () => {
 
   loading.value = true;
   try {
-    const response = await api.post("/auth/verity-otp", { "otp": finalOtp, "otpToken": otpToken.value });
+    const response = await api.post("/auth/verify-otp", { "otp": finalOtp, "otpToken": otpToken.value });
     await fetchProfile();
     // error_message.value = response.data;
     window.location.href = "/dashboard";

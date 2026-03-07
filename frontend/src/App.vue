@@ -54,6 +54,8 @@
 <script setup>
 // 1. เรียกใช้ Composable ที่เราสร้างไว้
 import { useAuth } from "@/services/useAuth";
+import { onMounted } from 'vue';
+import { fetchCsrfToken } from '@/services/api';
 
 // 2. Import Navbar ของแต่ละ Role เข้ามา
 import NavAdmin from "./components/Nav_admin.vue";
@@ -62,6 +64,11 @@ import NavUser from "./components/Nav_user.vue";       // หรือชื่�
 
 // 3. ดึงค่า Role และฟังก์ชันเปลี่ยน Role มาใช้
 const { currentRole, setRole, logout } = useAuth();
+
+// Fetch the CSRF token immediately when the app loads
+onMounted(() => {
+  fetchCsrfToken();
+});
 </script>
 
 <style scoped>
