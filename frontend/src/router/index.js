@@ -24,12 +24,6 @@ const routes = [
     meta: { roles: ['admin', 'teacher', 'user'] }
   },
 
-  { 
-    path: '/test', 
-    component: () => import('@/views/Test.vue'),
-    meta: { roles: ['admin', 'teacher', 'user'] }
-  },
-
   // Admin/Teacher
   // 1. เส้นทางสำหรับ "สร้างห้องใหม่"
   { 

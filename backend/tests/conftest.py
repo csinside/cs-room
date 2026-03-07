@@ -51,7 +51,7 @@ def csrf_headers_and_cookies(client: TestClient):
     response = client.get("/api/csrf-token")
     assert response.status_code == 200
     token = response.json()["csrf_token"]
-    cookies = response.cookies.get_dict()
+    cookies = dict(response.cookies)
     headers = {"X-CSRF-Token": token}
     return headers, cookies
 
