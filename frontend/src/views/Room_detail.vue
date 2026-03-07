@@ -272,7 +272,7 @@
                 :min-date="minDate"
                 :masks="{ input: 'DD MMM YYYY' }"
                 color="blue"
-                :popover="{ class: 'custom-datepicker-popover' }"
+                :popover="{ visibility: 'click', class: 'custom-datepicker-popover' }"
               >
                 <template #default="{ inputValue, inputEvents }">
                   <button
@@ -1263,11 +1263,9 @@ const confirmRequest = async () => {
     alert("Confirmation failed: " + error.response.message);
     isSendingData.value = false;
   }
-
-  //console.log("Sending data to moc-data/from_test.json");
-  //console.log(JSON.stringify(form.value, null, 2));
-  //showConfirmModal.value = false;
 };
+
+
 </script>
 
 <style scoped>
