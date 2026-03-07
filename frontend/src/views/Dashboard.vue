@@ -336,6 +336,31 @@
       </div>
     </PopUpAlert>
   </div>
+
+    <!-- Deletion Error Modal -->
+    <PopUpAlert
+      :visible="showDeleteErrorModal"
+      title="Deletion Failed"
+      message="Some rooms could not be deleted because they have existing or pending reservations:"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="delete-bg"
+      closeText="UNDERSTAND"
+      closeButtonClass="btn-delete"
+      @close="showDeleteErrorModal = false"
+    >
+      <div class="room-list-scroll custom-scroll mb-3">
+        <div
+          v-for="(room, index) in failedRooms"
+          :key="room"
+          :class="[
+            'text-secondary fw-bold py-1',
+            index !== failedRooms.length - 1 ? 'border-bottom' : '',
+          ]"
+        >
+          {{ room }}
+        </div>
+      </div>
+    </PopUpAlert>
 </template>
 
 <script setup>
@@ -368,6 +393,9 @@ const showDeleteModal = ref(false);
 const roomsToDelete = ref([]);
 const imageLoadStates = ref({});
 
+const showDeleteErrorModal = ref(false);
+const failedRooms = ref([]);
+
 const currentDate = computed(() => {
   const date = new Date();
   return date.toLocaleDateString("en-GB", {
@@ -376,57 +404,6 @@ const currentDate = computed(() => {
     year: "numeric",
   });
 });
-
-// Mock Data
-//const rooms = ref([
-//  { id: 1, name: "CSB100", type: "Lecture", capacity: 200, floor: "1st floor", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" },
-//  { id: 2, name: "LAB202", type: "Laboratory", capacity: 40, floor: "2nd floor", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" },
-//  { id: 3, name: "MTG301", type: "Meeting", capacity: 10, floor: "3rd floor", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
-//  { id: 4, name: "STD404", type: "Studio", capacity: 20, floor: "4th floor", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" },
-//]);
-//const filteredRooms = computed(() => {
-//  return rooms.value.filter((room) => {
-//    const matchName = searchQuery.value ? room.name.toLowerCase().includes(searchQuery.value.toLowerCase()) : true;
-//    const matchType = selectedTypes.value.length > 0 ? selectedTypes.value.includes(room.type) : true;
-//    const matchCapacity = capacity.value ? room.capacity >= Number(capacity.value) : true;
-//    return matchName && matchType && matchCapacity;
-//  });
-//});
-
-// const fetchRooms = async () => {
-//   error_message.value = "";
-//   try {
-//     const params = {
-//       room_name: searchQuery.value || undefined,
-//       capacity: capacity.value || undefined,
-//     };
-
-//     const queryString = new URLSearchParams(params);
-//     selectedTypes.value.forEach((type) =>
-//       queryString.append("room_type", type),
-//     );
-
-//     //const response = await api.get(`/room?${queryString.toString()}`);
-//     const response = await api.get(`/room`);
-//     rooms.value = response.data;
-//   } catch (error) {
-//     console.error("Room Fetching Error:", error.response?.data);
-//     error_message.value =
-//       error.response?.data?.detail || "We have problem at server";
-//   }
-// };
-
-//const fetchRooms = async () => {
-//  error_message.value = "";
-//  try {
-//    // ดึงห้องทั้งหมดมาทีเดียว
-//    const response = await api.get(`/room`);
-//    rooms.value = response.data;
-//  } catch (error) {
-//    console.error("Room Fetching Error:", error.response?.data);
-//    error_message.value = error.response?.data?.detail || "We have problem at server";
-//  }
-//};
 
 const fetchRooms = async () => {
   error_message.value = "";
@@ -577,18 +554,38 @@ const deleteSingle = (room_name) => {
 const confirmDeleteAction = async () => {
   isDeleting.value = true;
   showDeleteModal.value = false;
-  try {
-    await Promise.all(roomsToDelete.value.map((name) => api.delete(`/admin/${name}`)));
-    await fetchRooms();
-    cancelSelection();
-    roomsToDelete.value = [];
-  } catch (error) {
-    alert("Failed to delete room(s). Please try again.");
-    console.error("Failed to delete:", error);
-  }
-  finally {
-      isDeleting.value = false;
+
+  const results = await Promise.allSettled(
+    roomsToDelete.value.map(name => api.delete(`/admin/${name}`))
+  );
+
+  const failedDeletionsWithReservation = [];
+  let otherErrors = false;
+
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      if (result.reason?.response?.status === 400) {
+        failedDeletionsWithReservation.push(roomsToDelete.value[index]);
+      } else {
+        otherErrors = true;
+        console.error(`Failed to delete ${roomsToDelete.value[index]}:`, result.reason);
+      }
     }
+  });
+
+  if (failedDeletionsWithReservation.length > 0) {
+    failedRooms.value = failedDeletionsWithReservation;
+    showDeleteErrorModal.value = true;
+  }
+
+  if (otherErrors && failedDeletionsWithReservation.length === 0) {
+    alert("An unexpected error occurred while deleting some rooms. Please try again.");
+  }
+
+  await fetchRooms();
+  cancelSelection();
+  roomsToDelete.value = [];
+  isDeleting.value = false;
 };
 
 onMounted( async () => {

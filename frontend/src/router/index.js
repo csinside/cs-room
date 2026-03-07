@@ -83,10 +83,12 @@ const routes = [
 const router = createRouter({ 
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    return { top: 0 }
+  }
 });
 
 router.beforeEach((to, from, next) => {
-  //const userRole = localStorage.getItem('userRole') || 'guest';
   const userRole = Cookies.get('userRole') || 'guest';
 
   // 1. ถ้าหน้านี้ต้องการ role 'admin' แต่คนเข้าไม่ใช่ admin
