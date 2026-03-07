@@ -140,12 +140,12 @@ def get_room_conflicts(formData: ReservationForm, db: Session):
 
 
 @router.post("/request_preview")
-def request_preview(csrf_req: Request, formData: ReservationForm, current_user: User = Depends(get_current_user), csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
+async def request_preview(csrf_req: Request, formData: ReservationForm, current_user: User = Depends(get_current_user), csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db)):
     """
     Check if request valid and preview it to user.
     If is is_valid user can confirm request
     """
-    csrf_protect.validate_csrf(csrf_req)
+    await csrf_protect.validate_csrf(csrf_req)
 
     target_room = db.execute(select(RoomData).where(
         RoomData.room_name == formData.room_name)).scalars().first()
@@ -260,7 +260,7 @@ async def confirm_request(
         db: Session = Depends(get_db),
         user: User = Depends(get_current_user)):
     try:
-        csrf_protect.validate_csrf(csrf_req)
+        await csrf_protect.validate_csrf(csrf_req)
         role = user.role.lower()
         db.execute(select(RoomData).where(RoomData.room_name == requests.room_name).with_for_update(nowait=True))
 

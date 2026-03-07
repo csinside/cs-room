@@ -44,7 +44,7 @@ class RequestList(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 @router.post("/edit/{request_id}")
-def edit_request(
+async def edit_request(
     request: Request,
     request_id: int,
     formData: EditReservationTime,
@@ -52,7 +52,7 @@ def edit_request(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id == request_id,
         ReservationRequest.request_by == user.cmu_email,
@@ -116,7 +116,7 @@ def get_your_request_list(
 
 @router.delete('/request_delete')
 async def cancel_request(request: Request, csrf_protect: CsrfProtect = Depends(), db: Session = Depends(get_db), request_id: int = Query(...)):
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     await delete_calendar_events(request_id, db)
     
     delete_request = delete(ReservationRequest).where(

@@ -51,7 +51,7 @@ async def request_permit(
     db: Session = Depends(get_db)
 ):
 
-    csrf_protect.validate_csrf(request)
+    await csrf_protect.validate_csrf(request)
     
     statement = select(ReservationRequest).where(
         ReservationRequest.request_id.in_(request_id),
