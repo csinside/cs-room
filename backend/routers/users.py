@@ -139,7 +139,7 @@ async def cancel_request(request: Request, csrf_protect: CsrfProtect = Depends()
 
 @router.get("/profile")
 def read_user_me(current_user: User = Depends(get_current_user)):
-    return {"username" : current_user.email, "role" : current_user.role}
+    return {"username" : current_user.email, "role" : current_user.role, "cmu_email": current_user.cmu_email}
 
 @router.get("/get_calendar_id")
 def read_user_me(current_user: User = Depends(get_current_user)):

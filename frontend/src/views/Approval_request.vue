@@ -142,14 +142,14 @@
               Reject
             </button>
           </template>
-          <template
+          <!-- <template
             v-else-if="
               user_role === 'admin' &&
               (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected')
             "
           >
             <button class="btn btn-undo" @click.stop="handleUndo(item)">Undo</button>
-          </template>
+          </template> -->
           <template v-else-if="item.filterCategory === 'Pending'">
             <span class="text-secondary fw-medium" style="font-size: 14px">
               <i class="fas fa-clock me-1"></i> Waiting
@@ -510,11 +510,12 @@ const allReservations = computed(() => {
 
   // Filter out requests made by the admin if the current user is an admin
   if (user_role === "admin") {
-    const adminEmail = Cookies.get("userName"); // Assuming the admin's email is stored in a cookie named "userName"
+    const adminMail = Cookies.get("cmu_email"); // Assuming the admin's email is stored in a cookie named "cmu_email"
     console.log(Cookies);
-    console.log("Admin Email:", adminEmail);
-    if (adminEmail) {
-      sourceRequests = sourceRequests.filter((req) => req.request_by !== adminEmail);
+    console.log("Admin Email:", adminMail);
+    if (adminMail) {
+      sourceRequests = sourceRequests.filter((req) => req.request_by !== adminMail);
+      // sourceRequests = sourceRequests.filter((req) => req.request_by === adminMail);
       console.log("Filtered Requests for Admin:", sourceRequests);
     }
   }

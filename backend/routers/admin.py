@@ -350,13 +350,13 @@ async def delete_room(
 @router.get('/request_list', response_model=list[RequestList])
 def get_admin_request_list(
     filter_by: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     
-    query = select(ReservationRequest).where(
-        ReservationRequest.professor_approved == "Approved")
+    query = select(ReservationRequest).where(ReservationRequest.professor_approved == "Approved")
     if filter_by:
-        query = query.where(ReservationRequest.admin_approved == filter_by)
+        query = query.where((ReservationRequest.admin_approved == filter_by))
     statement = query.order_by(ReservationRequest.request_at.desc())
     result = db.execute(statement)
     requests = result.scalars().all()
