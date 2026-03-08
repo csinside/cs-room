@@ -30,6 +30,7 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url=None if not settings.TESTING else "/docs",
     redoc_url=None if not settings.TESTING else "/redoc",
+    openapi_url=None if not settings.TESTING else "/openapi.json",
     )
 
 @app.exception_handler(CsrfProtectError)
