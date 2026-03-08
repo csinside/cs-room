@@ -142,14 +142,14 @@
               Reject
             </button>
           </template>
-          <!-- <template
+          <template
             v-else-if="
-              user_role === 'admin' &&
-              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected')
+              user_role === 'admin' && (!adminEmail.includes(item.email)) &&
+              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected') 
             "
           >
             <button class="btn btn-undo" @click.stop="handleUndo(item)">Undo</button>
-          </template> -->
+          </template>
           <template v-else-if="item.filterCategory === 'Pending'">
             <span class="text-secondary fw-medium" style="font-size: 14px">
               <i class="fas fa-clock me-1"></i> Waiting
@@ -462,6 +462,8 @@ import PopUpAlert from "@/components/pop_up_alert.vue";
 const isSendingData = ref(false);
 
 // State
+const adminEmail = ['admin1-CSRoom@cmu.ac.th', 'admin2-CSRoom@cmu.ac.th'];
+
 const requests = ref([]);
 const rooms = ref(allRoom);
 const users = ref(allUser);
