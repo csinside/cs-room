@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi_csrf_protect import CsrfProtect
 from app.db.models import ReservationRequest, User
 from app.db.database import get_db
+from app.config import getAdminList
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select
@@ -84,7 +85,7 @@ async def request_permit(
             await send_email_reject(email_payload, comment.reason, detail_str)
 
         else:
-            await send_email_new_reservation(email_payload, detail_str)
+            await send_email_new_reservation(EmailModel(addresses=getAdminList()), detail_str)
 
         return {"status": "success", "message": f"Requests {success_ids} set to {action}"}
     except Exception as e:
