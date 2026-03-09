@@ -76,7 +76,7 @@ def getProfList():
     "benjamas.p@cmu.ac.th": "Assistant Professor Benjamas Panyangam",
     "noparut.v@cmu.ac.th": "Dr. Noparut Vanitchanant",
     "kamonphop.s@cmu.ac.th": "Dr. Kamonphop Srisopha",
-    "jankit@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
+    "kittipitch.k@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
     "sitthichoke.s@cmu.ac.th": "Dr. Sitthichoke Subpaiboonkit",
     }
 
