@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="container-fluid p-4 p-md-5 bg-light min-vh-100 position-relative"
-  >
+  <div class="container-fluid p-4 p-md-5 bg-light min-vh-100 position-relative">
     <LoadingScreen
       :isLoading="isLoading"
       message="Loading Room Detail . . ."
@@ -14,27 +12,83 @@
       mode="spin"
       speed="4s"
     />
-    
-    <div class="row justify-content-between align-items-start mb-10 gx-5 px-20" style="padding-top: 2rem;">
+
+    <div
+      class="row justify-content-between align-items-start mb-10 gx-5 px-20"
+      style="padding-top: 2rem"
+    >
       <div class="col-lg-8 pt-18">
-        <div class="position-relative" style="height: 430px; width: 100%;">
+        <div class="position-relative" style="height: 430px; width: 100%">
           <div class="slider-wrapper">
             <div class="side-img left-img" @click="prevImage">
-              <img v-if="!loadedImages[getImgIdAt(-1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
-              <img :src="getImgAt(-1)" @load="onImageLoad(-1)" @error="(e) => onImageError(e, -1)" v-show="loadedImages[getImgIdAt(-1)]">
+              <img
+                v-if="!loadedImages[getImgIdAt(-1)]"
+                :src="duckDot"
+                class="position-absolute w-100 h-100"
+                style="
+                  object-fit: contain;
+                  padding: 20px;
+                  z-index: 2;
+                  top: 0;
+                  left: 0;
+                "
+              />
+              <img
+                :src="getImgAt(-1)"
+                @load="onImageLoad(-1)"
+                @error="(e) => onImageError(e, -1)"
+                v-show="loadedImages[getImgIdAt(-1)]"
+              />
             </div>
 
             <div class="main-img-container">
-              <img v-if="!loadedImages[getImgIdAt(0)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 50px; z-index: 2; top: 0; left: 0;">
-              <img :src="getImgAt(0)" class="main-img shadow" @load="onImageLoad(0)" @error="(e) => onImageError(e, 0)" v-show="loadedImages[getImgIdAt(0)]">
-              
-              <button @click="prevImage" class="nav-arrow left"><i class="fas fa-chevron-left"></i></button>
-              <button @click="nextImage" class="nav-arrow right"><i class="fas fa-chevron-right"></i></button>
+              <img
+                v-if="!loadedImages[getImgIdAt(0)]"
+                :src="duckDot"
+                class="position-absolute w-100 h-100"
+                style="
+                  object-fit: contain;
+                  padding: 50px;
+                  z-index: 2;
+                  top: 0;
+                  left: 0;
+                "
+              />
+              <img
+                :src="getImgAt(0)"
+                class="main-img shadow"
+                @load="onImageLoad(0)"
+                @error="(e) => onImageError(e, 0)"
+                v-show="loadedImages[getImgIdAt(0)]"
+              />
+
+              <button @click="prevImage" class="nav-arrow left">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button @click="nextImage" class="nav-arrow right">
+                <i class="fas fa-chevron-right"></i>
+              </button>
             </div>
 
             <div class="side-img right-img" @click="nextImage">
-              <img v-if="!loadedImages[getImgIdAt(1)]" :src="duckDot" class="position-absolute w-100 h-100" style="object-fit: contain; padding: 20px; z-index: 2; top: 0; left: 0;">
-              <img :src="getImgAt(1)" @load="onImageLoad(1)" @error="(e) => onImageError(e, 1)" v-show="loadedImages[getImgIdAt(1)]">
+              <img
+                v-if="!loadedImages[getImgIdAt(1)]"
+                :src="duckDot"
+                class="position-absolute w-100 h-100"
+                style="
+                  object-fit: contain;
+                  padding: 20px;
+                  z-index: 2;
+                  top: 0;
+                  left: 0;
+                "
+              />
+              <img
+                :src="getImgAt(1)"
+                @load="onImageLoad(1)"
+                @error="(e) => onImageError(e, 1)"
+                v-show="loadedImages[getImgIdAt(1)]"
+              />
             </div>
           </div>
         </div>
@@ -42,39 +96,60 @@
 
       <div class="col-lg-4">
         <div class="d-flex flex-column align-items-center gap-3 mb-3">
-          <h1 class="fw-bold mb-0" style="color: #4c67eb; font-size: 2.8rem; text-align: center;">
+          <h1
+            class="fw-bold mb-0"
+            style="color: #4c67eb; font-size: 2.8rem; text-align: center"
+          >
             {{ room_name }}
           </h1>
           <div class="d-flex gap-2 flex-wrap justify-content-center">
             <span
               class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
+              style="
+                border-radius: 9px;
+                font-size: 16px;
+                font-weight: 500;
+                min-width: 143px;
+                min-height: 50px;
+              "
             >
               <img
                 :src="`../src/assets/${roomData.type}-blue.png`"
-                style="width: 24px; height: 24px; object-fit: cover;"
+                style="width: 24px; height: 24px; object-fit: cover"
                 alt="room type"
               />
               {{ roomData.type }}
             </span>
             <span
               class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
+              style="
+                border-radius: 9px;
+                font-size: 16px;
+                font-weight: 500;
+                min-width: 143px;
+                min-height: 50px;
+              "
             >
               <img
                 src="../assets/capacity-blue.png"
-                style="width: 24px; height: 20px; object-fit: cover;"
+                style="width: 24px; height: 20px; object-fit: cover"
                 alt="capacity"
               />
               {{ roomData.capacity }}
             </span>
             <span
               class="badge bg-white text-secondary border px-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-              style="border-radius: 9px; font-size: 16px; font-weight: 500; min-width: 143px; min-height: 50px;"
+              style="
+                border-radius: 9px;
+                font-size: 16px;
+                font-weight: 500;
+                min-width: 143px;
+                min-height: 50px;
+              "
             >
               <img
                 src="../assets/floor-blue.png"
-                style="width: 24px; height: 24px; object-fit: cover;"
+                style="width: 24px; height: 24px; object-fit: cover"
                 alt="floor"
               />
               {{ getFloor(room_name) }}
@@ -82,14 +157,17 @@
           </div>
         </div>
 
-        <div class="description-card shadow-sm" style="height: 280px; max-width: 100%;">
+        <div
+          class="description-card shadow-sm"
+          style="height: 280px; max-width: 100%"
+        >
           <div class="scroll-content">
             <p>{{ roomData.description || "No Details Provided" }}</p>
           </div>
         </div>
       </div>
     </div>
-    
+
     <div class="row gx-5 mb-5 px-20 justify-content-between">
       <div class="col-lg-8">
         <div class="calendar-illustration-page">
@@ -120,7 +198,23 @@
       </div>
 
       <div class="col-lg-4 pt-4">
-        <div class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative">
+        <div
+          class="reservation-card shadow-sm p-4 rounded-4 bg-white position-relative"
+        >
+          <div
+            v-if="!isVerified"
+            class="position-absolute w-100 h-100"
+            style="
+              top: 0;
+              left: 0;
+              z-index: 10;
+              cursor: pointer;
+              background-color: rgba(255, 255, 255, 0.4);
+              border-radius: inherit;
+            "
+            @click.stop="showVerifyModal = true"
+          ></div>
+
           <h4 class="fw-bold mb-3" style="color: #4c67eb">
             Room {{ room_name }} Reservation
           </h4>
@@ -216,7 +310,9 @@
             </div>
             <div class="col-6">
               <label class="form-label fw-semibold">For</label>
-              <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
+              <div
+                class="d-flex align-items-center bg-light rounded-3 px-2 py-1"
+              >
                 <input
                   v-model="form.every"
                   type="number"
@@ -272,14 +368,20 @@
                 :min-date="minDate"
                 :masks="{ input: 'DD MMM YYYY' }"
                 color="blue"
-                :popover="{ visibility: 'click', class: 'custom-datepicker-popover' }"
+                :popover="{
+                  visibility: 'click',
+                  class: 'custom-datepicker-popover',
+                }"
               >
                 <template #default="{ inputValue, inputEvents }">
                   <button
                     class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start"
                     v-on="inputEvents"
                   >
-                    <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                    <i
+                      class="fas fa-calendar-alt me-2"
+                      style="color: #626067"
+                    ></i>
                     <span style="color: #626067">{{
                       inputValue || "Select Date"
                     }}</span>
@@ -294,9 +396,11 @@
             >
               <label class="form-label fw-semibold"
                 >Each Date
-                <span v-if="errors.days_of_the_months" class="text-danger small">{{
-                  errors.days_of_the_months
-                }}</span>
+                <span
+                  v-if="errors.days_of_the_months"
+                  class="text-danger small"
+                  >{{ errors.days_of_the_months }}</span
+                >
               </label>
               <button
                 @click.stop="togglePopup('date')"
@@ -349,7 +453,10 @@
               <!-- <div v-if="errors.days_of_the_months" class="text-danger small mt-1">{{ errors.days_of_the_months }}</div> -->
             </div>
 
-            <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
+            <div
+              v-if="form.frequency === 'Yearly'"
+              class="col-6 position-relative"
+            >
               <label class="form-label fw-semibold"
                 >Each Month
                 <span v-if="errors.month" class="text-danger small">{{
@@ -591,198 +698,204 @@
         </div>
       </div>
     </div>
-      <transition name="modal-slide">
-        <div v-if="showConfirmModal" class="modal-overlay">
-          <div
-            class="modal-content border-0 p-4"
-            style="border-radius: 24px; width: 480px"
+    <transition name="modal-slide">
+      <div v-if="showConfirmModal" class="modal-overlay">
+        <div
+          class="modal-content border-0 p-4"
+          style="border-radius: 24px; width: 480px"
+        >
+          <h4 class="fw-bold text-center mb-1" style="color: #4c67eb">
+            Confirm {{ room_name }} Reservation
+          </h4>
+          <p
+            class="text-center text-secondary small mb-3 mt-2 pb-1"
+            style="font-size: 16px"
           >
-            <h4 class="fw-bold text-center mb-1" style="color: #4c67eb">
-              Confirm {{ room_name }} Reservation
-            </h4>
-            <p
-              class="text-center text-secondary small mb-3 mt-2 pb-1"
-              style="font-size: 16px"
-            >
-              Please review your reservation details
-            </p>
-            <div
-              class="border p-4 mb-4"
-              style="
-                border-width: 10px;
-                border-radius: 16px;
-                background-color: #f9fafb;
-                border-color: #ececec !important;
-              "
-            >
-              <div class="mb-3">
-                <label
-                  class="fw-bold text-uppercase d-block mb-1"
-                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
-                  >Title</label
-                >
-                <div class="fw-bold text-secondary" style="font-size: 15px">
-                  {{ form.title }}
-                </div>
+            Please review your reservation details
+          </p>
+          <div
+            class="border p-4 mb-4"
+            style="
+              border-width: 10px;
+              border-radius: 16px;
+              background-color: #f9fafb;
+              border-color: #ececec !important;
+            "
+          >
+            <div class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Title</label
+              >
+              <div class="fw-bold text-secondary" style="font-size: 15px">
+                {{ form.title }}
               </div>
-              <div class="mb-3">
-                <label
-                  class="fw-bold text-uppercase d-block mb-1"
-                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
-                  >Purpose</label
-                >
-                <div class="text-secondary custom-scroll" style="font-size: 15px; line-height: 1.5; max-height: 100px; overflow-y: auto; word-wrap: break-word;">
-                  {{ form.purpose }}
-                </div>
+            </div>
+            <div class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Purpose</label
+              >
+              <div
+                class="text-secondary custom-scroll"
+                style="
+                  font-size: 15px;
+                  line-height: 1.5;
+                  max-height: 100px;
+                  overflow-y: auto;
+                  word-wrap: break-word;
+                "
+              >
+                {{ form.purpose }}
               </div>
-              <div v-if="form.user_role === 'user'" class="mb-3">
-                <label
-                  class="fw-bold text-uppercase d-block mb-1"
-                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
-                  >Professor</label
-                >
-                <div class="text-secondary" style="font-size: 15px">
-                  {{ form.to_professor }}
-                </div>
-              </div>
-
-              <hr class="text-black-50 opacity-20 my-4" />
-
-              <div class="row g-3">
-                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                  <label
-                    class="fw-bold text-uppercase d-block mb-1"
-                    style="
-                      font-size: 13px;
-                      letter-spacing: 0.5px;
-                      color: #acacac;
-                    "
-                    >Frequency</label
-                  >
-                  <div class="text-secondary fw-medium" style="font-size: 15px">
-                    {{ form.frequency }} for {{ form.every }} {{ unitLabel }}
-                  </div>
-                </div>
-                <div v-if="form.frequency !== 'Daily'" class="col-6">
-                  <label
-                    class="fw-bold text-uppercase d-block mb-1"
-                    style="
-                      font-size: 13px;
-                      letter-spacing: 0.5px;
-                      color: #acacac;
-                    "
-                  >
-                    {{
-                      form.frequency === "Weekly"
-                        ? "Each Day"
-                        : form.frequency === "Monthly"
-                          ? "Each Date"
-                          : "Each Month"
-                    }}
-                  </label>
-                  <div
-                    class="text-secondary fw-medium text-break"
-                    style="font-size: 15px; line-height: 1.4"
-                  >
-                    {{
-                      form.frequency === "Weekly"
-                        ? selectedDaysText
-                        : form.frequency === "Monthly"
-                          ? monthText
-                          : selectedMonthsText
-                    }}
-                  </div>
-                </div>
-                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                  <label
-                    class="fw-bold text-uppercase d-block mb-1"
-                    style="
-                      font-size: 13px;
-                      letter-spacing: 0.5px;
-                      color: #acacac;
-                    "
-                    >Start Date</label
-                  >
-                  <div class="text-secondary fw-medium" style="font-size: 15px">
-                    {{ formattedStartDate }}
-                  </div>
-                </div>
-                <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
-                  <label
-                    class="fw-bold text-uppercase d-block mb-1"
-                    style="
-                      font-size: 13px;
-                      letter-spacing: 0.5px;
-                      color: #acacac;
-                    "
-                    >Time</label
-                  >
-                  <div class="text-secondary fw-medium" style="font-size: 15px">
-                    {{ form.start_time }} — {{ form.end_time }}
-                  </div>
-                </div>
+            </div>
+            <div v-if="form.user_role === 'user'" class="mb-3">
+              <label
+                class="fw-bold text-uppercase d-block mb-1"
+                style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >Professor</label
+              >
+              <div class="text-secondary" style="font-size: 15px">
+                {{ form.to_professor }}
               </div>
             </div>
 
-            <p class="text-center text-secondary mb-4" style="font-size: 16px">
-              Would you like to proceed with this reservation request?
-            </p>
+            <hr class="text-black-50 opacity-20 my-4" />
 
-            <div class="d-flex gap-3">
-              <button
-                @click="showConfirmModal = false"
-                class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center"
-                style="border-radius: 10px; font-size: 16px"
-              >
-                Cancel
-              </button>
-              <button
-                @click="confirmRequest"
-                class="btn btn-primary w-75 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm"
-                style="border-radius: 10px; font-size: 16px"
-              >
-                Confirm
-              </button>
+            <div class="row g-3">
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Frequency</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ form.frequency }} for {{ form.every }} {{ unitLabel }}
+                </div>
+              </div>
+              <div v-if="form.frequency !== 'Daily'" class="col-6">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                >
+                  {{
+                    form.frequency === "Weekly"
+                      ? "Each Day"
+                      : form.frequency === "Monthly"
+                        ? "Each Date"
+                        : "Each Month"
+                  }}
+                </label>
+                <div
+                  class="text-secondary fw-medium text-break"
+                  style="font-size: 15px; line-height: 1.4"
+                >
+                  {{
+                    form.frequency === "Weekly"
+                      ? selectedDaysText
+                      : form.frequency === "Monthly"
+                        ? monthText
+                        : selectedMonthsText
+                  }}
+                </div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Start Date</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ formattedStartDate }}
+                </div>
+              </div>
+              <div :class="[form.frequency === 'Daily' ? 'col-4' : 'col-6']">
+                <label
+                  class="fw-bold text-uppercase d-block mb-1"
+                  style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
+                  >Time</label
+                >
+                <div class="text-secondary fw-medium" style="font-size: 15px">
+                  {{ form.start_time }} — {{ form.end_time }}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </transition>
-    </div>
 
-    <PopUpAlert
-      :visible="showErrorModal"
-      title="UNAVAILABLE!"
-      :message="errorMessage"
-      icon="fas fa-exclamation-triangle"
-      iconWrapperClass="warning-bg"
-      closeButtonClass="btn-warning-action"
-      closeText="Close"
-      @close="showErrorModal = false"
-    >
-      <div class="room-list-scroll custom-scroll mb-3">
-        <div
-          v-for="(err, index) in errorList"
-          :key="index"
-          :class="[
-            'text-secondary fw-bold py-1',
-            index !== errorList.length - 1 ? 'border-bottom' : '',
-          ]"
-        >
-          {{ formatDate(err) }}
+          <p class="text-center text-secondary mb-4" style="font-size: 16px">
+            Would you like to proceed with this reservation request?
+          </p>
+
+          <div class="d-flex gap-3">
+            <button
+              @click="showConfirmModal = false"
+              class="btn btn-light text-secondary w-100 h-12 py-3 fw-bold d-flex align-items-center justify-content-center"
+              style="border-radius: 10px; font-size: 16px"
+            >
+              Cancel
+            </button>
+            <button
+              @click="confirmRequest"
+              class="btn btn-primary w-75 h-12 py-3 fw-bold d-flex align-items-center justify-content-center shadow-sm"
+              style="border-radius: 10px; font-size: 16px"
+            >
+              Confirm
+            </button>
+          </div>
         </div>
       </div>
-    </PopUpAlert>
+    </transition>
+  </div>
+
+  <PopUpAlert
+    :visible="showErrorModal"
+    title="UNAVAILABLE!"
+    :message="errorMessage"
+    icon="fas fa-xmark"
+    iconWrapperClass="delete-bg"
+    closeButtonClass="btn-delete"
+    closeText="Close"
+    @close="showErrorModal = false"
+  >
+    <div class="room-list-scroll custom-scroll mb-3">
+      <div
+        v-for="(err, index) in errorList"
+        :key="index"
+        :class="[
+          'text-secondary fw-bold py-1',
+          index !== errorList.length - 1 ? 'border-bottom' : '',
+        ]"
+      >
+        {{ formatDate(err) }}
+      </div>
+    </div>
+  </PopUpAlert>
+
+  <PopUpAlert
+      :visible="showVerifyModal"
+      title="Verify Email"
+      message="You need to verify your CMU account before making a reservation."
+      icon="fas fa-envelope"
+      iconWrapperClass="warning-bg"
+      mode="confirm"
+      confirmText="Go to Verify"
+      cancelText="Cancel"
+      confirmButtonClass="btn-warning-action"
+      @confirm="goToVerify"
+      @close="showVerifyModal = false"
+    />
 
   <!-- </div> -->
 </template>
-
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import api from "@/services/api";
 import Cookies from "js-cookie";
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 import LoadingScreen from "@/components/Loading_screen.vue";
 const isLoading = ref(true);
@@ -928,7 +1041,7 @@ const fetchRoomImage = async () => {
   } catch (error) {
     console.error("Failed to fetch room image ", error);
   }
-}
+};
 
 const getFloor = (room_name) => {
   if (!room_name) return "-";
@@ -1036,14 +1149,16 @@ const nextImage = () => {
 
 const prevImage = () => {
   if (roomImages.value.length > 0) {
-    currentIndex.value = (currentIndex.value - 1 + roomImages.value.length) % roomImages.value.length;
+    currentIndex.value =
+      (currentIndex.value - 1 + roomImages.value.length) %
+      roomImages.value.length;
   }
 };
 
 const getImgAt = (offset) => {
   if (roomImages.value.length === 0) return "";
   const len = roomImages.value.length;
-  const index = ((currentIndex.value + offset) % len + len) % len;
+  const index = (((currentIndex.value + offset) % len) + len) % len;
   return roomImages.value[index];
 };
 
@@ -1052,7 +1167,7 @@ const loadedImages = ref({});
 const getImgIdAt = (offset) => {
   if (roomImages.value.length === 0) return null;
   const len = roomImages.value.length;
-  const index = ((currentIndex.value + offset) % len + len) % len;
+  const index = (((currentIndex.value + offset) % len) + len) % len;
   return roomImages.value[index];
 };
 
@@ -1256,7 +1371,9 @@ const confirmRequest = async () => {
       window.location.href = "/my_reservation";
       isSendingData.value = false;
     } else {
-      alert("This room was just reserved by another user. Please refresh this page to update");
+      alert(
+        "This room was just reserved by another user. Please refresh this page to update",
+      );
       isSendingData.value = false;
     }
   } catch (error) {
@@ -1265,7 +1382,16 @@ const confirmRequest = async () => {
   }
 };
 
+const isVerified = ref(Cookies.get("is_verified") === "true"); 
 
+// ตัวแปรควบคุมการแสดงผล Popup Verify
+const showVerifyModal = ref(false);
+
+// ฟังก์ชันสำหรับพาไปหน้า Verify.vue
+const goToVerify = () => {
+  showVerifyModal.value = false;
+  router.push('/verify'); // เปลี่ยน Path ให้ตรงกับที่คุณตั้งไว้ใน Vue Router
+};
 </script>
 
 <style scoped>
@@ -1507,7 +1633,7 @@ const confirmRequest = async () => {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   padding-bottom: 20px;
 }
 
@@ -1541,9 +1667,9 @@ const confirmRequest = async () => {
 .metal-ring {
   width: 14px;
   height: 55px;
-  background: linear-gradient(90deg,#d4d4d4 100%);
+  background: linear-gradient(90deg, #d4d4d4 100%);
   border-radius: 8px;
-  box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
   z-index: 2;
 }
 
@@ -1554,7 +1680,7 @@ const confirmRequest = async () => {
   border-radius: 50%;
   position: absolute;
   top: 40px;
-  box-shadow: inset 0 3px 6px rgba(0,0,0,0.6);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
   z-index: 1;
 }
 
@@ -1573,7 +1699,7 @@ const confirmRequest = async () => {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: 1px;
-  text-shadow: 2px 2px 0px rgba(0,0,0,0.15); 
+  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.15);
 }
 
 .card-body-white {
@@ -1609,10 +1735,9 @@ const confirmRequest = async () => {
   height: 60px;
   background: linear-gradient(135deg, transparent 50%, #e0e0e0 50%);
   border-bottom-right-radius: 24px;
-  box-shadow: -4px -4px 10px rgba(0,0,0,0.05);
+  box-shadow: -4px -4px 10px rgba(0, 0, 0, 0.05);
   z-index: 3;
 }
-
 </style>
 
 <style>
@@ -1639,7 +1764,7 @@ const confirmRequest = async () => {
   border-radius: 12px;
   color: #888;
   font-weight: 500;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
 }
 
 /* Slider Layout */
@@ -1681,8 +1806,12 @@ const confirmRequest = async () => {
   transition: all 0.5s ease;
 }
 
-.left-img { left: 0; }
-.right-img { right: 0; }
+.left-img {
+  left: 0;
+}
+.right-img {
+  right: 0;
+}
 
 .side-img img {
   width: 100%;
@@ -1699,12 +1828,18 @@ const confirmRequest = async () => {
   border: none;
   color: white;
   font-size: 3.5rem;
-  text-shadow: 0 0 10px rgba(0,0,0,0.5);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
   transition: 0.3s;
 }
-.nav-arrow:hover { opacity: 0.7; }
-.left { left: 20px; }
-.right { right: 20px; }
+.nav-arrow:hover {
+  opacity: 0.7;
+}
+.left {
+  left: 20px;
+}
+.right {
+  right: 20px;
+}
 
 /* Fixed Description Box */
 .description-card {
