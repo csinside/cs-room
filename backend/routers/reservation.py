@@ -10,6 +10,7 @@ from app.db.models import RoomData, ReservationRequest, User, ReservedData
 from app.authentication.users_handler import get_current_user
 from app.db.database import get_db
 from app.mail import mailService, create_msg, send_email_reject, send_email_new_reservation, EmailModel
+from app.config import getAdminList
 
 from datetime import time, date, datetime
 from dateutil.relativedelta import relativedelta
@@ -331,6 +332,10 @@ async def confirm_request(
         elif role == "user":
             detail_str = f"<li>Room: {requests.room_name} | Date: {requests.date}</li><li>By: {user.cmu_email}</li><li>Title: {requests.title}</li><li>Purpose: {requests.propose}</li>"
             await send_email_new_reservation(EmailModel(addresses=[requests.to_professor]), detail_str)
+
+        elif role == "professor":
+            detail_str = f"<li>Room: {requests.room_name} | Date: {requests.date}</li><li>By: {user.cmu_email}</li><li>Title: {requests.title}</li><li>Purpose: {requests.propose}</li>"
+            await send_email_new_reservation(EmailModel(addresses=getAdminList()), detail_str)
         
         db.commit()
         return {"status": "Success", "message": f"Send {requests.more_details['request_size']} request(s)"}
