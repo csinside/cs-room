@@ -80,6 +80,7 @@ import { ref, computed, onMounted, nextTick } from 'vue';
 import { useRouter } from "vue-router";
 import { useAuth } from '@/services/useAuth';
 import api from '@/services/api';
+import { f } from 'vue-router/dist/router-CWoNjPRp.mjs';
 
 const { fetchProfile, logout } = useAuth();
 const router = useRouter();
@@ -131,6 +132,7 @@ const handleVerify = async () => {
   try {
     const response = await api.post("/auth/verify-otp", { "otp": finalOtp, "otpToken": otpToken.value });
     await fetchProfile();
+    loading.value = true;
     // error_message.value = response.data;
     window.location.href = "/dashboard";
     // await router.push("/dashboard");
@@ -142,7 +144,7 @@ const handleVerify = async () => {
     otpArray.value = ['', '', '', '', '', ''];
     if (inputRefs.value[0]) inputRefs.value[0].focus();
   } finally {
-    loading.value = true;
+    loading.value = false;
   }
 };
 

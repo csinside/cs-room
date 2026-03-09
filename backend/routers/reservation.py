@@ -264,7 +264,8 @@ async def confirm_request(
     try:
         await csrf_protect.validate_csrf(csrf_req)
         role = user.role.lower()
-        db.execute(select(RoomData).where(RoomData.room_name == requests.room_name).with_for_update(nowait=True))
+        if role == "admin":
+            db.execute(select(RoomData).where(RoomData.room_name == requests.room_name).with_for_update(nowait=True))
 
         if role == "admin":
             p_status, a_status = "Approved", "Approved"

@@ -1055,6 +1055,7 @@ const fetchActiveProfessors = async () => {
 
 const closeConflictModal = () => {
   showConflictModal.value = false;
+  window.location.href = "/room_detail/" + room_name; // รีเฟรชหน้าเพื่ออัปเดตข้อมูล
 };
 
 const filteredProfessors = computed(() => {
@@ -1509,9 +1510,8 @@ const confirmRequest = async () => {
       showConflictModal.value = true;
     } else {
       conflictMessage.value =
-        "Confirmation failed: " +
-        (error.response?.data?.detail || error.message);
-      showConflictModal.value = true;
+        "Confirmation failed: This room was just reserved by another user. Please refresh this page to update."; 
+      showConflictModal.value = true;      
     }
   } finally {
     isSendingData.value = false;

@@ -78,6 +78,7 @@ def getProfList():
     "kamonphop.s@cmu.ac.th": "Dr. Kamonphop Srisopha",
     "kittipitch.k@cmu.ac.th": "Dr. Kittipitch Kuptavanich",
     "sitthichoke.s@cmu.ac.th": "Dr. Sitthichoke Subpaiboonkit",
+    # "proftest@cmu.ac.th": "Dr. TEST PROFESSOR",
     }
 
 def getAdminList():
