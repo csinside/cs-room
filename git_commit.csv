@@ -1,3 +1,83 @@
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,1,1,backend/routers/admin.py
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,27,5,frontend/src/views/Approval_request.vue
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,2,3,frontend/src/views/Dashboard.vue
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,2,2,frontend/src/views/Manage_room.vue
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,1,1,frontend/src/views/My_reservation.vue
+f520beb,sin0105,2026-03-07,feat(frontend): add pop up alert confic request,1,1,frontend/src/views/Room_detail.vue
+b3d0154,nacs-970,2026-03-07,chore(update): update workflow file,23,4,.github/workflows/main.yml
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,5,5,backend/routers/admin.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,7,7,backend/routers/auth.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,1,1,backend/routers/professor.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,3,3,backend/routers/reservation.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,2,2,backend/routers/room.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,3,3,backend/routers/users.py
+8039b26,nacs-970,2026-03-07,chore(fix): fixing ci,12,0,backend/tests/conftest.py
+b22264b,nacs-970,2026-03-07,chore(fix): fixing ci,4,4,backend/app/config.py
+ec3b4c1,nacs-970,2026-03-07,chore(fix): fixing ci,1,1,backend/tests/conftest.py
+ec3b4c1,nacs-970,2026-03-07,chore(fix): fixing ci,0,6,frontend/src/router/index.js
+ec3b4c1,nacs-970,2026-03-07,chore(fix): fixing ci,0,0,frontend/src/views/Test.vue
+b87f65f,sin0105,2026-03-07,chore(frontend): fix floor,14,2,frontend/src/views/Approval_request.vue
+b87f65f,sin0105,2026-03-07,chore(frontend): fix floor,3,1,frontend/src/views/My_reservation.vue
+484ce03,nacs-970,2026-03-07,chore(update): update backend ci testing file,11,0,backend/tests/conftest.py
+484ce03,nacs-970,2026-03-07,chore(update): update backend ci testing file,11,8,backend/tests/test_admin.py
+484ce03,nacs-970,2026-03-07,chore(update): update backend ci testing file,13,8,backend/tests/test_auth.py
+484ce03,nacs-970,2026-03-07,chore(update): update backend ci testing file,15,4,backend/tests/test_reservation.py
+484ce03,nacs-970,2026-03-07,chore(update): update backend ci testing file,6,4,backend/tests/test_room.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,3,2,.env.example
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,9,2,backend/app/config.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,21,2,backend/app/main.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,2,1,backend/requirements.txt
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,21,4,backend/routers/admin.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,12,6,backend/routers/auth.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,6,1,backend/routers/professor.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,12,5,backend/routers/reservation.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,15,4,backend/routers/room.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,12,5,backend/routers/users.py
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,7,0,frontend/src/App.vue
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,1,0,frontend/src/components/Nav_admin.vue
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,35,1,frontend/src/services/api.js
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,15,6,frontend/src/services/useAuth.js
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,6,2,frontend/src/views/User_signin.vue
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,3,1,frontend/src/views/User_signup.vue
+c59c0eb,nacs-970,2026-03-07,feat(csrf): working csrf,2,2,frontend/src/views/Verify.vue
+c71e446,sin0105,2026-03-07,feat(frontend): add pop up deletion error,3,1,frontend/src/router/index.js
+c71e446,sin0105,2026-03-07,feat(frontend): add pop up deletion error,59,62,frontend/src/views/Dashboard.vue
+8a3a32e,sin0105,2026-03-06,chore(backend): change nav bar color,1,1,frontend/src/css/navbar.css
+ae4a90a,Nanthiphat,2026-03-06,fixed(Admin API): Edit & Delete room logic fixed,19,7,backend/routers/admin.py
+ae4a90a,Nanthiphat,2026-03-06,fixed(Admin API): Edit & Delete room logic fixed,1,1,backend/routers/reservation.py
+9fb8759,sin0105,2026-03-06,chore(backend): add link to message,2,0,backend/app/mail.py
+9fb8759,sin0105,2026-03-06,chore(backend): add link to message,1,0,backend/routers/users.py
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,6,3,backend/routers/reservation.py
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,1,1,frontend/src/components/Loading_screen.vue
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,1,1,frontend/src/views/Calendar.vue
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,11,3,frontend/src/views/Dashboard.vue
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,1,1,frontend/src/views/Room_detail.vue
+4c4f27d,sin0105,2026-03-06,chore(frontend): fix loading, calendar, dashboard, room detail,765,0,git_commit.csv
+88b7dae,nacs-970,2026-03-06,del(testing): user.py,0,1,backend/routers/users.py
+16557ec,nacs-970,2026-03-06,feat(email-noti): add new reservation noti for admin/prof.,14,0,backend/app/mail.py
+16557ec,nacs-970,2026-03-06,feat(email-noti): add new reservation noti for admin/prof.,8,4,backend/routers/professor.py
+16557ec,nacs-970,2026-03-06,feat(email-noti): add new reservation noti for admin/prof.,3,0,backend/routers/reservation.py
+16557ec,nacs-970,2026-03-06,feat(email-noti): add new reservation noti for admin/prof.,2,1,backend/routers/users.py
+502a87a,nacs-970,2026-03-05,chore(update): edit fetchProfile(),3,2,frontend/src/services/useAuth.js
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,10,0,frontend/package-lock.json
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,1,0,frontend/package.json
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,13,6,frontend/src/components/Nav_admin.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,13,6,frontend/src/components/Nav_teacher.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,13,6,frontend/src/components/Nav_user.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,3,1,frontend/src/router/index.js
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,3,1,frontend/src/services/api.js
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,0,45,frontend/src/services/cookieHandler.js
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,20,35,frontend/src/services/useAuth.js
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,5,2,frontend/src/views/Approval_request.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,9,4,frontend/src/views/My_reservation.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,5,2,frontend/src/views/Room_detail.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,9,4,frontend/src/views/User_signin.vue
+30fac7c,nacs-970,2026-03-05,chore(cookie): change all localStorage to Cookie,5,2,frontend/src/views/User_signup.vue
+54a1e77,patchar1948,2026-03-05,feat(Manage_room): Replace select with custom dropdown for room type selection,88,14,frontend/src/views/Manage_room.vue
+1f7f8ee,patchar1948,2026-03-05,fix(Manage_room): Update image upload size limit and improve error handling fix(Not_found): Change error title to "Page Not Found" style(Room_detail): Adjust description card width and update gradient background style(navbar): Modify navbar width and mobile breakpoint,2,3,frontend/src/css/navbar.css
+1f7f8ee,patchar1948,2026-03-05,fix(Manage_room): Update image upload size limit and improve error handling fix(Not_found): Change error title to "Page Not Found" style(Room_detail): Adjust description card width and update gradient background style(navbar): Modify navbar width and mobile breakpoint,85,37,frontend/src/views/Manage_room.vue
+1f7f8ee,patchar1948,2026-03-05,fix(Manage_room): Update image upload size limit and improve error handling fix(Not_found): Change error title to "Page Not Found" style(Room_detail): Adjust description card width and update gradient background style(navbar): Modify navbar width and mobile breakpoint,1,1,frontend/src/views/Not_found.vue
+1f7f8ee,patchar1948,2026-03-05,fix(Manage_room): Update image upload size limit and improve error handling fix(Not_found): Change error title to "Page Not Found" style(Room_detail): Adjust description card width and update gradient background style(navbar): Modify navbar width and mobile breakpoint,2,2,frontend/src/views/Room_detail.vue
 107a2f0,Nanthiphat,2026-03-05,chore(user api): use mock cmu_mail for Dr. Kittipitch,1,1,backend/routers/users.py
 5e90442,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & user],63,46,backend/routers/reservation.py
 5e90442,Nanthiphat,2026-03-05,feat(DB): Transaction [admin & user],3,0,frontend/src/views/Room_detail.vue

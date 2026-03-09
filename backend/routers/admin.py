@@ -215,7 +215,7 @@ async def request_permit(
         return {"status": "success", "message": f"Success {action} {success} request(s)!!"}
     except OperationalError as e:
         db.rollback()
-        raise HTTPException(status_code=409,detail= "This room is currently being updated by an admin. Please refresh this page to update")
+        raise HTTPException(status_code=409,detail= "A reservation conflict has occurred. This record is currently being modified by another administrator.")
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -350,13 +350,13 @@ async def delete_room(
 @router.get('/request_list', response_model=list[RequestList])
 def get_admin_request_list(
     filter_by: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     
-    query = select(ReservationRequest).where(
-        ReservationRequest.professor_approved == "Approved")
+    query = select(ReservationRequest).where(ReservationRequest.professor_approved == "Approved")
     if filter_by:
-        query = query.where(ReservationRequest.admin_approved == filter_by)
+        query = query.where((ReservationRequest.admin_approved == filter_by))
     statement = query.order_by(ReservationRequest.request_at.desc())
     result = db.execute(statement)
     requests = result.scalars().all()

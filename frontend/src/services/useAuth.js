@@ -28,6 +28,7 @@ export function useAuth() {
       Cookies.set('user_token', Cookies.get('user_token'), { expires: 7, secure: isHttps, sameSite: 'strict' });
       Cookies.set('userRole', response.data.role, { expires: 7, secure: isHttps, sameSite: 'strict' });
       Cookies.set('userName', response.data.username, { expires: 7, secure: isHttps, sameSite: 'strict' });
+      Cookies.set('cmu_email', response.data.cmu_email, { expires: 7, secure: isHttps, sameSite: 'strict' });
     } catch (error) {
       console.error("Failed to fetch profile:", error);
       //logout();

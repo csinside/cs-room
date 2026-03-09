@@ -740,7 +740,7 @@
     <!-- POP UP - Rejected Reason -->
     <PopUpAlert
       :visible="showDetailModal"
-      title="Rejected!"
+      title="REJECTED!"
       :message="detailReason"
       icon="fas fa-times"
       @close="closeDetailModal"
@@ -934,7 +934,9 @@ const allReservations = computed(() => {
     // Floor
     let floor = "";
     if (req.room_name && req.room_name.length >= 4) {
-      const floorDigit = req.room_name[3];
+      const match = req.room_name.match(/\d/); 
+      const floorDigit = match ? match[0] : null;
+      // const floorDigit = req.room_name[3];
       let name_floor = "th";
       if (floorDigit === "1") {
         name_floor = "st";

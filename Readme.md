@@ -4,7 +4,7 @@
 
 ### Tech Stack:
 - **Frontend:** Vue.js, Bootstrap, Vite, JavaScript
-- **Backend:** FastAPI, PostgreSQL
+- **Backend:** FastAPI, PostgreSQL, Supabase
 ### Members:
 
 #### 1. อติเทพ เทพกิจ

@@ -8,18 +8,30 @@ from routers import (users, auth, admin, professor, room, reservation, google_ca
 from contextlib import asynccontextmanager
 from .db.init_db import create_table
 from app.config import settings, CsrfSettings
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from app.cron_job import delete_expired_and_rejected_requests
 
 @CsrfProtect.load_config
 def get_csrf_config():
     return CsrfSettings()
 
+scheduler = AsyncIOScheduler()
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    scheduler.add_job(delete_expired_and_rejected_requests, 'cron',hour=0, minute=0)
+    scheduler.start()
     create_table()
     yield
+    scheduler.shutdown()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if not settings.TESTING else "/docs",
+    redoc_url=None if not settings.TESTING else "/redoc",
+    openapi_url=None if not settings.TESTING else "/openapi.json",
+    )
 
 @app.exception_handler(CsrfProtectError)
 def csrf_protect_exception_handler(request: Request, exc: CsrfProtectError):

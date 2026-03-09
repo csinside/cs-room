@@ -144,8 +144,8 @@
           </template>
           <template
             v-else-if="
-              user_role === 'admin' &&
-              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected')
+              user_role === 'admin' && (!adminEmail.includes(item.email)) &&
+              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected') 
             "
           >
             <button class="btn btn-undo" @click.stop="handleUndo(item)">Undo</button>
@@ -398,10 +398,20 @@
 
     <PopUpAlert
       :visible="showDetailModal"
-      title="Rejected!"
+      title="REJECTED!"
       :message="detailReason"
       icon="fas fa-times"
       @close="closeDetailModal"
+    />
+
+    <PopUpAlert
+      :visible="showErrorModal"
+      title="UPDATE CONFLICT"
+      :message="errorMessage"
+      icon="fas fa-exclamation-triangle"
+      iconWrapperClass="warning-bg"
+      closeButtonClass="btn-warning-action"
+      @close="closeErrorModal"
     />
 
     <div class="pagination" v-if="paginatedData.length > 0">
@@ -452,6 +462,8 @@ import PopUpAlert from "@/components/pop_up_alert.vue";
 const isSendingData = ref(false);
 
 // State
+const adminEmail = ['admin1-CSRoom@cmu.ac.th', 'admin2-CSRoom@cmu.ac.th'];
+
 const requests = ref([]);
 const rooms = ref(allRoom);
 const users = ref(allUser);
@@ -496,7 +508,21 @@ const fetchRequests = async () => {
 };
 // Transform Data
 const allReservations = computed(() => {
-  const sortedRequests = [...requests.value].sort((a, b) => {
+  let sourceRequests = [...requests.value];
+
+  // Filter out requests made by the admin if the current user is an admin
+  if (user_role === "admin") {
+    const adminMail = Cookies.get("cmu_email"); // Assuming the admin's email is stored in a cookie named "cmu_email"
+    console.log(Cookies);
+    console.log("Admin Email:", adminMail);
+    if (adminMail) {
+      sourceRequests = sourceRequests.filter((req) => req.request_by !== adminMail);
+      // sourceRequests = sourceRequests.filter((req) => req.request_by === adminMail);
+      console.log("Filtered Requests for Admin:", sourceRequests);
+    }
+  }
+
+  const sortedRequests = sourceRequests.sort((a, b) => {
     const getPriority = (req) => {
       const p = (req.professor_approved || "").toLowerCase();
       const a = (req.admin_approved || "pending").toLowerCase();
@@ -531,7 +557,9 @@ const allReservations = computed(() => {
     // Floor
     let floor = "";
     if (req.room_name && req.room_name.length >= 4) {
-      const floorDigit = req.room_name[3];
+      // const floorDigit = req.room_name[3];
+      const match = req.room_name.match(/\d/); 
+      const floorDigit = match ? match[0] : null;
       let name_floor = "th";
       if (floorDigit === "1") name_floor = "st";
       else if (floorDigit === "2") name_floor = "nd";
@@ -644,6 +672,8 @@ const rejectReasonError = ref(false);
 const selectedItem = ref(null);
 const selected_room_name = ref("");
 const isDeleteMode = ref(false);
+const showErrorModal = ref(false);
+const errorMessage = ref("");
 const previewData = ref([]);
 //const user_role = localStorage.getItem("userRole").toLowerCase();
 const user_role = Cookies.get("userRole").toLowerCase();
@@ -773,6 +803,11 @@ const closeActionModal = () => {
   currentAction.value = "";
 };
 
+const closeErrorModal = () => {
+  showErrorModal.value = false;
+  window.location.reload();
+};
+
 // Handlers
 const handleApprove = (item) => openActionModal(item, "approve");
 const handleReject = (item) => openActionModal(item, "reject");
@@ -828,10 +863,12 @@ const confirmAction = async () => {
     isSendingData.value = false;
     closeActionModal();
   } catch (error) {
-    if (error.response && error.response.status === 409) {     
-      alert( error.response.data.detail);
+    if (error.response && error.response.status === 409) {
+      errorMessage.value = error.response.data.detail;
+      showErrorModal.value = true;
     } else {
-      alert("An error occurred while communicating with the server.");
+      errorMessage.value = "An error occurred while communicating with the server.";
+      showErrorModal.value = true;
     }
   } finally {
     isSendingData.value = false;
