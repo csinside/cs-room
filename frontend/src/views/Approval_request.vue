@@ -6,7 +6,11 @@
         :class="{ dimmed: currentFilter !== 'all' }"
         @click="setFilter('all')"
       >
-        <img src="../assets/total_reservation.png" alt="icon" class="size-cards" />
+        <img
+          src="../assets/total_reservation.png"
+          alt="icon"
+          class="size-cards"
+        />
         <div class="card-text">
           <h2 class="number-total-reservation">{{ stats.total }}</h2>
         </div>
@@ -45,38 +49,70 @@
 
     <div class="recent-header">
       <h2 class="recent">Pending Approval</h2>
-      <div class="dropdown">
-        <button
-          class="btn bg-white border d-flex align-items-center gap-2 shadow-sm"
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-          data-bs-offset="0, 10"
-          style="
-            border-radius: 10px;
-            padding: 10px 20px;
-            color: #4c67eb;
-            font-weight: 600;
-            font-size: 16px;
-          "
-        >
-          {{ roomTypeLabels[selectedRoomType] }}
-          <i class="fas fa-chevron-down ms-2" style="font-size: 0.8em"></i>
-        </button>
 
-        <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 animate-slide">
-          <li v-for="(label, key) in roomTypeLabels" :key="key">
-            <a
-              class="dropdown-item rounded px-3 py-2"
-              :class="{ 'active-item': selectedRoomType === key }"
-              :style="{ color: selectedRoomType === key ? '' : '#888888' }"
-              href="#"
-              @click.prevent="selectedRoomType = key"
-            >
-              {{ label }}
-            </a>
-          </li>
-        </ul>
+      <div class="d-flex align-items-center gap-3">
+        <div class="position-relative d-flex align-items-center">
+          <i
+            class="fas fa-search position-absolute text-muted"
+            style="left: 15px"
+          ></i>
+          <input
+            v-model="searchQuery"
+            type="text"
+            class="form-control bg-white border shadow-sm"
+            placeholder="Search by title, room or email..."
+            style="
+              border-radius: 10px;
+              padding: 10px 35px 10px 40px; /* เพิ่ม padding ขวาเป็น 35px กันตัวอักษรทับกากบาท */
+              font-size: 15px;
+              min-width: 250px;
+              height: 100%;
+            "
+          />
+          <i
+            v-if="searchQuery"
+            class="fas fa-times position-absolute text-muted"
+            style="right: 15px; cursor: pointer"
+            @click="searchQuery = ''"
+          ></i>
+        </div>
+
+        <div class="dropdown">
+          <button
+            class="btn bg-white border d-flex align-items-center gap-2 shadow-sm"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            data-bs-offset="0, 10"
+            style="
+              border-radius: 10px;
+              padding: 10px 20px;
+              color: #4c67eb;
+              font-weight: 600;
+              font-size: 16px;
+              height: 100%;
+            "
+          >
+            {{ roomTypeLabels[selectedRoomType] }}
+            <i class="fas fa-chevron-down ms-2" style="font-size: 0.8em"></i>
+          </button>
+
+          <ul
+            class="dropdown-menu shadow-lg border-0 rounded-4 p-2 animate-slide"
+          >
+            <li v-for="(label, key) in roomTypeLabels" :key="key">
+              <a
+                class="dropdown-item rounded px-3 py-2"
+                :class="{ 'active-item': selectedRoomType === key }"
+                :style="{ color: selectedRoomType === key ? '' : '#888888' }"
+                href="#"
+                @click.prevent="selectedRoomType = key"
+              >
+                {{ label }}
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -144,11 +180,15 @@
           </template>
           <template
             v-else-if="
-              user_role === 'admin' && (!adminEmail.includes(item.email)) &&
-              (item.filterCategory === 'Approve' || item.filterCategory === 'Rejected') 
+              user_role === 'admin' &&
+              !adminEmail.includes(item.email) &&
+              (item.filterCategory === 'Approve' ||
+                item.filterCategory === 'Rejected')
             "
           >
-            <button class="btn btn-undo" @click.stop="handleUndo(item)">Undo</button>
+            <button class="btn btn-undo" @click.stop="handleUndo(item)">
+              Undo
+            </button>
           </template>
           <template v-else-if="item.filterCategory === 'Pending'">
             <span class="text-secondary fw-medium" style="font-size: 14px">
@@ -173,8 +213,15 @@
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- POP UP - Room detail modal -->
     <transition name="modal-slide">
-      <div v-if="showActionModal" class="modal-overlay" @click.self="closeActionModal">
-        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px">
+      <div
+        v-if="showActionModal"
+        class="modal-overlay"
+        @click.self="closeActionModal"
+      >
+        <div
+          class="modal-content border-0 p-4"
+          style="border-radius: 24px; width: 480px"
+        >
           <h4
             class="fw-bold text-center mb-1"
             :style="{ color: modalHeaderColor }"
@@ -214,11 +261,23 @@
                 style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
                 >Purpose</label
               >
-              <div class="text-secondary custom-scroll" style="font-size: 15px; line-height: 1.5; max-height: 100px; overflow-y: auto; word-wrap: break-word;">
+              <div
+                class="text-secondary custom-scroll"
+                style="
+                  font-size: 15px;
+                  line-height: 1.5;
+                  max-height: 100px;
+                  overflow-y: auto;
+                  word-wrap: break-word;
+                "
+              >
                 {{ form.purpose }}
               </div>
             </div>
-            <div v-if="form.to_professor && form.to_professor !== '-'" class="mb-3">
+            <div
+              v-if="form.to_professor && form.to_professor !== '-'"
+              class="mb-3"
+            >
               <label
                 class="fw-bold text-uppercase d-block mb-1"
                 style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
@@ -251,8 +310,8 @@
                     form.frequency === "Weekly"
                       ? "Each Day"
                       : form.frequency === "Monthly"
-                      ? "Each Date"
-                      : "Each Month"
+                        ? "Each Date"
+                        : "Each Month"
                   }}
                 </label>
                 <div
@@ -263,10 +322,10 @@
                     form.condition
                       ? formattedConditionText
                       : form.frequency === "Weekly"
-                      ? selectedDaysText
-                      : form.frequency === "Monthly"
-                      ? monthText
-                      : selectedMonthsText
+                        ? selectedDaysText
+                        : form.frequency === "Monthly"
+                          ? monthText
+                          : selectedMonthsText
                   }}
                 </div>
               </div>
@@ -309,7 +368,10 @@
                   class="py-1 text-secondary border-bottom last-border-0"
                   style="font-size: 15px"
                 >
-                  <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                  <i
+                    class="fas fa-calendar-alt me-2"
+                    style="color: #626067"
+                  ></i>
                   {{ formatDate(req.date) }}
                 </div>
               </div>
@@ -317,7 +379,9 @@
           </div>
 
           <div v-if="currentAction === 'reject'" class="mb-4">
-            <label class="fw-bold d-block mb-2" style="font-size: 16px; color: #626067"
+            <label
+              class="fw-bold d-block mb-2"
+              style="font-size: 16px; color: #626067"
               >Reason for Rejection
               <span
                 v-if="rejectReasonError"
@@ -372,7 +436,12 @@
               class="btn btn-primary fw-bold w-100 h-11 px-5 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center"
               style="border-radius: 10px; font-size: 16px"
             >
-              Undo {{ selectedItem?.filterCategory === "Approve" ? "Approve" : "Reject" }}
+              Undo
+              {{
+                selectedItem?.filterCategory === "Approve"
+                  ? "Approve"
+                  : "Reject"
+              }}
             </button>
 
             <!-- Close Button (for view) -->
@@ -415,7 +484,11 @@
     />
 
     <div class="pagination" v-if="paginatedData.length > 0">
-      <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">
+      <button
+        @click="currentPage--"
+        :disabled="currentPage === 1"
+        class="page-nav"
+      >
         &lt;
       </button>
       <div class="page-numbers">
@@ -462,7 +535,7 @@ import PopUpAlert from "@/components/pop_up_alert.vue";
 const isSendingData = ref(false);
 
 // State
-const adminEmail = ['admin1-CSRoom@cmu.ac.th', 'admin2-CSRoom@cmu.ac.th'];
+const adminEmail = ["admin1-CSRoom@cmu.ac.th", "admin2-CSRoom@cmu.ac.th"];
 
 const requests = ref([]);
 const rooms = ref(allRoom);
@@ -472,6 +545,7 @@ const users = ref(allUser);
 const currentFilter = ref("all");
 const selectedRoomType = ref("all");
 const currentPage = ref(1);
+const searchQuery = ref("");
 
 const roomTypeLabels = {
   all: "All Room Types",
@@ -516,7 +590,9 @@ const allReservations = computed(() => {
     console.log(Cookies);
     console.log("Admin Email:", adminMail);
     if (adminMail) {
-      sourceRequests = sourceRequests.filter((req) => req.request_by !== adminMail);
+      sourceRequests = sourceRequests.filter(
+        (req) => req.request_by !== adminMail,
+      );
       // sourceRequests = sourceRequests.filter((req) => req.request_by === adminMail);
       console.log("Filtered Requests for Admin:", sourceRequests);
     }
@@ -558,7 +634,7 @@ const allReservations = computed(() => {
     let floor = "";
     if (req.room_name && req.room_name.length >= 4) {
       // const floorDigit = req.room_name[3];
-      const match = req.room_name.match(/\d/); 
+      const match = req.room_name.match(/\d/);
       const floorDigit = match ? match[0] : null;
       let name_floor = "th";
       if (floorDigit === "1") name_floor = "st";
@@ -583,7 +659,9 @@ const allReservations = computed(() => {
     let statusClass = "pending";
     let filterCategory = "Pending";
 
-    const p = req.professor_approved ? req.professor_approved.toLowerCase() : "pending";
+    const p = req.professor_approved
+      ? req.professor_approved.toLowerCase()
+      : "pending";
     const a = req.admin_approved ? req.admin_approved.toLowerCase() : "pending";
 
     console.log(`Request ID ${req.request_id}: Professor - ${p}, Admin - ${a}`);
@@ -627,7 +705,8 @@ const allReservations = computed(() => {
     }
     // Email (request_by)
     const email =
-      users.value.succeeded_requests && users.value.succeeded_requests.length > 0
+      users.value.succeeded_requests &&
+      users.value.succeeded_requests.length > 0
         ? users.value.succeeded_requests[0].request_by
         : "Unknown";
 
@@ -766,7 +845,9 @@ const populateDetails = (item) => {
   };
 
   if (item.is_multiple_request && item.multiple_request_details) {
-    previewData.value = item.multiple_request_details.all_date.map((d) => ({ date: d }));
+    previewData.value = item.multiple_request_details.all_date.map((d) => ({
+      date: d,
+    }));
     if (item.multiple_request_details.frequency) {
       const freq = item.multiple_request_details.frequency;
       form.value.frequency = freq.charAt(0).toUpperCase() + freq.slice(1);
@@ -774,9 +855,11 @@ const populateDetails = (item) => {
     if (item.multiple_request_details.every)
       form.value.every = item.multiple_request_details.every;
     if (item.multiple_request_details.days_of_the_weeks)
-      form.value.days_of_the_weeks = item.multiple_request_details.days_of_the_weeks;
+      form.value.days_of_the_weeks =
+        item.multiple_request_details.days_of_the_weeks;
     if (item.multiple_request_details.days_of_the_months)
-      form.value.days_of_the_months = item.multiple_request_details.days_of_the_months;
+      form.value.days_of_the_months =
+        item.multiple_request_details.days_of_the_months;
     if (item.multiple_request_details.months)
       form.value.month = item.multiple_request_details.months;
     if (item.multiple_request_details.condition)
@@ -818,7 +901,7 @@ const confirmAction = async () => {
   try {
     if (currentAction.value === "approve") {
       isSendingData.value = true;
-      showActionModal.value = false;    
+      showActionModal.value = false;
       const endpoint =
         user_role === "professor" ? "/professor/approved" : "/admin/approved";
       await api.post(
@@ -827,7 +910,7 @@ const confirmAction = async () => {
           request_id: [selectedItem.value.id],
           comment: { reason: "" },
         },
-        { params: { action: "Approved" } }
+        { params: { action: "Approved" } },
       );
     } else if (currentAction.value === "reject") {
       if (!rejectReason.value.trim()) {
@@ -835,7 +918,7 @@ const confirmAction = async () => {
         return;
       }
       isSendingData.value = true;
-      showActionModal.value = false;    
+      showActionModal.value = false;
       const endpoint =
         user_role === "professor" ? "/professor/approved" : "/admin/approved";
       await api.post(
@@ -844,18 +927,18 @@ const confirmAction = async () => {
           request_id: [selectedItem.value.id],
           comment: { reason: rejectReason.value },
         },
-        { params: { action: "Rejected" } }
+        { params: { action: "Rejected" } },
       );
     } else if (currentAction.value === "undo") {
       isSendingData.value = true;
-      showActionModal.value = false; 
+      showActionModal.value = false;
       await api.post(
         "/admin/approved",
         {
           request_id: [selectedItem.value.id],
           comment: { reason: "" },
         },
-        { params: { action: "Cancel" } }
+        { params: { action: "Cancel" } },
       );
     }
 
@@ -867,12 +950,13 @@ const confirmAction = async () => {
       errorMessage.value = error.response.data.detail;
       showErrorModal.value = true;
     } else {
-      errorMessage.value = "An error occurred while communicating with the server.";
+      errorMessage.value =
+        "An error occurred while communicating with the server.";
       showErrorModal.value = true;
     }
   } finally {
     isSendingData.value = false;
-    showActionModal.value = false;  
+    showActionModal.value = false;
   }
 };
 
@@ -907,12 +991,27 @@ const stats = computed(() => {
 
 // Filtered Data
 const filteredReservations = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase();
+
   return allReservations.value.filter((item) => {
+    // 1. เช็ค Filter หมวดหมู่ (Pending, Approve, Rejected)
     const statusMatch =
-      currentFilter.value === "all" || item.filterCategory === currentFilter.value;
+      currentFilter.value === "all" ||
+      item.filterCategory === currentFilter.value;
+
+    // 2. เช็ค Filter ประเภทห้อง
     const typeMatch =
-      selectedRoomType.value === "all" || item.room_type === selectedRoomType.value;
-    return statusMatch && typeMatch;
+      selectedRoomType.value === "all" ||
+      item.room_type === selectedRoomType.value;
+
+    // 3. เช็คคำค้นหา (Search)
+    const searchMatch =
+      !query ||
+      item.title.toLowerCase().includes(query) ||
+      item.room_name.toLowerCase().includes(query) ||
+      item.email.toLowerCase().includes(query);
+
+    return statusMatch && typeMatch && searchMatch;
   });
 });
 
@@ -932,7 +1031,9 @@ const paginatedData = computed(() => {
   return filteredReservations.value.slice(start, end);
 });
 
-const totalPages = computed(() => Math.ceil(filteredReservations.value.length / 5));
+const totalPages = computed(() =>
+  Math.ceil(filteredReservations.value.length / 5),
+);
 
 const displayedPages = computed(() => {
   const total = totalPages.value;
@@ -1000,7 +1101,9 @@ const formattedConditionText = computed(() => {
       if (match && match[1]) {
         const content = match[1].replace(/[\[\]]/g, "").trim();
         if (/^[\d, ]+$/.test(content)) {
-          const monthIndices = content.split(",").map((n) => parseInt(n.trim(), 10));
+          const monthIndices = content
+            .split(",")
+            .map((n) => parseInt(n.trim(), 10));
           return monthIndices.map((i) => months[i - 1]).join(", ");
         }
         return content;
@@ -1011,7 +1114,12 @@ const formattedConditionText = computed(() => {
 });
 
 const unitLabel = computed(() => {
-  const map = { Daily: "days", Weekly: "weeks", Monthly: "months", Yearly: "years" };
+  const map = {
+    Daily: "days",
+    Weekly: "weeks",
+    Monthly: "months",
+    Yearly: "years",
+  };
   const unit = map[form.value.frequency] || "units";
   return form.value.every > 1 ? unit : unit.slice(0, -1);
 });
@@ -1137,7 +1245,9 @@ onMounted(() => {
 
 .card-item {
   cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease;
 }
 
 .card-item.dimmed {

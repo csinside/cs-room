@@ -889,7 +889,7 @@
 
   <PopUpAlert
     :visible="showAdminOverwriteModal"
-    title="Overwrite Reservation?"
+    title="OVERWRITE RESERVATION?"
     message="This room is already reserved during this time. Do you want to overwrite the existing reservation(s)?"
     icon="fas fa-exclamation-triangle"
     iconWrapperClass="warning-bg"
