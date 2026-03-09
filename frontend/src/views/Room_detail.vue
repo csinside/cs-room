@@ -874,18 +874,75 @@
   </PopUpAlert>
 
   <PopUpAlert
-      :visible="showVerifyModal"
-      title="Verify Email"
-      message="You need to verify your CMU account before making a reservation."
-      icon="fas fa-envelope"
-      iconWrapperClass="warning-bg"
-      mode="confirm"
-      confirmText="Go to Verify"
-      cancelText="Cancel"
-      confirmButtonClass="btn-warning-action"
-      @confirm="goToVerify"
-      @close="showVerifyModal = false"
-    />
+    :visible="showVerifyModal"
+    title="PLEASE VERIFY EMAIL"
+    message="You need to verify your CMU account before making a reservation."
+    icon="fas fa-envelope"
+    iconWrapperClass="warning-bg"
+    mode="confirm"
+    confirmText="Go to Verify"
+    cancelText="Cancel"
+    confirmButtonClass="btn-warning-action"
+    @confirm="goToVerify"
+    @close="showVerifyModal = false"
+  />
+
+  <PopUpAlert
+    :visible="showAdminOverwriteModal"
+    title="Overwrite Reservation?"
+    message="This room is already reserved during this time. Do you want to overwrite the existing reservation(s)?"
+    icon="fas fa-exclamation-triangle"
+    iconWrapperClass="warning-bg"
+    mode="confirm"
+    confirmText="Overwrite"
+    cancelText="Cancel"
+    confirmButtonClass="btn-warning-action"
+    @confirm="confirmRequest"
+    @close="showAdminOverwriteModal = false"
+  >
+    <div class="room-list-scroll custom-scroll mb-3 text-start px-1">
+      <p class="text-danger small mb-3 fw-bold d-flex align-items-center">
+        <i class="fas fa-info-circle me-2"></i> The following reservations will
+        be canceled and replaced:
+      </p>
+
+      <div
+        v-for="(item, index) in replacedList"
+        :key="index"
+        class="conflict-card p-3 mb-2 rounded-3 border"
+      >
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div
+            class="fw-bold text-dark text-truncate pe-2"
+            style="font-size: 15px"
+          >
+            {{ item.title }}
+          </div>
+          <div
+            class="text-secondary small fw-medium text-truncate text-end"
+            style="max-width: 45%"
+          >
+            <i class="fas fa-user-circle me-1 text-muted"></i> {{ item.owner }}
+          </div>
+        </div>
+
+        <div class="mt-2 pt-2 border-top border-light">
+          <div
+            class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-2 w-100 text-start d-flex align-items-center"
+            style="font-size: 13px"
+          >
+            <i class="fas fa-calendar-day me-2"></i>
+            {{ formatDate(item.replaced_date) }}
+
+            <span class="mx-2 text-danger opacity-50">|</span>
+
+            <i class="far fa-clock me-1"></i>
+            {{ item.time }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </PopUpAlert>
 
   <!-- </div> -->
 </template>
@@ -962,6 +1019,8 @@ const form = ref({
 });
 
 const showErrorModal = ref(false);
+const showAdminOverwriteModal = ref(false);
+const replacedList = ref([]);
 const errorList = ref([]);
 const errorMessage = ref("");
 const errors = ref({});
@@ -1314,12 +1373,11 @@ const handleRequest = async () => {
 
   isPreviewLoading.value = true;
   try {
-    // Prepare the data to match your FastAPI "ReservationForm" Pydantic model
     const payload = {
       title: form.value.title,
       propose: form.value.purpose,
       room_name: form.value.room_name,
-      date: form.value.date.toISOString().split("T")[0], // Format to YYYY-MM-DD
+      date: form.value.date.toISOString().split("T")[0],
       start_time: form.value.start_time,
       end_time: form.value.end_time,
       frequency: form.value.frequency.toLowerCase(),
@@ -1330,20 +1388,29 @@ const handleRequest = async () => {
       to_professor: form.value.to_professor,
     };
 
-    console.log("Sending preview request with payload:", payload);
-
     const response = await api.post("/reservation/request_preview", payload, {
       headers: {
-        //Authorization: `Bearer ${localStorage.getItem("user_token")}`,
         Authorization: `Bearer ${Cookies.get("user_token")}`,
       },
     });
+
     if (response.data.is_valid) {
-      // Store the preview data so confirmRequest can use it
       previewData.value = response.data.succeeded_requests;
-      console.log("Preview Response:", response.data);
-      showConfirmModal.value = true;
+
+      // ถ้าระบบบอกว่า Valid (ผ่าน) แต่ดันมี replaced_requests ส่งมาด้วย
+      // แปลว่าเป็น Admin ที่กำลังจองทับช่วงเวลาที่มีคนจองอยู่แล้ว
+      if (
+        response.data.replaced_requests &&
+        response.data.replaced_requests.length > 0
+      ) {
+        replacedList.value = response.data.replaced_requests;
+        showAdminOverwriteModal.value = true; // เปิด Popup เตือน Admin
+      } else {
+        // ถ้าเป็น Admin หรือ User ปกติที่จองเวลาว่างปกติ ให้แสดง Modal ยืนยันธรรมดา
+        showConfirmModal.value = true;
+      }
     } else {
+      // กรณี User ปกติที่จองเวลาไม่ว่าง (is_valid = False)
       errorList.value = response.data.failed_requests;
       errorMessage.value = `The room is unavailable from ${form.value.start_time} - ${form.value.end_time}`;
       showErrorModal.value = true;
@@ -1356,11 +1423,58 @@ const handleRequest = async () => {
   }
 };
 
+const confirmOverwriteRequest = async () => {
+  isSendingData.value = true;
+  showAdminOverwriteModal.value = false;
+
+  try {
+    // เตรียม Payload เหมือนเดิม แต่คุณอาจจะต้องเพิ่ม Flag ให้ Backend รู้ว่านี่คือการ Force Overwrite
+    const payload = {
+      title: form.value.title,
+      propose: form.value.purpose,
+      room_name: form.value.room_name,
+      date: form.value.date.toISOString().split("T")[0],
+      start_time: form.value.start_time,
+      end_time: form.value.end_time,
+      frequency: form.value.frequency.toLowerCase(),
+      every: form.value.every,
+      days_of_the_weeks: form.value.days_of_the_weeks,
+      days_of_the_months: form.value.days_of_the_months,
+      months: form.value.month,
+      to_professor: form.value.to_professor,
+      // ตัวอย่าง: แจ้ง Backend ว่าต้องการเขียนทับ
+      force_overwrite: true,
+    };
+
+    // หมายเหตุ: ตรงนี้ต้องปรึกษากับคนทำ Backend (FastAPI) ว่ามี Endpoint แยกสำหรับการ Overwrite
+    // หรือให้ส่งเข้าไปที่ API ตัวไหน (ในตัวอย่างผมสมมติเป็น /reservation/admin_overwrite)
+    const response = await api.post("/reservation/admin_overwrite", payload, {
+      headers: {
+        Authorization: `Bearer ${Cookies.get("user_token")}`,
+      },
+    });
+
+    if (response.data.status === "Success") {
+      await router.push("/my_reservation");
+      window.location.href = "/my_reservation";
+    } else {
+      alert("Failed to overwrite. Please try again.");
+    }
+  } catch (error) {
+    alert(
+      "Overwrite failed: " + (error.response?.data?.detail || error.message),
+    );
+  } finally {
+    isSendingData.value = false;
+  }
+};
+
 const confirmRequest = async () => {
   isSendingData.value = true;
   showConfirmModal.value = false;
+  showAdminOverwriteModal.value = false; // ปิด modal ของ admin ด้วย
+
   try {
-    // Send the previewData (ReservationConfirm model) back to the server
     const response = await api.post(
       "/reservation/request_confirm",
       previewData.value,
@@ -1369,20 +1483,21 @@ const confirmRequest = async () => {
     if (response.data.status === "Success") {
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
-      isSendingData.value = false;
     } else {
       alert(
         "This room was just reserved by another user. Please refresh this page to update",
       );
-      isSendingData.value = false;
     }
   } catch (error) {
-    alert("Confirmation failed: " + error.response.message);
+    alert(
+      "Confirmation failed: " + (error.response?.data?.detail || error.message),
+    );
+  } finally {
     isSendingData.value = false;
   }
 };
 
-const isVerified = ref(Cookies.get("is_verified") === "true"); 
+const isVerified = ref(Cookies.get("cmu_email") != "null");
 
 // ตัวแปรควบคุมการแสดงผล Popup Verify
 const showVerifyModal = ref(false);
@@ -1390,7 +1505,7 @@ const showVerifyModal = ref(false);
 // ฟังก์ชันสำหรับพาไปหน้า Verify.vue
 const goToVerify = () => {
   showVerifyModal.value = false;
-  router.push('/verify'); // เปลี่ยน Path ให้ตรงกับที่คุณตั้งไว้ใน Vue Router
+  router.push("/verify"); // เปลี่ยน Path ให้ตรงกับที่คุณตั้งไว้ใน Vue Router
 };
 </script>
 
@@ -1872,6 +1987,25 @@ const goToVerify = () => {
   line-height: 1.8;
   color: #555;
   text-align: left;
+}
+
+.conflict-card {
+  background-color: #fcfcfc;
+  transition: all 0.2s ease;
+  border-color: #e9ecef !important;
+}
+
+.conflict-card:hover {
+  background-color: #fffafb;
+  border-color: #ffcdd2 !important;
+  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.08);
+}
+
+/* ปรับให้ Scrollbar ดูลื่นไหลขึ้นถ้ามีรายการทับกันหลายอัน */
+.room-list-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 @keyframes popIn {

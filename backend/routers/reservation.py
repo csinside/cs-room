@@ -235,6 +235,7 @@ async def request_preview(csrf_req: Request, formData: ReservationForm, current_
                 })
                 for c in conflicts:
                     replaced.append({
+                        "title": c.title,
                         "replaced_date": d,
                         "owner": c.owner,
                         "time": f"{c.start_time.strftime('%H:%M')} - {c.end_time.strftime('%H:%M')}",
@@ -277,19 +278,20 @@ async def confirm_request(
             date_list = requests.more_details["all_date"]
         else:
             date_list = [requests.date.strftime("%Y-%m-%d") if not isinstance(requests.date, str) else requests.date]
-        conflict_check = select(ReservedData).where(
-            ReservedData.room_name == requests.room_name,
-            ReservedData.date.in_(date_list),
-            ReservedData.start_time < requests.end_time,
-            ReservedData.end_time > requests.start_time
-        )
-        existing_reservation = db.execute(conflict_check).scalars().first()
-        
-        if existing_reservation:
-            raise HTTPException(
-                status_code=409, 
-                detail="This room was just reserved by another user for this time slot. Please choose another time."
+        if user.role.lower() != "admin": 
+            conflict_check = select(ReservedData).where(
+                ReservedData.room_name == requests.room_name,
+                ReservedData.date.in_(date_list),
+                ReservedData.start_time < requests.end_time,
+                ReservedData.end_time > requests.start_time
             )
+            existing_reservation = db.execute(conflict_check).scalars().first()
+            
+            if existing_reservation:
+                raise HTTPException(
+                    status_code=409, 
+                    detail="This room was just reserved by another user for this time slot. Please choose another time."
+                )
 
         new_request = ReservationRequest(
             request_by=current_user.cmu_email,
