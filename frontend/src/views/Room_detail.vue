@@ -944,6 +944,16 @@
     </div>
   </PopUpAlert>
 
+  <PopUpAlert
+    :visible="showConflictModal"
+    title="UPDATE CONFLICT"
+    :message="conflictMessage"
+    icon="fas fa-exclamation-triangle"
+    iconWrapperClass="warning-bg"
+    closeButtonClass="btn-warning-action"
+    closeText="Refresh Page"
+    @close="closeConflictModal"
+  />
   <!-- </div> -->
 </template>
 
@@ -1019,6 +1029,8 @@ const form = ref({
 });
 
 const showErrorModal = ref(false);
+const showConflictModal = ref(false);
+const conflictMessage = ref("");
 const showAdminOverwriteModal = ref(false);
 const replacedList = ref([]);
 const errorList = ref([]);
@@ -1039,6 +1051,10 @@ const fetchActiveProfessors = async () => {
   } catch (error) {
     console.error("Failed to load active professors:", error);
   }
+};
+
+const closeConflictModal = () => {
+  showConflictModal.value = false;
 };
 
 const filteredProfessors = computed(() => {
@@ -1428,7 +1444,6 @@ const confirmOverwriteRequest = async () => {
   showAdminOverwriteModal.value = false;
 
   try {
-    // เตรียม Payload เหมือนเดิม แต่คุณอาจจะต้องเพิ่ม Flag ให้ Backend รู้ว่านี่คือการ Force Overwrite
     const payload = {
       title: form.value.title,
       propose: form.value.purpose,
@@ -1442,28 +1457,24 @@ const confirmOverwriteRequest = async () => {
       days_of_the_months: form.value.days_of_the_months,
       months: form.value.month,
       to_professor: form.value.to_professor,
-      // ตัวอย่าง: แจ้ง Backend ว่าต้องการเขียนทับ
       force_overwrite: true,
     };
 
-    // หมายเหตุ: ตรงนี้ต้องปรึกษากับคนทำ Backend (FastAPI) ว่ามี Endpoint แยกสำหรับการ Overwrite
-    // หรือให้ส่งเข้าไปที่ API ตัวไหน (ในตัวอย่างผมสมมติเป็น /reservation/admin_overwrite)
     const response = await api.post("/reservation/admin_overwrite", payload, {
-      headers: {
-        Authorization: `Bearer ${Cookies.get("user_token")}`,
-      },
+      headers: { Authorization: `Bearer ${Cookies.get("user_token")}` },
     });
 
     if (response.data.status === "Success") {
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
     } else {
-      alert("Failed to overwrite. Please try again.");
+      conflictMessage.value = "Failed to overwrite. Please try again.";
+      showConflictModal.value = true;
     }
   } catch (error) {
-    alert(
-      "Overwrite failed: " + (error.response?.data?.detail || error.message),
-    );
+    conflictMessage.value =
+      "Overwrite failed: " + (error.response?.data?.detail || error.message);
+    showConflictModal.value = true;
   } finally {
     isSendingData.value = false;
   }
@@ -1472,7 +1483,7 @@ const confirmOverwriteRequest = async () => {
 const confirmRequest = async () => {
   isSendingData.value = true;
   showConfirmModal.value = false;
-  showAdminOverwriteModal.value = false; // ปิด modal ของ admin ด้วย
+  showAdminOverwriteModal.value = false;
 
   try {
     const response = await api.post(
@@ -1484,14 +1495,24 @@ const confirmRequest = async () => {
       await router.push("/my_reservation");
       window.location.href = "/my_reservation";
     } else {
-      alert(
-        "This room was just reserved by another user. Please refresh this page to update",
-      );
+      // แทนที่ alert ด้วย popup
+      conflictMessage.value =
+        "This room was just reserved by another user. Please refresh this page to update.";
+      showConflictModal.value = true;
     }
   } catch (error) {
-    alert(
-      "Confirmation failed: " + (error.response?.data?.detail || error.message),
-    );
+    // ดักจับกรณี Backend โยน Error 409 Conflict กลับมา
+    if (error.response && error.response.status === 409) {
+      conflictMessage.value =
+        error.response.data.detail ||
+        "This room was just reserved by another user.";
+      showConflictModal.value = true;
+    } else {
+      conflictMessage.value =
+        "Confirmation failed: " +
+        (error.response?.data?.detail || error.message);
+      showConflictModal.value = true;
+    }
   } finally {
     isSendingData.value = false;
   }

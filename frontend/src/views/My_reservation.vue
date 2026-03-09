@@ -10,7 +10,11 @@
         :class="{ dimmed: currentFilter !== 'all' }"
         @click="setFilter('all')"
       >
-        <img src="../assets/total_reservation.png" alt="icon" class="size-cards" />
+        <img
+          src="../assets/total_reservation.png"
+          alt="icon"
+          class="size-cards"
+        />
         <div class="card-text">
           <h2 class="number-total-reservation">{{ stats.total }}</h2>
         </div>
@@ -50,38 +54,70 @@
     <!-- header Recent Reservation -->
     <div class="recent-header">
       <h2 class="recent">Recent Reservation</h2>
-      <div class="dropdown">
-        <button
-          class="btn bg-white border d-flex align-items-center gap-2 shadow-sm"
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-          data-bs-offset="0, 10"
-          style="
-            border-radius: 10px;
-            padding: 10px 20px;
-            color: #4c67eb;
-            font-weight: 600;
-            font-size: 16px;
-          "
-        >
-          {{ roomTypeLabels[selectedRoomType] }}
-          <i class="fas fa-chevron-down ms-2" style="font-size: 0.8em"></i>
-        </button>
 
-        <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 animate-slide">
-          <li v-for="(label, key) in roomTypeLabels" :key="key">
-            <a
-              class="dropdown-item rounded px-3 py-2"
-              :class="{ 'active-item': selectedRoomType === key }"
-              :style="{ color: selectedRoomType === key ? '' : '#888888' }"
-              href="#"
-              @click.prevent="selectedRoomType = key"
-            >
-              {{ label }}
-            </a>
-          </li>
-        </ul>
+      <div class="d-flex align-items-center gap-3">
+        <div class="position-relative d-flex align-items-center">
+          <i
+            class="fas fa-search position-absolute text-muted"
+            style="left: 15px"
+          ></i>
+          <input
+            v-model="searchQuery"
+            type="text"
+            class="form-control bg-white border shadow-sm"
+            placeholder="Search by title or room name"
+            style="
+              border-radius: 10px;
+              padding: 10px 35px 10px 40px;
+              font-size: 15px;
+              min-width: 250px;
+              height: 100%;
+            "
+          />
+          <i
+            v-if="searchQuery"
+            class="fas fa-times position-absolute text-muted"
+            style="right: 15px; cursor: pointer"
+            @click="searchQuery = ''"
+          ></i>
+        </div>
+
+        <div class="dropdown">
+          <button
+            class="btn bg-white border d-flex align-items-center gap-2 shadow-sm"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            data-bs-offset="0, 10"
+            style="
+              border-radius: 10px;
+              padding: 10px 20px;
+              color: #4c67eb;
+              font-weight: 600;
+              font-size: 16px;
+              height: 100%;
+            "
+          >
+            {{ roomTypeLabels[selectedRoomType] }}
+            <i class="fas fa-chevron-down ms-2" style="font-size: 0.8em"></i>
+          </button>
+
+          <ul
+            class="dropdown-menu shadow-lg border-0 rounded-4 p-2 animate-slide"
+          >
+            <li v-for="(label, key) in roomTypeLabels" :key="key">
+              <a
+                class="dropdown-item rounded px-3 py-2"
+                :class="{ 'active-item': selectedRoomType === key }"
+                :style="{ color: selectedRoomType === key ? '' : '#888888' }"
+                href="#"
+                @click.prevent="selectedRoomType = key"
+              >
+                {{ label }}
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
     <!-- <div class="col-username">
@@ -120,7 +156,9 @@
           <span class="status-tag request-gray">
             ●
             {{
-              item.is_multiple_request ? item.multiple_request_details.all_date.length : 1
+              item.is_multiple_request
+                ? item.multiple_request_details.all_date.length
+                : 1
             }}
             {{
               item.is_multiple_request &&
@@ -139,7 +177,9 @@
 
         <div class="col-actions">
           <template v-if="item.filterCategory === 'Pending'">
-            <button class="btn btn-edit" @click.stop="openEditModal(item)">Edit</button>
+            <button class="btn btn-edit" @click.stop="openEditModal(item)">
+              Edit
+            </button>
             <button class="btn btn-cancel" @click.stop="handleCancel(item)">
               Cancel
             </button>
@@ -150,7 +190,10 @@
             </button>
           </template>
           <template v-else-if="item.filterCategory === 'Rejected'">
-            <button class="btn btn-detail" @click.stop="openDetailModal(item.reason)">
+            <button
+              class="btn btn-detail"
+              @click.stop="openDetailModal(item.reason)"
+            >
               Detail
             </button>
           </template>
@@ -166,9 +209,14 @@
         class="modal-overlay"
         @click.self="showConfirmModal = false"
       >
-        <div class="modal-content border-0 p-4" style="border-radius: 24px; width: 480px">
+        <div
+          class="modal-content border-0 p-4"
+          style="border-radius: 24px; width: 480px"
+        >
           <h4 class="fw-bold text-center mb-1" style="color: #4c67eb">
-            {{ isDeleteMode ? "Cancel Reservation for" : "Reservation Detail for" }}
+            {{
+              isDeleteMode ? "Cancel Reservation for" : "Reservation Detail for"
+            }}
             {{ selected_room_name }}
           </h4>
           <p
@@ -202,7 +250,16 @@
                 style="font-size: 13px; letter-spacing: 0.5px; color: #acacac"
                 >Purpose</label
               >
-              <div class="text-secondary custom-scroll" style="font-size: 15px; line-height: 1.5; max-height: 100px; overflow-y: auto; word-wrap: break-word;">
+              <div
+                class="text-secondary custom-scroll"
+                style="
+                  font-size: 15px;
+                  line-height: 1.5;
+                  max-height: 100px;
+                  overflow-y: auto;
+                  word-wrap: break-word;
+                "
+              >
                 {{ form.purpose }}
               </div>
             </div>
@@ -239,8 +296,8 @@
                     form.frequency === "Weekly"
                       ? "Each Day"
                       : form.frequency === "Monthly"
-                      ? "Each Date"
-                      : "Each Month"
+                        ? "Each Date"
+                        : "Each Month"
                   }}
                 </label>
                 <div
@@ -251,10 +308,10 @@
                     form.condition
                       ? formattedConditionText
                       : form.frequency === "Weekly"
-                      ? selectedDaysText
-                      : form.frequency === "Monthly"
-                      ? monthText
-                      : selectedMonthsText
+                        ? selectedDaysText
+                        : form.frequency === "Monthly"
+                          ? monthText
+                          : selectedMonthsText
                   }}
                 </div>
               </div>
@@ -297,7 +354,10 @@
                   class="py-1 text-secondary border-bottom last-border-0"
                   style="font-size: 15px"
                 >
-                  <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
+                  <i
+                    class="fas fa-calendar-alt me-2"
+                    style="color: #626067"
+                  ></i>
                   {{ formatDate(req.date) }}
                 </div>
               </div>
@@ -343,10 +403,19 @@
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- POP UP - Edit Reservation-->
     <transition name="modal-slide">
-      <div v-if="showEditModal" class="modal-overlay" @click.self="showEditModal = false">
+      <div
+        v-if="showEditModal"
+        class="modal-overlay"
+        @click.self="showEditModal = false"
+      >
         <div
           class="modal-content border-0 p-4"
-          style="border-radius: 24px; width: 500px; max-height: 90vh; overflow-y: auto"
+          style="
+            border-radius: 24px;
+            width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+          "
         >
           <h4 class="fw-bold text-center mb-3" style="color: #4c67eb">
             Edit Reservation for {{ selected_room_name }}
@@ -426,14 +495,18 @@
             </div>
             <div class="col-6">
               <label class="form-label fw-semibold">For</label>
-              <div class="d-flex align-items-center bg-light rounded-3 px-2 py-1">
+              <div
+                class="d-flex align-items-center bg-light rounded-3 px-2 py-1"
+              >
                 <input
                   v-model="form.every"
                   type="number"
                   min="1"
                   class="form-control bg-transparent border-0 shadow-none p-1 w-100"
                 />
-                <span class="text-muted small text-nowrap ms-2">{{ unitLabel }}</span>
+                <span class="text-muted small text-nowrap ms-2">{{
+                  unitLabel
+                }}</span>
               </div>
             </div>
           </div>
@@ -478,19 +551,29 @@
                     class="form-control bg-white border shadow-sm py-2 d-flex align-items-center gap-2 text-start"
                     v-on="inputEvents"
                   >
-                    <i class="fas fa-calendar-alt me-2" style="color: #626067"></i>
-                    <span style="color: #626067">{{ inputValue || "Select Date" }}</span>
+                    <i
+                      class="fas fa-calendar-alt me-2"
+                      style="color: #626067"
+                    ></i>
+                    <span style="color: #626067">{{
+                      inputValue || "Select Date"
+                    }}</span>
                   </button>
                 </template>
               </VDatePicker>
             </div>
 
-            <div v-if="form.frequency === 'Monthly'" class="col-6 position-relative">
+            <div
+              v-if="form.frequency === 'Monthly'"
+              class="col-6 position-relative"
+            >
               <label class="form-label fw-semibold"
                 >Each Date
-                <span v-if="errors.days_of_the_months" class="text-danger small">{{
-                  errors.days_of_the_months
-                }}</span></label
+                <span
+                  v-if="errors.days_of_the_months"
+                  class="text-danger small"
+                  >{{ errors.days_of_the_months }}</span
+                ></label
               >
               <button
                 @click.stop="togglePopup('date')"
@@ -537,7 +620,10 @@
               </div>
             </div>
 
-            <div v-if="form.frequency === 'Yearly'" class="col-6 position-relative">
+            <div
+              v-if="form.frequency === 'Yearly'"
+              class="col-6 position-relative"
+            >
               <label class="form-label fw-semibold"
                 >Each Month
                 <span v-if="errors.month" class="text-danger small">{{
@@ -749,7 +835,11 @@
     <!-- NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: NOTE: -->
     <!-- Pagination -->
     <div class="pagination" v-if="paginatedData.length > 0">
-      <button @click="currentPage--" :disabled="currentPage === 1" class="page-nav">
+      <button
+        @click="currentPage--"
+        :disabled="currentPage === 1"
+        class="page-nav"
+      >
         &lt;
       </button>
       <div class="page-numbers">
@@ -818,6 +908,7 @@ const failedRequests = ref(adminRequest.failed_to_be_created);
 const currentFilter = ref("all"); // กรองตามการ์ด (Status)
 const selectedRoomType = ref("all"); // กรองตาม Dropdown
 const currentPage = ref(1);
+const searchQuery = ref("");
 
 const roomTypeLabels = {
   all: "All Room Types",
@@ -934,7 +1025,7 @@ const allReservations = computed(() => {
     // Floor
     let floor = "";
     if (req.room_name && req.room_name.length >= 4) {
-      const match = req.room_name.match(/\d/); 
+      const match = req.room_name.match(/\d/);
       const floorDigit = match ? match[0] : null;
       // const floorDigit = req.room_name[3];
       let name_floor = "th";
@@ -987,7 +1078,8 @@ const allReservations = computed(() => {
 
     // Email (request_by)
     const email =
-      users.value.succeeded_requests && users.value.succeeded_requests.length > 0
+      users.value.succeeded_requests &&
+      users.value.succeeded_requests.length > 0
         ? users.value.succeeded_requests[0].request_by
         : "Unknown";
     return {
@@ -1074,25 +1166,32 @@ const end_timeSlots = computed(() => {
 
 const isWeekly = computed(() => form.value.frequency === "Weekly");
 const hasSecondColumn = computed(() =>
-  ["Monthly", "Yearly"].includes(form.value.frequency)
+  ["Monthly", "Yearly"].includes(form.value.frequency),
 );
 
 const filteredProfessors = computed(() => {
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
-    email,
-    name,
-  }));
+  const profArray = Object.entries(activeProfessors.value).map(
+    ([email, name]) => ({
+      email,
+      name,
+    }),
+  );
   if (justFocusedProfessor.value) {
     return profArray;
   }
   if (!professorSearch.value) return profArray;
   return profArray.filter((p) =>
-    p.name.toLowerCase().includes(professorSearch.value.toLowerCase())
+    p.name.toLowerCase().includes(professorSearch.value.toLowerCase()),
   );
 });
 
 const unitLabel = computed(() => {
-  const map = { Daily: "days", Weekly: "weeks", Monthly: "months", Yearly: "years" };
+  const map = {
+    Daily: "days",
+    Weekly: "weeks",
+    Monthly: "months",
+    Yearly: "years",
+  };
   const unit = map[form.value.frequency] || "units";
   return form.value.every > 1 ? unit : unit.slice(0, -1);
 });
@@ -1174,7 +1273,9 @@ const formattedConditionText = computed(() => {
       if (match && match[1]) {
         const content = match[1].replace(/[\[\]]/g, "").trim();
         if (/^[\d, ]+$/.test(content)) {
-          const monthIndices = content.split(",").map((n) => parseInt(n.trim(), 10));
+          const monthIndices = content
+            .split(",")
+            .map((n) => parseInt(n.trim(), 10));
           return monthIndices.map((i) => months[i - 1]).join(", ");
         }
         return content;
@@ -1192,7 +1293,7 @@ watch(
     } else {
       professorSearch.value = newVal;
     }
-  }
+  },
 );
 
 const openConfirmModal = (item) => {
@@ -1217,7 +1318,9 @@ const openConfirmModal = (item) => {
   };
 
   if (item.is_multiple_request && item.multiple_request_details) {
-    previewData.value = item.multiple_request_details.all_date.map((d) => ({ date: d }));
+    previewData.value = item.multiple_request_details.all_date.map((d) => ({
+      date: d,
+    }));
     if (item.multiple_request_details.frequency) {
       const freq = item.multiple_request_details.frequency;
       form.value.frequency = freq.charAt(0).toUpperCase() + freq.slice(1);
@@ -1225,9 +1328,11 @@ const openConfirmModal = (item) => {
     if (item.multiple_request_details.every)
       form.value.every = item.multiple_request_details.every;
     if (item.multiple_request_details.days_of_the_weeks)
-      form.value.days_of_the_weeks = item.multiple_request_details.days_of_the_weeks;
+      form.value.days_of_the_weeks =
+        item.multiple_request_details.days_of_the_weeks;
     if (item.multiple_request_details.days_of_the_months)
-      form.value.days_of_the_months = item.multiple_request_details.days_of_the_months;
+      form.value.days_of_the_months =
+        item.multiple_request_details.days_of_the_months;
     if (item.multiple_request_details.months)
       form.value.month = item.multiple_request_details.months;
     if (item.multiple_request_details.condition)
@@ -1274,9 +1379,11 @@ const openEditModal = (item) => {
     if (item.multiple_request_details.every)
       form.value.every = item.multiple_request_details.every;
     if (item.multiple_request_details.days_of_the_weeks)
-      form.value.days_of_the_weeks = item.multiple_request_details.days_of_the_weeks;
+      form.value.days_of_the_weeks =
+        item.multiple_request_details.days_of_the_weeks;
     if (item.multiple_request_details.days_of_the_months)
-      form.value.days_of_the_months = item.multiple_request_details.days_of_the_months;
+      form.value.days_of_the_months =
+        item.multiple_request_details.days_of_the_months;
     if (item.multiple_request_details.months)
       form.value.month = item.multiple_request_details.months;
   }
@@ -1317,12 +1424,15 @@ const onSearchInput = () => {
   activePopup.value = "professor";
   justFocusedProfessor.value = false;
 
-  const profArray = Object.entries(activeProfessors.value).map(([email, name]) => ({
-    email,
-    name,
-  }));
+  const profArray = Object.entries(activeProfessors.value).map(
+    ([email, name]) => ({
+      email,
+      name,
+    }),
+  );
   const isMatch = profArray.some(
-    (p) => p.name === professorSearch.value && p.email === form.value.to_professor
+    (p) =>
+      p.name === professorSearch.value && p.email === form.value.to_professor,
   );
   if (!isMatch) {
     form.value.to_professor = "";
@@ -1335,17 +1445,20 @@ const handleProfessorFocus = () => {
 };
 const toggleDay = (day) => {
   const idx = days.indexOf(day) + 1;
-  form.value.days_of_the_weeks[idx] = form.value.days_of_the_weeks[idx] === 1 ? 0 : 1;
+  form.value.days_of_the_weeks[idx] =
+    form.value.days_of_the_weeks[idx] === 1 ? 0 : 1;
 };
 const toggleDate = (n) => {
-  form.value.days_of_the_months[n] = form.value.days_of_the_months[n] === 1 ? 0 : 1;
+  form.value.days_of_the_months[n] =
+    form.value.days_of_the_months[n] === 1 ? 0 : 1;
 };
 const toggleMonth = (m) => {
   const idx = months.indexOf(m) + 1;
   form.value.month[idx] = form.value.month[idx] === 1 ? 0 : 1;
 };
 const clearSelection = (type) => {
-  if (type === "date") form.value.days_of_the_months = [-1, ...Array(31).fill(0)];
+  if (type === "date")
+    form.value.days_of_the_months = [-1, ...Array(31).fill(0)];
   if (type === "month") form.value.month = [-1, ...Array(12).fill(0)];
 };
 
@@ -1354,7 +1467,8 @@ const validateForm = () => {
   const f = form.value;
   if (!f.title.trim()) errors.value.title = "* Required";
   if (!f.purpose.trim()) errors.value.purpose = "* Required";
-  if (f.user_role === "user" && !f.to_professor) errors.value.to_professor = "* Required";
+  if (f.user_role === "user" && !f.to_professor)
+    errors.value.to_professor = "* Required";
   const freqMap = {
     Weekly: "days_of_the_weeks",
     Monthly: "days_of_the_months",
@@ -1362,7 +1476,8 @@ const validateForm = () => {
   };
   if (freqMap[f.frequency] && !f[freqMap[f.frequency]].includes(1))
     errors.value[freqMap[f.frequency]] = "* Required";
-  if (f.start_time >= f.end_time) errors.value.time = "End time must be after start time";
+  if (f.start_time >= f.end_time)
+    errors.value.time = "End time must be after start time";
   return !Object.keys(errors.value).length;
 };
 
@@ -1393,7 +1508,7 @@ const handleEditRequest = async () => {
     if (previewRes.data.is_valid) {
       const confirmRes = await api.post(
         "/reservation/request_confirm",
-        previewRes.data.succeeded_requests
+        previewRes.data.succeeded_requests,
       );
       if (confirmRes.data.status === "Success") {
         await api.delete("/users/request_delete", {
@@ -1403,7 +1518,9 @@ const handleEditRequest = async () => {
         fetchRequests();
       }
     } else {
-      alert(`Room unavailable on: ${previewRes.data.failed_requests.join(", ")}`);
+      alert(
+        `Room unavailable on: ${previewRes.data.failed_requests.join(", ")}`,
+      );
     }
     isSendingData.value = false;
   } catch (error) {
@@ -1435,12 +1552,23 @@ const stats = computed(() => {
 
 // Logic การฟิลเตอร์ข้อมูล
 const filteredReservations = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase();
+
   return allReservations.value.filter((item) => {
+    // 1. กรองตามแท็บการ์ดด้านบน (All, Pending, Approve, Rejected)
     const statusMatch =
       currentFilter.value === "all" || item.filterCategory === currentFilter.value;
+    
+    // 2. กรองตามประเภทห้อง (Dropdown)
     const typeMatch =
       selectedRoomType.value === "all" || item.room_type === selectedRoomType.value;
-    return statusMatch && typeMatch;
+    
+    // 3. กรองตามคำค้นหา (ค้นหาจากชื่อหัวข้อ หรือ ชื่อห้อง)
+    const searchMatch = !query || 
+      (item.title && item.title.toLowerCase().includes(query)) ||
+      (item.room_name && item.room_name.toLowerCase().includes(query));
+
+    return statusMatch && typeMatch && searchMatch;
   });
 });
 
@@ -1462,7 +1590,9 @@ const paginatedData = computed(() => {
   return filteredReservations.value.slice(start, end);
 });
 
-const totalPages = computed(() => Math.ceil(filteredReservations.value.length / 5));
+const totalPages = computed(() =>
+  Math.ceil(filteredReservations.value.length / 5),
+);
 
 const displayedPages = computed(() => {
   const total = totalPages.value;
@@ -1607,7 +1737,9 @@ onUnmounted(() => document.removeEventListener("click", closePopups));
 
 .card-item {
   cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease;
 }
 
 .card-item.dimmed {
